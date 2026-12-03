@@ -115,8 +115,8 @@ interface Item {
   enabled: boolean;
 }
 
-const defaultSymbol: Record<Language, string> = {
-  zh: '¥', en: '$', ja: '￥', ko: '₩', fr: '€', ru: '₽', es: '€',
+const defaultRegion: Record<Language, string> = {
+  zh: 'CN', en: 'US', ja: 'JP', ko: 'KR', fr: 'FR', ru: 'RU', es: 'ES',
 };
 const regionalSymbol: Record<string, string> = {
   CN: '¥', JP: '￥', KR: '₩', RU: '₽', FR: '€', ES: '€', IE: '€', BE: '€',
@@ -125,9 +125,6 @@ const regionalSymbol: Record<string, string> = {
   DO: '$', UY: '$', PE: 'S/', KZ: '₸',
 };
 const browserLanguages = ref<readonly string[]>([]);
-onMounted(() => {
-  browserLanguages.value = navigator.languages?.length ? navigator.languages : [navigator.language];
-});
 const locale = computed(() => {
   const languageTag = browserLanguages.value.find(tag => recognizeLanguage(tag) === language.value.code);
   try {
@@ -136,7 +133,11 @@ const locale = computed(() => {
     return new Intl.Locale(language.value.tag);
   }
 });
-const symbol = computed(() => regionalSymbol[locale.value.region ?? ''] ?? defaultSymbol[language.value.code]);
+const region = computed(() => {
+  const preferred = locale.value.region;
+  return preferred && regionalSymbol[preferred] ? preferred : defaultRegion[language.value.code];
+});
+const symbol = computed(() => regionalSymbol[region.value]);
 // Intl supplies grouping, signs, spacing and placement. The budget itself has no currency denomination.
 const money = computed(() => new Intl.NumberFormat(locale.value, {
   style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol',
@@ -147,11 +148,25 @@ function formatAmount(amount: number) {
   return money.value.formatToParts(amount).map(part => part.type === 'currency' ? symbol.value : part.value).join('');
 }
 const budget = ref<number | null>(null);
-const items = ref<Item[]>([
-  { id: crypto.randomUUID(), name: t('lunch'), amount: 25, enabled: true },
-  { id: crypto.randomUUID(), name: t('metro'), amount: 8, enabled: true },
-  { id: crypto.randomUUID(), name: t('cinema'), amount: 50, enabled: false },
-]);
+const defaultAmounts = { lunch: 25, metro: 8, cinema: 50 };
+const sampleAmountsByRegion: Record<string, typeof defaultAmounts> = {
+  KR: { lunch: 10_000, metro: 1_500, cinema: 15_000 },
+  RU: { lunch: 600, metro: 70, cinema: 500 },
+  JP: { lunch: 1_000, metro: 200, cinema: 2_000 },
+};
+const sampleAmounts = computed(() => sampleAmountsByRegion[region.value] ?? defaultAmounts);
+function sampleItems(amounts: typeof defaultAmounts): Item[] {
+  const names = ['lunch', 'metro', 'cinema'] as const;
+  return names.map(name => ({
+    id: name, name: t(name), amount: amounts[name], enabled: name !== 'cinema',
+  }));
+}
+const items = ref(sampleItems(sampleAmounts.value));
+onMounted(() => {
+  const initialAmounts = sampleAmounts.value;
+  browserLanguages.value = navigator.languages?.length ? navigator.languages : [navigator.language];
+  if (initialAmounts !== sampleAmounts.value) items.value = sampleItems(sampleAmounts.value);
+});
 
 const totalAmount = computed(() =>
   items.value
@@ -229,7 +244,7 @@ const removeItem = (id: string) => {
 }
 .item-row {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) minmax(76px, 0.5fr) 32px;
+  grid-template-columns: 20px minmax(0, 1fr) minmax(6.5rem, 0.5fr) 32px;
   align-items: center;
   gap: 8px;
   border-top: 1px solid var(--rule);
@@ -280,13 +295,18 @@ const removeItem = (id: string) => {
     grid-template-columns: 1fr;
   }
   .totals {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .totals > div {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }
 @media (max-width: 420px) {
   .item-row {
     gap: 4px;
-    grid-template-columns: 18px minmax(0, 1fr) 80px 25px;
+    grid-template-columns: 18px minmax(0, 1fr) 6.5rem 25px;
   }
 }
 </style>

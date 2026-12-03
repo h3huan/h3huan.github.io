@@ -15,7 +15,8 @@
             v-model="inputText"
             class="textarea"
             spellcheck="false"
-            :placeholder="reverse ? sampleText : t('commaInput')"
+            :placeholder="preview.input"
+            :aria-description="reverse ? explanation : t('commaInput')"
           ></textarea>
         </div>
         <button
@@ -30,7 +31,7 @@
           <div class="pane-top">
             <label for="separator-out">{{ t('output') }}</label>
             <div class="pane-actions">
-              <span class="muted">{{ t('items', { n: items.length }) }}</span
+              <span class="muted">{{ inputText ? t('items', { n: items.length }) : t('examples') }}</span
               ><button class="copy-btn" :disabled="!outputText" @click="copyResult">
                 {{ copied ? t('copied') : t('copy') }}
               </button>
@@ -42,7 +43,7 @@
             class="textarea textarea--output"
             readonly
             spellcheck="false"
-            :placeholder="reverse ? t('onePerLine') : t('resultHint')"
+            :placeholder="inputText ? '' : preview.output"
           ></textarea>
         </div>
       </div>
@@ -123,6 +124,12 @@ const sampleValues = computed(() =>
   mode.value === 'list-number' || mode.value === 'sql-in-plain' ? ['1', '2'] : ['A', 'B']
 );
 const sampleText = computed(() => formatFields(sampleValues.value, mode.value));
+const preview = computed(() => {
+  const lines = sampleValues.value.join("\n");
+  return reverse.value
+    ? { input: sampleText.value, output: lines }
+    : { input: lines, output: sampleText.value };
+});
 const explanation = computed(() => {
   const [first, second] = sampleValues.value;
   const examples = { first, second, sample: sampleText.value };

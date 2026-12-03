@@ -5,7 +5,7 @@ import { pythonLiteralToJson } from './pythonLiteral'
 export type StructuredFormat = 'json' | 'python' | 'yaml'
 export type DataValue = null | boolean | number | bigint | string | DataValue[] | DataObject
 export interface DataObject { [key: string]: DataValue }
-type ErrorCode = 'syntax' | 'shape' | 'rectangular' | 'headers' | 'limit' | 'unsupported'
+type ErrorCode = 'syntax' | 'shape' | 'rectangular' | 'headers' | 'limit' | 'unsupported' | 'noQuery'
 export class DataConversionError extends Error {
   constructor(readonly code: ErrorCode) { super(code) }
 }

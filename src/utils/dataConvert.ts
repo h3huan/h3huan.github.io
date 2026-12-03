@@ -5,9 +5,10 @@ import { tableLimits } from './tabularImport'
 export { DataConversionError } from './dataValues'
 type TableFormat = 'csv' | 'tsv' | 'markdown' | 'html'
 export type DataFormat = StructuredFormat | TableFormat
+export type DataInputFormat = DataFormat | 'url'
 export type TableShape = 'rows' | 'records'
 
-function structured(format: DataFormat): format is StructuredFormat {
+function structured(format: DataInputFormat): format is StructuredFormat {
   return format === 'json' || format === 'python' || format === 'yaml'
 }
 
@@ -68,6 +69,23 @@ function parseDelimited(text: string, format: 'csv' | 'tsv') {
     },
   })
   return rectangle(rows, format === 'tsv')
+}
+
+function parseUrlQuery(text: string): string[][] {
+  const address = text.split('#', 1)[0]
+  const question = address.indexOf('?')
+  const prefix = question < 0 ? address : address.slice(0, question)
+  // In a bare query like next=/page?q=abc, the question mark belongs to the value.
+  const startsWithAddress = /^(?:[a-z][a-z\d+.-]*:|[^=&]*\/)/i.test(prefix.trimStart())
+  const bareQuery = !startsWithAddress && /[=&]/.test(prefix)
+  const query = bareQuery ? address : question < 0 ? '' : address.slice(question + 1)
+  const rows = [['key', 'value']]
+  for (const pair of new URLSearchParams('?' + query)) {
+    checkSize(rows.length + 1, 2)
+    rows.push(pair)
+  }
+  if (rows.length === 1) throw new DataConversionError('noQuery')
+  return rows
 }
 
 function delimitedText(rows: string[][], format: 'csv' | 'tsv') {
@@ -144,10 +162,12 @@ function parseHtml(text: string) {
   return rectangle(rows)
 }
 
-export function convertData(raw: string, from: DataFormat, to: DataFormat, shape: TableShape = 'rows') {
+export function convertData(raw: string, from: DataInputFormat, to: DataFormat, shape: TableShape = 'rows') {
   if (raw.length > 1024 * 1024) throw new DataConversionError('limit')
   const text = raw.replace(/^\uFEFF/, '')
-  if (!text.length || (structured(from) && !text.trim())) return { output: '', preview: [], previewClipped: false }
+  if (!text.length || ((structured(from) || from === 'url') && !text.trim())) {
+    return { output: '', preview: [], previewClipped: false }
+  }
   let rows: string[][] = []
   let output: string
   try {
@@ -162,7 +182,10 @@ export function convertData(raw: string, from: DataFormat, to: DataFormat, shape
         }
       } else rows = toRows(value)
     } else {
-      rows = from === 'html' ? parseHtml(text) : from === 'markdown' ? parseMarkdown(text) : parseDelimited(text, from)
+      if (from === 'url') rows = parseUrlQuery(text)
+      else if (from === 'html') rows = parseHtml(text)
+      else if (from === 'markdown') rows = parseMarkdown(text)
+      else rows = parseDelimited(text, from)
       if (structured(to)) output = printValue(tableValue(rows, shape), to)
     }
     if (!structured(to)) {

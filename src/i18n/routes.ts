@@ -10,7 +10,7 @@ export const languages = [
 
 export type Language = typeof languages[number]['code']
 export const pagePaths = {
-  home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/', csvclean: '/csv-cleaner/',
+  home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/', csvclean: '/csv-cleaner/', jsontree: '/json-tree/',
   budget: '/calculator/', currency: '/currency/', units: '/unit-converter/', plot: '/function-plot/',
   compress: '/image-compressor/', ico: '/ico-generator/', snake: '/snake/',
 } as const
@@ -18,7 +18,7 @@ export type PageId = keyof typeof pagePaths
 export type DirectoryId = Exclude<PageId, 'home'>
 export type ToolId = Exclude<DirectoryId, 'snake'>
 export const toolGroups = [
-  { title: 'textGroup', tools: ['comma', 'markdown', 'table', 'csvclean'] },
+  { title: 'textGroup', tools: ['comma', 'markdown', 'table', 'csvclean', 'jsontree'] },
   { title: 'calcGroup', tools: ['budget', 'currency', 'units', 'plot'] },
   { title: 'imageGroup', tools: ['compress', 'ico'] },
 ] as const satisfies ReadonlyArray<{ title: string; tools: readonly ToolId[] }>

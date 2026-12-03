@@ -9,6 +9,7 @@
     <div v-else-if="kind === 'compress'" class="photo-print"><i></i></div>
     <div v-else-if="kind === 'ico'" class="pixel-print"><i></i></div>
     <div v-else-if="kind === 'csvclean'" class="csv-print"><b>CSV</b><i></i></div>
+    <div v-else-if="kind === 'jsontree'" class="tree-print"><b>{ }</b><i></i><i></i></div>
     <div v-else class="table-print">
       <b>{{ kind === "markdown" ? "#" : "[ ]" }}</b
       ><i></i>
@@ -53,6 +54,20 @@ defineProps<{ kind: DirectoryId }>()
   --art-ink: #303b32;
 }
 .tool-print[data-art="snake"] { --accent: #c0cf92; --art-ink: #2c4027; }
+.tool-print[data-art="jsontree"] { --accent: #bed3ff; --art-ink: #253970; }
+.tree-print { position: relative; width: 110px; height: 88px; transform: rotate(-6deg); }
+.tree-print b, .tree-print i {
+  position: absolute; border: 3px solid; background: #f5f3df;
+  box-shadow: 3px 3px var(--art-ink);
+}
+.tree-print b { top: 1px; left: 3px; padding: 0 8px; font: bold 28px/1 Consolas, monospace; }
+.tree-print i { left: 59px; top: 40px; width: 38px; height: 14px; }
+.tree-print i:last-child { top: 69px; }
+.tree-print::before, .tree-print::after {
+  content: ''; position: absolute; left: 23px; width: 38px; height: 13px;
+  border: solid currentColor; border-width: 0 0 3px 3px; top: 32px;
+}
+.tree-print::after { top: 45px; height: 30px; }
 .snake-print {
   position: relative;
   width: 102px;

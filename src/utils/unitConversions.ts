@@ -1,4 +1,4 @@
-export type UnitCategoryId = 'length' | 'area' | 'volume' | 'mass' | 'temperature' | 'speed' | 'time' | 'pressure'
+export type UnitCategoryId = 'length' | 'area' | 'volume' | 'mass' | 'temperature' | 'speed' | 'time' | 'pressure' | 'force'
 
 // Keep option text identical during static generation and browser hydration.
 const languages = ['en', 'zh', 'ja', 'ko', 'fr', 'ru', 'es']
@@ -26,6 +26,8 @@ const mile = 1609.344
 const nauticalMile = 1852
 const pound = 0.45359237
 const standardGravity = 9.80665
+// Conventional pound-force under standard gravity, NIST SP 811 Appendix B, footnote 23.
+const poundForce = pound * standardGravity
 // US liquid gallon = 231 cubic international inches. UK imperial gallon = 4.54609 litres.
 // https://nvlpubs.nist.gov/nistpubs/hb/2026/NIST.HB.44-2026.pdf
 // https://www.legislation.gov.uk/ukpga/1985/72/schedule/1
@@ -115,8 +117,17 @@ export const unitCategories = [
     ['mpa', 'MPa', 1e6, 'Megapascal', '兆帕', 'メガパスカル', '메가파스칼', 'Mégapascal', 'Мегапаскаль', 'Megapascal'],
     ['bar', 'bar', 100000, 'Bar', '巴', 'バール', '바', 'Bar', 'Бар', 'Bar'],
     ['atm', 'atm', 101325, 'Standard atmosphere', '标准大气压', '標準気圧', '표준기압', 'Atmosphère normale', 'Стандартная атмосфера', 'Atmósfera estándar'],
-    ['psi', 'psi', pound * standardGravity / inch ** 2, 'Pound-force per square inch', '磅力每平方英寸', '重量ポンド毎平方インチ', '제곱인치당 파운드힘', 'Livre-force par pouce carré', 'Фунт-сила на квадратный дюйм', 'Libra-fuerza por pulgada cuadrada'],
+    ['psi', 'psi', poundForce / inch ** 2, 'Pound-force per square inch', '磅力每平方英寸', '重量ポンド毎平方インチ', '제곱인치당 파운드힘', 'Livre-force par pouce carré', 'Фунт-сила на квадратный дюйм', 'Libra-fuerza por pulgada cuadrada'],
     ['mmhg', 'mmHg', 13.5951 * standardGravity, 'Millimeter of mercury', '毫米汞柱', '水銀柱ミリメートル', '수은주밀리미터', 'Millimètre de mercure', 'Миллиметр ртутного столба', 'Milímetro de mercurio'],
+  ]),
+  category('force', ['n', 'lbf'], [
+    ['n', 'N', 1, 'Newton', '牛顿', 'ニュートン', '뉴턴', 'Newton', 'Ньютон', 'Newton'],
+    ['kn', 'kN', 1000, 'Kilonewton', '千牛顿', 'キロニュートン', '킬로뉴턴', 'Kilonewton', 'Килоньютон', 'Kilonewton'],
+    ['mn', 'mN', 0.001, 'Millinewton', '毫牛顿', 'ミリニュートン', '밀리뉴턴', 'Millinewton', 'Миллиньютон', 'Milinewton'],
+    ['kgf', 'kgf', standardGravity, 'Kilogram-force', '千克力（公斤力）', '重量キログラム', '킬로그램힘', 'Kilogramme-force', 'Килограмм-сила', 'Kilogramo-fuerza'],
+    ['gf', 'gf', standardGravity / 1000, 'Gram-force', '克力', '重量グラム', '그램힘', 'Gramme-force', 'Грамм-сила', 'Gramo-fuerza'],
+    ['lbf', 'lbf', poundForce, 'Pound-force', '磅力', '重量ポンド', '파운드힘', 'Livre-force', 'Фунт-сила', 'Libra-fuerza'],
+    ['ozf', 'ozf', poundForce / 16, 'Ounce-force', '盎司力', '重量オンス', '온스힘', 'Once-force', 'Унция-сила', 'Onza-fuerza'],
   ]),
 ]
 

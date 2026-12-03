@@ -4,7 +4,7 @@
     <div v-else-if="kind === 'comma'" class="comma-print">,,</div>
     <div v-else-if="kind === 'budget'" class="bars-print"><i></i><i></i><i></i><i></i></div>
     <div v-else-if="kind === 'currency'" class="coins-print"><i>¥</i><i>$</i></div>
-    <div v-else-if="kind === 'units'" class="ruler-print"></div>
+    <div v-else-if="kind === 'units'" class="handset-print"><i></i><i></i></div>
     <div v-else-if="kind === 'compress'" class="photo-print"><i></i></div>
     <div v-else-if="kind === 'ico'" class="pixel-print"><i></i></div>
     <div v-else class="table-print">
@@ -47,26 +47,43 @@ defineProps<{ kind: ToolId }>()
   --art-ink: #153e50;
 }
 .tool-print[data-art="units"] {
-  --accent: #f4df9f;
-  --art-ink: #5a431a;
+  --accent: #cbd7a9;
+  --art-ink: #303b32;
 }
-.ruler-print {
+.handset-print {
   position: relative;
-  width: 125px;
-  height: 43px;
+  width: 64px;
+  height: 94px;
+  padding: 15px 7px 8px;
+  color: var(--art-ink);
   border: 3px solid;
-  border-radius: 3px;
-  background: #fff3d2;
-  transform: rotate(-17deg);
+  border-radius: 14px 14px 18px 18px;
+  background: #96a29c;
+  box-shadow: 3px 3px currentColor;
+  transform: rotate(-12deg);
 }
-.ruler-print::before {
+.handset-print::before {
   content: "";
   position: absolute;
-  inset: 0 8px;
+  top: 5px;
+  left: 21px;
+  width: 15px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.handset-print i:first-child {
+  height: 28px;
+  border: 2px solid;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 6px) 4px 4px / 32px 9px no-repeat, #d7e8a4;
+}
+.handset-print i:last-child {
+  height: 27px;
+  margin: 6px 3px 0;
   background:
-    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 24px) 0 0 / 100% 21px,
-    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 8px) 0 0 / 100% 10px;
-  background-repeat: no-repeat;
+    linear-gradient(currentColor 0 0) center top / 16px 5px no-repeat,
+    radial-gradient(ellipse 4px 2px at center, currentColor 90%, transparent) center 10px / 12px 7px repeat-x,
+    radial-gradient(ellipse 4px 2px at center, currentColor 90%, transparent) center 18px / 12px 7px repeat-x;
 }
 .tool-print[data-art="markdown"] {
   --accent: #ffc9d2;

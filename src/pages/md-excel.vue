@@ -1,12 +1,7 @@
 <template>
-  <ToolWorkspace
-    kind="markdown"
-    title="Markdown ↔ Excel"
-    summary="在 Markdown 表格与可粘贴到电子表格的文本之间转换。"
-    group="文本与格式"
-  >
-    <section class="workbench" aria-label="表格转换">
-      <div class="tabs" role="group" aria-label="转换方向">
+  <ToolWorkspace kind="markdown">
+    <section class="workbench" :aria-label="t('markdown.title')">
+      <div class="tabs" role="group" :aria-label="t('direction')">
         <button
           class="tab"
           :class="{ 'tab--active': tab === 'md2excel' }"
@@ -26,21 +21,21 @@
       </div>
       <div v-if="tab === 'md2excel'" class="editor-pair">
         <div class="edit-pane">
-          <label class="pane-top" for="md-in">Markdown 输入</label>
+          <label class="pane-top" for="md-in">{{ t('mdInput') }}</label>
           <textarea
             id="md-in"
             v-model="mdInput"
             class="textarea"
             spellcheck="false"
-            placeholder="| 姓名 | 城市 |&#10;| --- | --- |&#10;| 小林 | 杭州 |"
+            :placeholder="sampleMarkdown"
           ></textarea>
           <p v-if="md2excelError" class="msg--error" role="status">{{ md2excelError }}</p>
         </div>
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="tsv-out">Excel 输出</label
+            <label for="tsv-out">{{ t('excelOutput') }}</label
             ><button class="copy-btn" :disabled="!excelOutput" @click="copyExcel">
-              {{ copiedExcel ? "已复制" : "复制" }}
+              {{ copiedExcel ? t('copied') : t('copy') }}
             </button>
           </div>
           <textarea
@@ -48,28 +43,28 @@
             class="textarea textarea--output"
             :value="excelOutput"
             readonly
-            placeholder="转换后的制表符文本"
+            :placeholder="t('tsvResult')"
           ></textarea>
-          <p class="hint">复制后粘贴到 Excel 的起始单元格。</p>
+          <p class="hint">{{ t('pasteExcel') }}</p>
         </div>
       </div>
       <div v-else class="editor-pair">
         <div class="edit-pane">
-          <label class="pane-top" for="tsv-in">Excel 输入</label>
+          <label class="pane-top" for="tsv-in">{{ t('excelInput') }}</label>
           <textarea
             id="tsv-in"
             v-model="excelInput"
             class="textarea"
             spellcheck="false"
-            placeholder="从 Excel 复制单元格区域并粘贴"
+            :placeholder="t('copyExcelCells')"
           ></textarea>
           <p v-if="excel2mdError" class="msg--error" role="status">{{ excel2mdError }}</p>
         </div>
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="md-out">Markdown 输出</label
+            <label for="md-out">{{ t('mdOutput') }}</label
             ><button class="copy-btn" :disabled="!mdOutput" @click="copyMd">
-              {{ copiedMd ? "已复制" : "复制" }}
+              {{ copiedMd ? t('copied') : t('copy') }}
             </button>
           </div>
           <textarea
@@ -77,7 +72,7 @@
             class="textarea textarea--output"
             :value="mdOutput"
             readonly
-            placeholder="转换后的 Markdown 表格"
+            :placeholder="t('mdResult')"
           ></textarea>
         </div>
       </div>
@@ -101,31 +96,16 @@
         <p>标准 Markdown 表格由三部分组成：表头行（<code>| 列名 | 列名 |</code>）、分隔行（<code>| --- | --- |</code>）和数据行。生成的 Markdown 在 GitHub、Notion、Typora、Obsidian 等平台均可直接渲染为表格。</p>
       </article>
     </template>
-    <template #related>
-      <nav class="related-tools">
-        <p class="related-title">相关工具</p>
-        <div class="related-links">
-          <NuxtLink to="/comma-separator/" class="related-link">逗号分隔器</NuxtLink>
-          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
-          <NuxtLink to="/currency/" class="related-link">汇率计算器</NuxtLink>
-        </div>
-      </nav>
-    </template>
   </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 
-const pageTitle = `Markdown 转 Excel - 表格双向转换/Excel 转 Markdown - ${useSiteConfig().name}`
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description: 'Markdown 表格与 Excel 数据一键互转，复制粘贴即用，列结构自动对齐。生成的表格可直接在 GitHub、Notion、Typora、Obsidian 渲染。',
-  ogDescription: 'Markdown 表格与 Excel 数据一键互转，复制粘贴即用，列结构自动对齐。生成的表格可直接在 GitHub、Notion、Typora、Obsidian 渲染。',
-  keywords: 'markdown转excel,excel转markdown,markdown表格转换,md表格,表格转markdown,markdown表格生成器',
-})
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
+const { t } = useSiteLanguage()
 
+const sampleMarkdown = computed(() => '| ' + t('sampleName') + ' | ' + t('sampleCity') + ' |\n| --- | --- |\n| Alex | Tokyo |');
 const tab = ref<'md2excel' | 'excel2md'>('md2excel');
 
 // ── Markdown → Excel (tab-separated) ─────────────────────────
@@ -152,7 +132,7 @@ const excelOutput = computed(() => {
 
   const colCount = parsed[0].length;
   if (parsed.some(r => r.length !== colCount)) {
-    md2excelError.value = '表格列数不一致，请检查 Markdown 格式';
+    md2excelError.value = t('mdError');
     return '';
   }
 

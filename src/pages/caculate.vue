@@ -1,39 +1,34 @@
 <template>
-  <ToolWorkspace
-    kind="budget"
-    title="日常开支计算器"
-    summary="逐项记录支出，查看合计和剩余预算。"
-    group="计算与换算"
-  >
-    <section class="budget-layout" aria-label="预算与开支">
+  <ToolWorkspace kind="budget">
+    <section class="budget-layout" :aria-label="t('budget.title')">
       <aside class="budget-overview">
-        <label for="budget-input">总预算</label>
+        <label for="budget-input">{{ t('budgetTotal') }}</label>
         <div class="budget-input">
-          <span>¥</span
+          <span>{{ unit }}</span
           ><input
             id="budget-input"
             type="number"
             v-model.number="budget"
-            placeholder="输入预算"
+            :placeholder="t('budgetInput')"
             min="0"
             step="0.01"
           />
         </div>
         <dl class="totals">
           <div>
-            <dt>支出合计</dt>
-            <dd>¥ {{ totalAmount.toFixed(2) }}</dd>
+            <dt>{{ t('spent') }}</dt>
+            <dd>{{ unit }} {{ totalAmount.toFixed(2) }}</dd>
           </div>
           <div v-if="typeof budget === 'number'">
-            <dt>剩余预算</dt>
-            <dd :class="{ negative: remainingAmount < 0 }">¥ {{ remainingAmount.toFixed(2) }}</dd>
+            <dt>{{ t('remaining') }}</dt>
+            <dd :class="{ negative: remainingAmount < 0 }">{{ unit }} {{ remainingAmount.toFixed(2) }}</dd>
           </div>
         </dl>
       </aside>
       <div class="workbench ledger">
         <div class="bench-heading">
-          <h2>开支项目</h2>
-          <button class="primary-btn" @click="addItem">＋ 增加项目</button>
+          <h2>{{ t('expenses') }}</h2>
+          <button class="primary-btn" @click="addItem">＋ {{ t('expenseAdd') }}</button>
         </div>
         <ul class="item-list">
           <li
@@ -46,18 +41,18 @@
               class="item-check"
               type="checkbox"
               v-model="item.enabled"
-              :aria-label="'计入第 ' + (i + 1) + ' 项开支'"
+              :aria-label="t('expenseInclude', { n: i + 1 })"
             />
             <input
               class="item-name"
               type="text"
               v-model="item.name"
               :disabled="!item.enabled"
-              placeholder="费用说明"
-              :aria-label="'第 ' + (i + 1) + ' 项名称'"
+              :placeholder="t('expenseHint')"
+              :aria-label="t('expenseName', { n: i + 1 })"
             />
             <label class="item-money"
-              >¥
+              >{{ unit }}
               <input
                 type="number"
                 v-model.number="item.amount"
@@ -65,18 +60,18 @@
                 step="0.01"
                 min="0"
                 placeholder="0.00"
-                :aria-label="'第 ' + (i + 1) + ' 项金额'"
+                :aria-label="t('expenseAmount', { n: i + 1 })"
             /></label>
             <button
               class="item-remove"
-              :aria-label="'删除第 ' + (i + 1) + ' 项'"
+              :aria-label="t('expenseRemove', { n: i + 1 })"
               @click="removeItem(item.id)"
             >
               ×
             </button>
           </li>
         </ul>
-        <p v-if="!items.length" class="hint">点击「增加项目」记录第一笔支出。</p>
+        <p v-if="!items.length" class="hint">{{ t('emptyBudget') }}</p>
       </div>
     </section>
 
@@ -103,36 +98,14 @@
         </p>
       </article>
     </template>
-    <template #related>
-      <nav class="related-tools">
-        <p class="related-title">相关工具</p>
-        <div class="related-links">
-          <NuxtLink to="/currency/" class="related-link">汇率计算器</NuxtLink>
-          <NuxtLink to="/function-plot/" class="related-link"
-            >函数绘图器</NuxtLink
-          >
-          <NuxtLink to="/comma-separator/" class="related-link"
-            >逗号分隔器</NuxtLink
-          >
-        </div>
-      </nav>
-    </template>
   </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from "vue";
 
-const pageTitle = `开支预算计算器 - 在线简易记账/AA 分账实时算余额 - ${useSiteConfig().name}`
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description:
-    "在线记账与预算核算工具，逐项记录支出、实时计算合计与剩余预算、超支提醒。适合旅行费用预估、聚餐 AA 均摊、月末对账，无需下载 App，数据本地不上传。",
-  ogDescription:
-    "在线记账与预算核算工具，逐项记录支出、实时计算合计与剩余预算、超支提醒。适合旅行费用预估、聚餐 AA 均摊、月末对账，无需下载 App，数据本地不上传。",
-  keywords: "在线记账,开支计算器,预算计算,简易记账本,aa分账,余额计算,旅行费用核算",
-});
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
+const { t, language } = useSiteLanguage()
 
 interface Item {
   id: string;
@@ -141,11 +114,12 @@ interface Item {
   enabled: boolean;
 }
 
+const unit = computed(() => language.value.code === 'zh' ? '¥' : 'CNY');
 const budget = ref<number | null>(null);
 const items = ref<Item[]>([
-  { id: crypto.randomUUID(), name: "午餐", amount: 25, enabled: true },
-  { id: crypto.randomUUID(), name: "地铁通勤", amount: 8, enabled: true },
-  { id: crypto.randomUUID(), name: "电影票", amount: 50, enabled: false },
+  { id: crypto.randomUUID(), name: t('lunch'), amount: 25, enabled: true },
+  { id: crypto.randomUUID(), name: t('metro'), amount: 8, enabled: true },
+  { id: crypto.randomUUID(), name: t('cinema'), amount: 50, enabled: false },
 ]);
 
 const totalAmount = computed(() =>

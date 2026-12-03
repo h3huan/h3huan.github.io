@@ -1,22 +1,17 @@
 <template>
-  <ToolWorkspace
-    kind="currency"
-    title="汇率计算器"
-    summary="按每日更新的汇率，换算 20 种常用货币。"
-    group="计算与换算"
-  >
-    <section class="workbench" aria-label="汇率换算">
-      <p v-if="loading" class="rate-status" role="status">正在获取最新汇率…</p>
+  <ToolWorkspace kind="currency">
+    <section class="workbench" :aria-label="t('currency.title')">
+      <p v-if="loading" class="rate-status" role="status">{{ t('rateLoading') }}</p>
       <p v-else-if="fetchErr" class="msg--error" role="alert">
-        获取汇率失败，请检查网络连接后刷新页面。
+        {{ t('rateError') }}
       </p>
       <template v-else>
         <div class="editor-pair switch-grid money-pair">
           <div class="money-box">
-            <label for="from-amount">原始金额</label>
-            <select v-model="fromCode" aria-label="源货币">
-              <option v-for="c in currencies" :key="c.code" :value="c.code">
-                {{ c.code }} · {{ c.name }}
+            <label for="from-amount">{{ t('fromAmount') }}</label>
+            <select v-model="fromCode" :aria-label="t('fromCurrency')">
+              <option v-for="code in currencies" :key="code" :value="code">
+                {{ code }} · {{ currencyNames.of(code) }}
               </option>
             </select>
             <input
@@ -28,14 +23,14 @@
               @input="calcTo"
             />
           </div>
-          <button class="switch-btn" aria-label="互换货币" title="互换货币" @click="swap">
+          <button class="switch-btn" :aria-label="t('swapCurrencies')" :title="t('swapCurrencies')" @click="swap">
             <span class="swap-icon" aria-hidden="true">⇄</span>
           </button>
           <div class="money-box money-result">
-            <label for="to-amount">换算金额</label>
-            <select v-model="toCode" aria-label="目标货币">
-              <option v-for="c in currencies" :key="c.code" :value="c.code">
-                {{ c.code }} · {{ c.name }}
+            <label for="to-amount">{{ t('toAmount') }}</label>
+            <select v-model="toCode" :aria-label="t('toCurrency')">
+              <option v-for="code in currencies" :key="code" :value="code">
+                {{ code }} · {{ currencyNames.of(code) }}
               </option>
             </select>
             <input
@@ -50,10 +45,10 @@
         </div>
         <div class="rate-line">
           <strong>1 {{ fromCode }} = {{ crossRate }} {{ toCode }}</strong
-          ><span v-if="rateDate">更新于 {{ rateDate }} · 仅供参考</span>
+          ><span v-if="rateDate">{{ t('rateDate', { date: rateDate }) }}</span>
         </div>
         <div class="quick-targets">
-          <span>快速切换目标</span>
+          <span>{{ t('quickTargets') }}</span>
           <button
             v-for="code in quickTargets"
             :key="code"
@@ -66,19 +61,19 @@
           </button>
         </div>
         <h2 class="section-title rates-heading">
-          参考汇率 <small>1 {{ fromCode }} 可兑换</small>
+          {{ t('rates') }} <small>{{ t('perUnit', { code: fromCode }) }}</small>
         </h2>
         <div class="rate-grid">
           <button
-            v-for="c in refCurrencies"
-            :key="c.code"
+            v-for="code in refCurrencies"
+            :key="code"
             class="rate-tile"
-            :aria-pressed="toCode === c.code"
-            @click="toCode = c.code"
+            :aria-pressed="toCode === code"
+            @click="toCode = code"
           >
             <span
-              >{{ c.code }} <small>{{ c.name }}</small></span
-            ><b>{{ getRefRate(c.code) }}</b>
+              >{{ code }} <small>{{ currencyNames.of(code) }}</small></span
+            ><b>{{ getRefRate(code) }}</b>
           </button>
         </div>
       </template>
@@ -108,60 +103,17 @@
         </p>
       </article>
     </template>
-    <template #related>
-      <nav class="related-tools">
-        <p class="related-title">相关工具</p>
-        <div class="related-links">
-          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
-          <NuxtLink to="/function-plot/" class="related-link"
-            >函数绘图器</NuxtLink
-          >
-          <NuxtLink to="/comma-separator/" class="related-link"
-            >逗号分隔器</NuxtLink
-          >
-        </div>
-      </nav>
-    </template>
   </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 
-const pageTitle = `汇率换算 - 实时汇率计算器/美元日元欧元兑人民币 - ${useSiteConfig().name}`
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description:
-    "实时汇率在线换算，支持人民币、美元、欧元、英镑、日元、港元等 20+ 主要货币，数据每日更新。适合海淘比价、出境换汇、跨境转账估算，汇率仅供参考。",
-  ogDescription:
-    "实时汇率在线换算，支持人民币、美元、欧元、英镑、日元、港元等 20+ 主要货币，数据每日更新。适合海淘比价、出境换汇、跨境转账估算，汇率仅供参考。",
-  keywords: "汇率换算,汇率计算器,实时汇率,货币换算,美元兑人民币,日元汇率,外汇换算",
-});
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
+const { t, language } = useSiteLanguage()
 
-const currencies = [
-  { code: "CNY", name: "人民币" },
-  { code: "USD", name: "美元" },
-  { code: "EUR", name: "欧元" },
-  { code: "GBP", name: "英镑" },
-  { code: "JPY", name: "日元" },
-  { code: "HKD", name: "港元" },
-  { code: "KRW", name: "韩元" },
-  { code: "SGD", name: "新加坡元" },
-  { code: "AUD", name: "澳大利亚元" },
-  { code: "CAD", name: "加拿大元" },
-  { code: "CHF", name: "瑞士法郎" },
-  { code: "THB", name: "泰铢" },
-  { code: "MYR", name: "马来西亚林吉特" },
-  { code: "INR", name: "印度卢比" },
-  { code: "MXN", name: "墨西哥比索" },
-  { code: "BRL", name: "巴西雷亚尔" },
-  { code: "NZD", name: "新西兰元" },
-  { code: "SEK", name: "瑞典克朗" },
-  { code: "NOK", name: "挪威克朗" },
-  { code: "ZAR", name: "南非兰特" },
-];
-
+const currencies = ["CNY", "USD", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD", "AUD", "CAD", "CHF", "THB", "MYR", "INR", "MXN", "BRL", "NZD", "SEK", "NOK", "ZAR"];
+const currencyNames = computed(() => new Intl.DisplayNames([language.value.tag], { type: 'currency' }));
 const referenceCodes = ["USD", "CNY", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD", "AUD", "CHF"];
 const quickTargets = ["USD", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD"];
 
@@ -175,7 +127,7 @@ const rates = ref<Record<string, number>>({});
 const fromCode = ref("CNY");
 const toCode = ref("USD");
 const refCurrencies = computed(() =>
-  currencies.filter(c => c.code !== fromCode.value && referenceCodes.includes(c.code))
+  currencies.filter(code => code !== fromCode.value && referenceCodes.includes(code))
 );
 const fromAmt = ref<number | null>(100);
 const toAmt = ref<number | null>(null);
@@ -275,7 +227,7 @@ onMounted(async () => {
 }
 .money-box {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   align-items: center;
   gap: 14px 8px;
   min-width: 0;
@@ -286,6 +238,12 @@ onMounted(async () => {
 .money-box label {
   font-size: 14px;
   font-weight: 600;
+}
+.money-box select {
+  width: 100%;
+  max-width: 190px;
+  min-width: 0;
+  justify-self: end;
 }
 .money-box input {
   grid-column: 1 / -1;

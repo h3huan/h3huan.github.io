@@ -1,0 +1,45 @@
+export const languages = [
+  { code: 'zh', tag: 'zh-Hans', name: '中文', og: 'zh_CN' },
+  { code: 'en', tag: 'en', name: 'English', og: 'en_US' },
+  { code: 'ja', tag: 'ja', name: '日本語', og: 'ja_JP' },
+  { code: 'ko', tag: 'ko', name: '한국어', og: 'ko_KR' },
+  { code: 'fr', tag: 'fr', name: 'Français', og: 'fr_FR' },
+  { code: 'ru', tag: 'ru', name: 'Русский', og: 'ru_RU' },
+  { code: 'es', tag: 'es', name: 'Español', og: 'es_ES' },
+] as const
+
+export type Language = typeof languages[number]['code']
+export const pagePaths = {
+  home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/',
+  budget: '/caculate/', currency: '/currency/', plot: '/function-plot/',
+} as const
+export type PageId = keyof typeof pagePaths
+export type ToolId = Exclude<PageId, 'home'>
+export const pageIds = Object.keys(pagePaths) as PageId[]
+
+export function recognizeLanguage(tag: string | null | undefined): Language | undefined {
+  const base = tag?.toLowerCase().split(/[-_]/)[0]
+  return languages.find(language => language.code === base)?.code
+}
+
+export function readPage(path: string) {
+  const parts = path.split('/').filter(Boolean)
+  const language = languages.find(language => language.code === parts[0])
+  const rest = language ? parts.slice(1) : parts
+  const base = rest.length ? '/' + rest.join('/') + '/' : '/'
+  const id = pageIds.find(page => pagePaths[page] === base)
+  return { id, language }
+}
+
+export function pagePath(id: PageId, language: Language) {
+  return '/' + language + pagePaths[id]
+}
+
+export function alternates(id: PageId) {
+  return [
+    ...languages.map(language => ({ hreflang: language.tag, href: pagePath(id, language.code) })),
+    { hreflang: 'x-default', href: pagePaths[id] },
+  ]
+}
+
+export const preferenceKey = 'petitool-language'

@@ -4,9 +4,9 @@
     <!-- ── Hero ───────────────────────────────────────── -->
     <section class="hero">
       <div class="hero-inner">
-        <h1 class="hero-title">{{ site.name }} 在线工具箱</h1>
-        <p class="hero-sub">处理文本、转换表格、记录开支、换算汇率或绘制函数图像，打开浏览器即可使用。</p>
-        <a href="#tools" class="hero-cta">浏览工具 ↓</a>
+        <h1 class="hero-title">{{ site.name }} {{ t('home.title') }}</h1>
+        <p class="hero-sub">{{ t('home.summary') }}</p>
+        <a href="#tools" class="hero-cta">{{ t('browse') }} ↓</a>
       </div>
     </section>
 
@@ -17,17 +17,17 @@
       <section class="tool-section">
         <div class="section-head">
           <span class="section-emoji">📝</span>
-          <h2 class="section-title">文本 &amp; 格式</h2>
-          <span class="section-count">{{ textTools.filter(t => t.url).length }} 个可用</span>
+          <h2 class="section-title">{{ t('textGroup') }}</h2>
+          <span class="section-count">{{ t('available', { n: textTools.filter(tool => tool.url).length }) }}</span>
         </div>
         <div class="tool-grid">
           <ToolCard
-            v-for="t in textTools"
-            :key="t.id"
-            :icon="t.icon"
-            :title="t.title"
-            :description="t.description"
-            :url="t.url"
+            v-for="tool in textTools"
+            :key="tool.id"
+            :icon="tool.icon"
+            :title="tool.title"
+            :description="tool.description"
+            :url="tool.url"
           />
         </div>
       </section>
@@ -36,17 +36,17 @@
       <section class="tool-section">
         <div class="section-head">
           <span class="section-emoji">🧮</span>
-          <h2 class="section-title">计算 &amp; 换算</h2>
-          <span class="section-count">{{ calcTools.filter(t => t.url).length }} 个可用</span>
+          <h2 class="section-title">{{ t('calcGroup') }}</h2>
+          <span class="section-count">{{ t('available', { n: calcTools.filter(tool => tool.url).length }) }}</span>
         </div>
         <div class="tool-grid">
           <ToolCard
-            v-for="t in calcTools"
-            :key="t.id"
-            :icon="t.icon"
-            :title="t.title"
-            :description="t.description"
-            :url="t.url"
+            v-for="tool in calcTools"
+            :key="tool.id"
+            :icon="tool.icon"
+            :title="tool.title"
+            :description="tool.description"
+            :url="tool.url"
           />
         </div>
       </section>
@@ -55,13 +55,13 @@
       <section class="tool-section games-section" id="games">
         <div class="section-head">
           <span class="section-emoji">🎮</span>
-          <h2 class="section-title">小游戏 &amp; 趣味</h2>
-          <span class="section-badge">即将上线</span>
+          <h2 class="section-title">{{ t('gamesHeading') }}</h2>
+          <span class="section-badge">{{ t('soon') }}</span>
         </div>
         <div class="games-grid">
           <div v-for="n in 5" :key="n" class="game-card">
             <span class="game-icon">🎲</span>
-            <span class="game-label">敬请期待</span>
+            <span class="game-label">{{ t('soon') }}</span>
           </div>
         </div>
       </section>
@@ -71,46 +71,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import ToolCard from '../components/ToolCard.vue'
+import { computed } from 'vue'
+import type { ToolId } from '../i18n/routes'
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
 
 const site = useSiteConfig()
-const pageTitle = `${site.name} 免费在线工具箱 - 文本处理、表格转换与汇率换算`
-
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description: site.description,
-  ogDescription: site.description,
-  keywords: '在线工具箱,免费在线工具,实用小工具,逗号分隔器,汇率计算器,函数绘图,markdown转excel',
-})
-
-useHead({
-  script: [{
-    type: 'application/ld+json',
-    textContent: JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: site.name,
-      url: site.url,
-    }),
-  }],
-})
-
-const textTools = ref([
-  { id: 'comma-sep', icon: '✂️', title: '逗号分隔器', description: '多行文本转逗号/引号分隔格式', url: '/comma-separator/' },
-  { id: 'md-excel',  icon: '📊', title: 'Markdown ↔ Excel', description: '表格格式双向转换', url: '/md-excel/' },
-  { id: 'list-table', icon: '🗂️', title: '列表 ↔ 表格', description: '二维列表与 Markdown 表格互转', url: '/list-table/' },
-  { id: 'ph2', icon: '📋', title: '施工中', description: '', url: '' },
-  { id: 'ph3', icon: '🔗', title: '施工中', description: '', url: '' },
-  { id: 'ph4', icon: '📄', title: '施工中', description: '', url: '' },
+const { t, link } = useSiteLanguage()
+function card(id: ToolId, icon: string) {
+  return { id, icon, title: t(`${id}.title`), description: t(`${id}.summary`), url: link(id) }
+}
+function placeholder(id: string, icon: string) {
+  return { id, icon, title: t('building'), description: '', url: '' }
+}
+const textTools = computed(() => [
+  card('comma', '✂️'), card('markdown', '📊'), card('table', '🗂️'),
+  placeholder('ph2', '📋'), placeholder('ph3', '🔗'), placeholder('ph4', '📄'),
 ])
-
-const calcTools = ref([
-  { id: 'caculate',       icon: '🧾', title: '简易算帐',    description: '记录开支与预算，实时计算余额',          url: '/caculate/'      },
-  { id: 'currency',       icon: '💱', title: '汇率计算器',  description: '实时汇率，支持 20+ 主要货币',           url: '/currency/'      },
-  { id: 'function-plot',  icon: '📈', title: '函数绘图器',  description: '笛卡尔坐标系，支持 sin cos sqrt 等',    url: '/function-plot/' },
-  { id: 'ph5', icon: '📐', title: '施工中', description: '', url: '' },
+const calcTools = computed(() => [
+  card('budget', '🧾'), card('currency', '💱'), card('plot', '📈'), placeholder('ph5', '📐'),
 ])
 </script>
 
@@ -169,6 +147,7 @@ const calcTools = ref([
 /* ── Section ──────────────────────────────────────────── */
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   margin-bottom: 1.1rem;

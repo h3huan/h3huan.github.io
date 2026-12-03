@@ -1,3 +1,5 @@
+import { alternates, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
+
 const siteName = 'petitool'
 
 export default defineNuxtConfig({
@@ -25,6 +27,18 @@ export default defineNuxtConfig({
     assets: 'src/assets',
   },
 
+  hooks: {
+    'pages:extend'(pages) {
+      for (const page of [...pages]) {
+        const id = pageIds.find(id => pagePaths[id].replace(/\/$/, '') === page.path.replace(/\/$/, ''))
+        if (!id) continue
+        for (const language of languages) {
+          pages.push({ ...page, name: page.name + '-' + language.code, path: pagePath(id, language.code) })
+        }
+      }
+    },
+  },
+
   components: [
     { path: '~/src/components', pathPrefix: false }
   ],
@@ -45,7 +59,7 @@ export default defineNuxtConfig({
   // 进而使 Content-Type 变为 text/html 而非 application/xml
   nitro: {
     prerender: {
-      routes: ['/sitemap.xml', '/robots.txt'],
+      routes: ['/sitemap.xml', '/robots.txt', ...pageIds.flatMap(id => [pagePaths[id], ...languages.map(l => pagePath(id, l.code))])],
       crawlLinks: true,
     },
   },
@@ -53,15 +67,11 @@ export default defineNuxtConfig({
   sitemap: {
     autoLastmod: true,
     xsl: false,
-    urls: [
-      { loc: '/',                 priority: 1.0, changefreq: 'weekly'  },
-      { loc: '/caculate/',        priority: 0.8, changefreq: 'monthly' },
-      { loc: '/comma-separator/', priority: 0.8, changefreq: 'monthly' },
-      { loc: '/md-excel/',        priority: 0.8, changefreq: 'monthly' },
-      { loc: '/list-table/',      priority: 0.8, changefreq: 'monthly' },
-      { loc: '/currency/',        priority: 0.8, changefreq: 'daily'   },
-      { loc: '/function-plot/',   priority: 0.8, changefreq: 'monthly' },
-    ],
+    excludeAppSources: true,
+    urls: pageIds.flatMap(id => languages.map(language => ({
+      loc: pagePath(id, language.code),
+      alternatives: alternates(id),
+    }))),
   },
 
   modules: [

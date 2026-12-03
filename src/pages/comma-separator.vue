@@ -1,21 +1,16 @@
 <template>
-  <ToolWorkspace
-    kind="comma"
-    title="逗号分隔器"
-    summary="把多行文本整理成逗号列表，或拆回每行一项。"
-    group="文本与格式"
-  >
-    <section class="workbench" aria-label="文本转换">
+  <ToolWorkspace kind="comma">
+    <section class="workbench" :aria-label="t('comma.title')">
       <div class="bench-heading">
         <h2 class="direction-title" aria-live="polite">
-          {{ sourceLabel }} <span aria-hidden="true">→</span><span class="sr-only">转为</span>
+          {{ sourceLabel }} <span aria-hidden="true">→</span><span class="sr-only">{{ t('to') }}</span>
           {{ resultLabel }}
         </h2>
       </div>
       <div class="editor-pair switch-grid converter">
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="separator-in">输入</label><span class="muted">{{ sourceLabel }}</span>
+            <label for="separator-in">{{ t('input') }}</label><span class="muted">{{ sourceLabel }}</span>
           </div>
           <textarea
             id="separator-in"
@@ -23,25 +18,25 @@
             class="textarea"
             spellcheck="false"
             :placeholder="
-              reverse ? '苹果, 香蕉, 橙子' : '每行一个值，也可以粘贴 Excel 的一行或一列。'
+              reverse ? t('fruit') : t('commaInput')
             "
           ></textarea>
         </div>
         <button
           class="switch-btn direction-switch"
           @click="swapDirection"
-          aria-label="换向，将当前结果作为输入"
-          title="换向，将当前结果作为输入"
+          :aria-label="t('swapText')"
+          :title="t('swapText')"
         >
-          <span class="swap-icon" aria-hidden="true">⇄</span><span>换向</span>
+          <span class="swap-icon" aria-hidden="true">⇄</span><span>{{ t('swap') }}</span>
         </button>
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="separator-out">输出</label>
+            <label for="separator-out">{{ t('output') }}</label>
             <div class="pane-actions">
-              <span class="muted">{{ items.length }} 项</span
+              <span class="muted">{{ t('items', { n: items.length }) }}</span
               ><button class="copy-btn" :disabled="!outputText" @click="copyResult">
-                {{ copied ? "已复制" : "复制" }}
+                {{ copied ? t('copied') : t('copy') }}
               </button>
             </div>
           </div>
@@ -51,13 +46,13 @@
             class="textarea textarea--output"
             readonly
             spellcheck="false"
-            :placeholder="reverse ? '解析后的文本，每行一项' : '转换结果将显示在这里'"
+            :placeholder="reverse ? t('onePerLine') : t('resultHint')"
           ></textarea>
         </div>
       </div>
       <fieldset class="format-box">
-        <legend>输出格式</legend>
-        <p v-if="reverse" class="reverse-format">多行文本 <span>每行一项</span></p>
+        <legend>{{ t('format') }}</legend>
+        <p v-if="reverse" class="reverse-format">{{ t('lines') }} <span>{{ t('onePerLine') }}</span></p>
         <div v-else class="format-grid">
           <label
             v-for="format in formats"
@@ -67,7 +62,7 @@
           >
             <input type="radio" name="separator-format" v-model="mode" :value="format.value" />
             <span
-              ><b>{{ format.label }}</b
+              ><b>{{ t(format.label) }}</b
               ><code>{{ format.sample }}</code></span
             >
           </label>
@@ -100,43 +95,23 @@
         </p>
       </article>
     </template>
-    <template #related>
-      <nav class="related-tools">
-        <p class="related-title">相关工具</p>
-        <div class="related-links">
-          <NuxtLink to="/md-excel/" class="related-link"
-            >Markdown ↔ Excel</NuxtLink
-          >
-          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
-          <NuxtLink to="/currency/" class="related-link">汇率计算器</NuxtLink>
-        </div>
-      </nav>
-    </template>
   </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onBeforeUnmount } from "vue";
 
-const pageTitle = `换行转逗号 - 文本转逗号分隔/加单引号 SQL IN 拼接 - ${useSiteConfig().name}`;
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description:
-    "把多行文本一键转成逗号分隔格式：换行转逗号、给每行加单引号/双引号、生成 SQL IN 查询列表、Excel 列转一行、转 Python/JS 数组。浏览器本地处理，不上传。",
-  ogDescription:
-    "把多行文本一键转成逗号分隔格式：换行转逗号、给每行加单引号/双引号、生成 SQL IN 查询列表、Excel 列转一行、转 Python/JS 数组。浏览器本地处理，不上传。",
-  keywords: "换行转逗号,逗号分隔器,文本转逗号分隔,sql in 拼接,加单引号,多行转逗号,excel列转逗号",
-});
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
+const { t } = useSiteLanguage()
 
 const formats = [
-  { value: "plain", label: "逗号分隔文本", sample: "a, b, c" },
-  { value: "quoted", label: "单引号分隔", sample: "'a', 'b', 'c'" },
-  { value: "list", label: "双引号列表", sample: '["a", "b", "c"]' },
-  { value: "list-single", label: "单引号列表", sample: "['a', 'b', 'c']" },
-  { value: "list-number", label: "数字列表", sample: "[1, 2, 3]" },
-  { value: "sql-in", label: "SQL IN（单引号）", sample: "('a', 'b', 'c')" },
-  { value: "sql-in-plain", label: "SQL IN（无引号）", sample: "(1, 2, 3)" },
+  { value: "plain", label: "plain", sample: "a, b, c" },
+  { value: "quoted", label: "quoted", sample: "'a', 'b', 'c'" },
+  { value: "list", label: "listDouble", sample: '["a", "b", "c"]' },
+  { value: "list-single", label: "listSingle", sample: "['a', 'b', 'c']" },
+  { value: "list-number", label: "listNumber", sample: "[1, 2, 3]" },
+  { value: "sql-in", label: "sqlQuoted", sample: "('a', 'b', 'c')" },
+  { value: "sql-in-plain", label: "sqlPlain", sample: "(1, 2, 3)" },
 ] as const;
 type Format = (typeof formats)[number]["value"];
 
@@ -144,9 +119,9 @@ const inputText = ref("");
 const reverse = ref(false);
 const mode = ref<Format>("plain");
 const copied = ref(false);
-const formatLabel = computed(() => formats.find((format) => format.value === mode.value)!.label);
-const sourceLabel = computed(() => (reverse.value ? formatLabel.value : "多行文本"));
-const resultLabel = computed(() => (reverse.value ? "多行文本" : formatLabel.value));
+const formatLabel = computed(() => t(formats.find((format) => format.value === mode.value)!.label));
+const sourceLabel = computed(() => (reverse.value ? formatLabel.value : t('lines')));
+const resultLabel = computed(() => (reverse.value ? t('lines') : formatLabel.value));
 
 function parseFields(input: string): string[] {
   let text = input.trim();

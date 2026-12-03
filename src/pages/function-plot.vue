@@ -1,25 +1,20 @@
 <template>
-  <ToolWorkspace
-    kind="plot"
-    title="函数绘图器"
-    summary="在同一坐标系比较最多四条曲线，拖动平移，滚轮或双指缩放。"
-    group="计算与换算"
-  >
+  <ToolWorkspace kind="plot">
     <div class="plot-layout">
-      <section class="graph-board" aria-label="函数图像">
+      <section class="graph-board" :aria-label="t('graph')">
         <div class="plot-toolbar">
-          <h2>图像</h2>
+          <h2>{{ t('graph') }}</h2>
           <div class="view-row">
-            <button aria-label="缩小" @click="zoomOut">−</button><output>{{ scalePct }}%</output
-            ><button aria-label="放大" @click="zoomIn">＋</button>
-            <button class="reset-btn" @click="resetView">重置视图</button>
+            <button :aria-label="t('zoomOut')" @click="zoomOut">−</button><output>{{ scalePct }}%</output
+            ><button :aria-label="t('zoomIn')" @click="zoomIn">＋</button>
+            <button class="reset-btn" @click="resetView">{{ t('reset') }}</button>
           </div>
         </div>
         <div class="canvas-wrap" ref="canvasWrap">
           <canvas
             ref="canvas"
             class="plot-canvas"
-            aria-label="所列函数在笛卡尔坐标系中的图像"
+            :aria-label="t('canvas')"
             @wheel.prevent="onWheel"
             @mousedown="onMouseDown"
             @mousemove="onMouseMove"
@@ -32,12 +27,12 @@
           ></canvas>
           <div v-if="hoverXY" class="coords-pill">x {{ hoverXY.x }} · y {{ hoverXY.y }}</div>
         </div>
-        <div class="curve-key" aria-label="图例">
+        <div class="curve-key" :aria-label="t('legend')">
           <button
             v-for="fn in fns"
             :key="fn.id"
             :aria-pressed="fn.id === activeId"
-            :aria-label="'选中曲线 ' + fn.id"
+            :aria-label="t('curveSelect', { id: fn.id })"
             @click="activeId = fn.id"
           >
             <i :style="{ background: fn.color }"></i
@@ -48,12 +43,12 @@
       <section
         class="workbench curve-editor"
         :style="{ '--curve': activeCurve.color }"
-        aria-label="曲线编辑器"
+        :aria-label="t('curves')"
       >
         <div class="bench-heading">
-          <h2>曲线</h2>
+          <h2>{{ t('curves') }}</h2>
           <button class="primary-btn" :disabled="fns.length >= curveStyles.length" @click="addFn">
-            ＋ 添加曲线
+            ＋ {{ t('curveAdd') }}
           </button>
         </div>
         <div class="fn-list">
@@ -70,10 +65,10 @@
               :id="'curve-' + fn.id"
               v-model="fn.expr"
               class="fn-input"
-              :aria-label="'曲线 ' + fn.id + ' 的表达式'"
+              :aria-label="t('curveExpr', { id: fn.id })"
               :aria-invalid="!!fn.expr.trim() && !compile(fn.expr)"
               type="text"
-              placeholder="输入表达式"
+              :placeholder="t('curveInput')"
               spellcheck="false"
               autocomplete="off"
               @focus="activeId = fn.id"
@@ -81,22 +76,22 @@
             <button
               v-if="fns.length > 1"
               class="fn-del"
-              :aria-label="'删除曲线 ' + fn.id"
+              :aria-label="t('curveDelete', { id: fn.id })"
               @click.stop="removeFn(fn.id)"
             >
               ×
             </button>
             <small v-if="fn.expr.trim() && !compile(fn.expr)" class="expr-error"
-              >表达式有误，请检查函数名和运算符。</small
+              >{{ t('curveError') }}</small
             >
           </div>
         </div>
         <p v-if="overlappingLabels.length" class="overlap-note" role="status">
-          {{ activeId }}(x) 与 {{ overlappingLabels.join("、") }} 重合，图中交替显示曲线颜色。
+          {{ t('overlap', { id: activeId, others: overlappingLabels.join(language.code === 'zh' || language.code === 'ja' ? '、' : ', ') }) }}
         </p>
         <div class="example-heading">
-          <h3>示例</h3>
-          <span>应用到 {{ activeId }}(x)</span>
+          <h3>{{ t('examples') }}</h3>
+          <span>{{ t('applyTo', { id: activeId }) }}</span>
         </div>
         <div class="ex-grid">
           <button
@@ -110,12 +105,8 @@
           </button>
         </div>
         <details class="syntax-help">
-          <summary>表达式写法</summary>
-          <p>
-            用 <code>*</code> 表示乘法，<code>^</code> 表示乘方，例如
-            <code>2*x+1</code>、<code>x^2</code>。支持三角函数、对数、绝对值和常数
-            <code>pi</code>、<code>e</code>。
-          </p>
+          <summary>{{ t('syntax') }}</summary>
+          <p>{{ t('syntaxBody') }}</p>
         </details>
       </section>
     </div>
@@ -152,35 +143,14 @@
         </ol>
       </article>
     </template>
-    <template #related>
-      <nav class="related-tools">
-        <p class="related-title">相关工具</p>
-        <div class="related-links">
-          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
-          <NuxtLink to="/currency/" class="related-link">汇率计算器</NuxtLink>
-          <NuxtLink to="/comma-separator/" class="related-link"
-            >逗号分隔器</NuxtLink
-          >
-        </div>
-      </nav>
-    </template>
   </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from "vue";
 
-const pageTitle = `在线函数绘图 - 函数图像生成器/画 sin cos 二次函数图 - ${useSiteConfig().name}`
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description:
-    "在线绘制数学函数图像，笛卡尔坐标系实时作图，支持三角函数、对数、平方根、绝对值等，可同时绘制多条曲线并缩放平移。适合验算、教学演示与函数探究。",
-  ogDescription:
-    "在线绘制数学函数图像，笛卡尔坐标系实时作图，支持三角函数、对数、平方根、绝对值等，可同时绘制多条曲线并缩放平移。适合验算、教学演示与函数探究。",
-  keywords:
-    "在线函数绘图,函数图像,函数绘图器,画函数图,数学作图,函数图像生成器,三角函数图像",
-});
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
+const { t, language } = useSiteLanguage()
 
 const BASE_SCALE = 60;
 const curveStyles = [

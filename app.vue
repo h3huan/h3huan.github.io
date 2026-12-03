@@ -1,15 +1,16 @@
 <template>
-  <div id="app-root" :class="{ 'tool-site': route.path !== '/' }">
+  <div id="app-root" :class="{ 'tool-site': pageId !== 'home' }">
     <header class="site-header">
       <div class="header-inner">
-        <NuxtLink to="/" class="site-logo">
+        <NuxtLink :to="link('home')" class="site-logo">
           <span class="logo-mark">🧰</span>
           <span class="logo-name">{{ site.name }}</span>
         </NuxtLink>
         <nav class="site-nav">
-          <NuxtLink to="/" class="nav-link" active-class="" exact-active-class="nav-link--active">主页</NuxtLink>
-          <a href="/#tools" class="nav-link">工具</a>
-          <a href="/#games" class="nav-link">游戏</a>
+          <NuxtLink :to="link('home')" class="nav-link" active-class="" exact-active-class="nav-link--active">{{ t('homeNav') }}</NuxtLink>
+          <NuxtLink :to="link('home') + '#tools'" class="nav-link">{{ t('toolsNav') }}</NuxtLink>
+          <NuxtLink :to="link('home') + '#games'" class="nav-link">{{ t('gamesNav') }}</NuxtLink>
+          <LanguageMenu />
         </nav>
       </div>
     </header>
@@ -20,20 +21,63 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span class="footer-brand"><span v-if="route.path === '/'" aria-hidden="true">🧰 </span>{{ site.name }}</span>
-        <span class="footer-copy">© 2025 · 免费在线工具箱</span>
+        <span class="footer-brand"><span v-if="pageId === 'home'" aria-hidden="true">🧰 </span>{{ site.name }}</span>
+        <span class="footer-copy">© 2025 · {{ t('footer') }}</span>
       </div>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
+import { alternates, languages } from './src/i18n/routes'
+import { useSiteLanguage } from './src/i18n/useSiteLanguage'
+
 const site = useSiteConfig()
-const route = useRoute()
-const canonical = withSiteUrl(computed(() => route.path), { canonical: true })
-useHead({
-  link: [{ rel: 'canonical', href: canonical }],
-  meta: [{ property: 'og:url', content: canonical }],
+const { pageId, language, t, link } = useSiteLanguage()
+useHead(() => {
+  const id = pageId.value
+  const lang = language.value
+  const canonical = new URL(link(id), site.url).href
+  const title = t(`${id}.seo`) + ' | ' + site.name
+  const description = t(`${id}.summary`)
+  const variants = alternates(id)
+  const rootUrl = new URL('/', site.url).href
+  const websiteId = rootUrl + '#website'
+  const page = {
+    ...(id === 'home' ? { '@type': 'WebPage', name: title } : {
+      '@type': 'WebApplication', name: t(`${id}.title`),
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', isAccessibleForFree: true,
+    }),
+    '@id': canonical + '#page', url: canonical, inLanguage: lang.tag, description,
+    isPartOf: { '@id': websiteId },
+  }
+  return {
+    title,
+    htmlAttrs: { lang: lang.tag },
+    link: [
+      { key: 'canonical', rel: 'canonical', href: canonical },
+      ...variants.map(item => ({ key: 'alt-' + item.hreflang, rel: 'alternate', hreflang: item.hreflang, href: new URL(item.href, site.url).href })),
+    ],
+    meta: [
+      { name: 'description', content: description },
+      { property: 'og:title', content: title }, { property: 'og:description', content: description },
+      { property: 'og:url', content: canonical }, { property: 'og:locale', content: lang.og },
+      ...languages.filter(other => other.code !== lang.code).map(other => ({
+        key: 'og-locale-' + other.code, property: 'og:locale:alternate', content: other.og,
+      })),
+      { name: 'twitter:title', content: title }, { name: 'twitter:description', content: description },
+    ],
+    script: [{
+      key: 'page-schema', type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': id === 'home' ? [{
+          '@type': 'WebSite', '@id': websiteId, name: site.name, url: rootUrl,
+          inLanguage: languages.map(other => other.tag),
+        }, page] : [page],
+      }),
+    }],
+  }
 })
 </script>
 
@@ -180,6 +224,13 @@ img { display: block; max-width: 100%; }
 .tool-site .footer-inner { max-width: 1220px; padding-inline: clamp(16px, 4vw, 52px); }
 .tool-site .footer-brand { color: #252522; }
 .tool-site .footer-copy { color: #62625c; }
+
+.site-nav { min-width: 0; }
+@media (max-width: 700px) {
+  .header-inner, .tool-site .header-inner { height: auto; min-height: 54px; flex-wrap: wrap; gap: 4px 10px; padding-block: 6px; }
+  .site-nav { flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
+  .site-nav .nav-link { padding-inline: 5px; }
+}
 
 /* ── Responsive ─────────────────────────────────────── */
 @media (max-width: 480px) {

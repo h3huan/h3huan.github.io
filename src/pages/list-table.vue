@@ -1,19 +1,14 @@
 <template>
-  <ToolWorkspace
-    kind="table"
-    title="列表 ↔ 表格"
-    summary="在 JSON、Python 列表与 Markdown、Excel 表格之间转换。"
-    group="文本与格式"
-  >
-    <section class="workbench" aria-label="列表与表格转换">
-      <div class="tabs" role="group" aria-label="转换方向">
+  <ToolWorkspace kind="table">
+    <section class="workbench" :aria-label="t('table.title')">
+      <div class="tabs" role="group" :aria-label="t('direction')">
         <button
           class="tab"
           :class="{ 'tab--active': tab === 'list2table' }"
           :aria-pressed="tab === 'list2table'"
           @click="tab = 'list2table'"
         >
-          列表 → 表格
+          {{ t('listToTable') }}
         </button>
         <button
           class="tab"
@@ -21,14 +16,14 @@
           :aria-pressed="tab === 'table2list'"
           @click="tab = 'table2list'"
         >
-          表格 → 列表
+          {{ t('tableToList') }}
         </button>
       </div>
       <div v-if="tab === 'list2table'" class="editor-pair">
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="list-in">列表输入</label
-            ><select v-model="listInputFormat" aria-label="列表输入格式">
+            <label for="list-in">{{ t('listIn') }}</label
+            ><select v-model="listInputFormat" :aria-label="t('listInFormat')">
               <option value="json">JSON</option>
               <option value="python">Python</option>
             </select>
@@ -43,13 +38,13 @@
         </div>
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="table-out">表格输出</label>
+            <label for="table-out">{{ t('tableOut') }}</label>
             <div class="pane-actions">
-              <select v-model="listOutputTableFormat" aria-label="表格输出格式">
+              <select v-model="listOutputTableFormat" :aria-label="t('tableOutFormat')">
                 <option value="markdown">Markdown</option>
                 <option value="tsv">Excel (TSV)</option></select
               ><button class="copy-btn" :disabled="!tableTextOutput" @click="copyTable">
-                {{ copiedTable ? "已复制" : "复制" }}
+                {{ copiedTable ? t('copied') : t('copy') }}
               </button>
             </div>
           </div>
@@ -58,15 +53,15 @@
             :value="tableTextOutput"
             class="textarea textarea--output"
             readonly
-            placeholder="转换后的表格文本"
+            :placeholder="t('tableResult')"
           ></textarea>
         </div>
       </div>
       <div v-else class="editor-pair">
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="table-in">表格输入</label
-            ><select v-model="tableInputFormat" aria-label="表格输入格式">
+            <label for="table-in">{{ t('tableIn') }}</label
+            ><select v-model="tableInputFormat" :aria-label="t('tableInFormat')">
               <option value="markdown">Markdown</option>
               <option value="tsv">Excel (TSV)</option>
             </select>
@@ -81,13 +76,13 @@
         </div>
         <div class="edit-pane">
           <div class="pane-top">
-            <label for="list-out">{{ tableRows.length === 1 ? "一维列表输出" : "列表输出" }}</label>
+            <label for="list-out">{{ tableRows.length === 1 ? t('flatList') : t('listOut') }}</label>
             <div class="pane-actions">
-              <select v-model="listOutputFormat" aria-label="列表输出格式">
+              <select v-model="listOutputFormat" :aria-label="t('listOutFormat')">
                 <option value="json">JSON</option>
                 <option value="python">Python</option></select
               ><button class="copy-btn" :disabled="!listTextOutput" @click="copyList">
-                {{ copiedList ? "已复制" : "复制" }}
+                {{ copiedList ? t('copied') : t('copy') }}
               </button>
             </div>
           </div>
@@ -96,7 +91,7 @@
             :value="listTextOutput"
             class="textarea textarea--output"
             readonly
-            placeholder="转换后的列表"
+            :placeholder="t('listResult')"
           ></textarea>
         </div>
       </div>
@@ -110,7 +105,7 @@
       <div v-if="previewRows.length" class="table-preview">
         <table>
           <caption>
-            表格预览
+            {{ t('tablePreview') }}
           </caption>
           <thead>
             <tr>
@@ -144,38 +139,23 @@
         </ol>
       </article>
     </template>
-    <template #related>
-      <nav class="related-tools">
-        <p class="related-title">相关工具</p>
-        <div class="related-links">
-          <NuxtLink to="/md-excel/" class="related-link">Markdown ↔ Excel</NuxtLink>
-          <NuxtLink to="/comma-separator/" class="related-link">逗号分隔器</NuxtLink>
-          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
-        </div>
-      </nav>
-    </template>
   </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 
-const pageTitle = `列表转表格 - 二维列表与 Markdown/Excel 表格互转 - ${useSiteConfig().name}`
-useSeoMeta({
-  title: pageTitle,
-  ogTitle: pageTitle,
-  description: 'JSON / Python 二维列表与 Markdown 表格、Excel(TSV) 一键互转，即时渲染可视化预览，列宽自动对齐。',
-  ogDescription: 'JSON / Python 二维列表与 Markdown 表格、Excel(TSV) 一键互转，即时渲染可视化预览，列宽自动对齐。',
-  keywords: '列表转表格,二维列表转markdown,json转markdown表格,表格转列表,excel转列表,python列表转表格',
-})
+import { useSiteLanguage } from '../i18n/useSiteLanguage'
+const { t } = useSiteLanguage()
 
 const tab = ref<'list2table' | 'table2list'>('list2table');
 
 // ── placeholders ───────────────────────────────────────────
-const placeholderJson   = `[["姓名","年龄","城市"],["张三",25,"北京"],["李四",30,"上海"]]`;
-const placeholderPython = `[['姓名','年龄','城市'],['张三',25,'北京'],['李四',30,'上海']]`;
-const placeholderMd     = `| 姓名 | 年龄 | 城市 |\n|------|------|------|\n| 张三 | 25   | 北京 |\n| 李四 | 30   | 上海 |`;
-const placeholderTsv    = `在 Excel 中选中表格区域，Ctrl+C 复制，然后粘贴到这里`;
+const sampleRows = computed(() => [[t('sampleName'), t('sampleCity')], ['Alex', 'Tokyo'], ['Sam', 'Paris']]);
+const placeholderJson = computed(() => JSON.stringify(sampleRows.value));
+const placeholderPython = computed(() => '[' + sampleRows.value.map(row => '[' + row.map(toPyStr).join(', ') + ']').join(', ') + ']');
+const placeholderMd = computed(() => toMarkdown(sampleRows.value));
+const placeholderTsv = computed(() => t('copyExcelCells'));
 
 // ── format refs ────────────────────────────────────────────
 const listInputFormat     = ref<'json' | 'python'>('json');
@@ -243,14 +223,12 @@ const listRows = computed((): string[][] => {
   try {
     parsed = listInputFormat.value === 'python' ? pythonToJson(raw) : JSON.parse(raw);
   } catch {
-    listParseError.value = listInputFormat.value === 'python'
-      ? 'Python 列表格式错误，请检查括号、逗号和引号'
-      : 'JSON 格式错误，请检查括号、逗号和引号';
+    listParseError.value = t('parseListError', { format: listInputFormat.value === 'python' ? 'Python' : 'JSON' });
     return [];
   }
 
   if (!Array.isArray(parsed) || parsed.length === 0) {
-    listParseError.value = '请输入非空数组';
+    listParseError.value = t('emptyArray');
     return [];
   }
 
@@ -262,7 +240,7 @@ const listRows = computed((): string[][] => {
   const rows = (parsed as unknown[][]).map(r => r.map(v => String(v ?? '')));
   const colCount = rows[0].length;
   if (rows.some(r => r.length !== colCount)) {
-    listParseError.value = '每行列数不一致，请检查数据';
+    listParseError.value = t('unevenRows');
     return [];
   }
   return rows;
@@ -313,7 +291,7 @@ const tableRows = computed((): string[][] => {
   if (!rows.length) return [];
   const colCount = rows[0].length;
   if (rows.some(r => r.length !== colCount)) {
-    tableParseError.value = '表格列数不一致，请检查 Markdown 格式';
+    tableParseError.value = t('mdError');
     return [];
   }
   return rows;

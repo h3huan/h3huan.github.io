@@ -2,7 +2,7 @@
   <details ref="menu" class="language-menu" @focusout="leave" @keydown.esc="close">
     <summary :aria-label="t('language')">{{ language.name }} <span aria-hidden="true">▾</span></summary>
     <nav :aria-label="t('language')">
-      <a v-for="option in languages" :key="option.code" :href="pagePath(pageId, option.code)"
+      <a v-for="option in menuLanguages" :key="option.code" :href="pagePath(pageId, option.code)"
          :lang="option.tag" :hreflang="option.tag" :aria-current="option.code === language.code ? 'true' : undefined"
          @click="choose($event, option.code)">{{ option.name }}</a>
     </nav>
@@ -10,11 +10,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { languages, pagePath, preferenceKey, type Language } from '../i18n/routes'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 
 const { language, pageId, t } = useSiteLanguage()
+const menuLanguages = computed(() => {
+  const priority = new Map<Language, number>([['en', 1], ['zh', 2]])
+  priority.set(language.value.code, 0)
+  return [...languages].sort((a, b) => (priority.get(a.code) ?? 3) - (priority.get(b.code) ?? 3))
+})
 const menu = ref<HTMLDetailsElement | null>(null)
 function close() { if (menu.value) menu.value.open = false }
 function leave(event: FocusEvent) {

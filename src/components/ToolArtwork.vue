@@ -10,6 +10,7 @@
     <div v-else-if="kind === 'ico'" class="pixel-print"><i></i></div>
     <div v-else-if="kind === 'csvclean'" class="csv-print"><b>CSV</b><i></i></div>
     <div v-else-if="kind === 'jsontree'" class="tree-print"><b>{ }</b><i></i><i></i></div>
+    <div v-else-if="kind === 'crypto'" class="lock-print"><i></i></div>
     <div v-else class="table-print">
       <b>{{ kind === "markdown" ? "#" : "[ ]" }}</b
       ><i></i>
@@ -55,6 +56,21 @@ defineProps<{ kind: DirectoryId }>()
 }
 .tool-print[data-art="snake"] { --accent: #c0cf92; --art-ink: #2c4027; }
 .tool-print[data-art="jsontree"] { --accent: #bed3ff; --art-ink: #253970; }
+.tool-print[data-art="crypto"] { --accent: #ffcf93; --art-ink: #633527; }
+.lock-print { position: relative; width: 83px; height: 89px; transform: rotate(8deg); }
+.lock-print::before {
+  content: ''; position: absolute; left: 17px; top: 0; width: 43px; height: 44px;
+  border: 5px solid; border-radius: 25px 25px 0 0;
+}
+.lock-print i {
+  position: absolute; inset: 33px 0 0; border: 3px solid; border-radius: 5px;
+  background: #fff2cd; box-shadow: 4px 4px currentColor;
+}
+.lock-print i::after {
+  content: ''; position: absolute; inset: 9px 0;
+  background: radial-gradient(circle, currentColor 7px, transparent 8px) center top / 20px 19px no-repeat,
+    linear-gradient(currentColor, currentColor) center 13px / 6px 15px no-repeat;
+}
 .tree-print { position: relative; width: 110px; height: 88px; transform: rotate(-6deg); }
 .tree-print b, .tree-print i {
   position: absolute; border: 3px solid; background: #f5f3df;

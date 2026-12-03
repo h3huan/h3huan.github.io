@@ -10,10 +10,12 @@
     "preview": "nuxi preview"
   },
   "dependencies": {
+    "@noble/hashes": "2.4.0",
     "csv-parse": "7.0.3",
     "fflate": "0.8.3",
     "pinia": "^3.0.1",
     "saxes": "6.0.0",
+    "terser": "5.43.1",
     "vue": "^3.5.13",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yaml": "2.9.1"

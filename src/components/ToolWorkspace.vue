@@ -50,7 +50,8 @@ const { t, language, link } = useSiteLanguage()
 const group = computed(() => toolGroups.find(group => group.tools.some(id => id === props.kind)))
 const related: Record<ToolId, ToolId[]> = {
   comma: ['markdown', 'budget', 'currency', 'csvclean'], markdown: ['comma', 'budget', 'currency', 'csvclean'],
-  table: ['jsontree', 'markdown', 'comma', 'budget', 'csvclean'], jsontree: ['table', 'csvclean', 'markdown'],
+  table: ['jsontree', 'markdown', 'comma', 'budget', 'csvclean'], jsontree: ['table', 'csvclean', 'markdown', 'crypto'],
+  crypto: ['jsontree', 'table', 'comma'],
   csvclean: ['table', 'markdown', 'comma'],
   budget: ['currency', 'plot', 'comma', 'units'],
   currency: ['budget', 'plot', 'comma', 'units'], units: ['currency', 'plot', 'budget'], plot: ['budget', 'currency', 'comma', 'units'],

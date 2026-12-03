@@ -137,7 +137,11 @@ const region = computed(() => {
   const preferred = locale.value.region;
   return preferred && regionalSymbol[preferred] ? preferred : defaultRegion[language.value.code];
 });
-const symbol = computed(() => regionalSymbol[region.value]);
+const symbol = computed(() => {
+  const { code } = language.value;
+  if (code === 'en' || code === 'zh') return regionalSymbol[defaultRegion[code]];
+  return regionalSymbol[region.value];
+});
 // Intl supplies grouping, signs, spacing and placement. The budget itself has no currency denomination.
 const money = computed(() => new Intl.NumberFormat(locale.value, {
   style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol',

@@ -7,6 +7,7 @@
     <div v-else-if="kind === 'units'" class="handset-print"><i></i><i></i></div>
     <div v-else-if="kind === 'compress'" class="photo-print"><i></i></div>
     <div v-else-if="kind === 'ico'" class="pixel-print"><i></i></div>
+    <div v-else-if="kind === 'csvclean'" class="csv-print"><b>CSV</b><i></i></div>
     <div v-else class="table-print">
       <b>{{ kind === "markdown" ? "#" : "[ ]" }}</b
       ><i></i>
@@ -92,6 +93,26 @@ defineProps<{ kind: ToolId }>()
 .tool-print[data-art="table"] {
   --accent: #ffcda8;
   --art-ink: #65341d;
+}
+.tool-print[data-art="csvclean"] { --accent: #aad9d6; --art-ink: #174944; }
+.csv-print {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: 85px;
+  height: 84px;
+  border: 3px solid;
+  padding: 6px 9px 9px;
+  background: #ecf6df;
+  box-shadow: 5px 5px var(--accent), 8px 8px currentColor;
+  transform: rotate(7deg);
+}
+.csv-print b { font: 700 22px/1.1 Consolas, monospace; }
+.csv-print i {
+  margin-top: 5px;
+  border: 2px solid;
+  background:
+    linear-gradient(90deg, transparent 33%, currentColor 33% 36%, transparent 36% 66%, currentColor 66% 69%, transparent 69%),
+    repeating-linear-gradient(0deg, transparent 0 9px, currentColor 9px 11px);
 }
 .tool-print[data-art="compress"] {
   --accent: #a6e8d6;

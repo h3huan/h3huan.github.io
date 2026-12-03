@@ -11,14 +11,20 @@
           <p>{{ t('snake.summary') }}</p>
         </header>
 
-        <div class="tabletop">
+        <SnakeDisplayMode class="tabletop">
           <section id="snake-game" ref="handset" class="handset" :data-state="phase" :aria-label="t('snake.title')">
             <div class="earpiece" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="bezel">
               <div class="glass">
                 <div class="scorebar">
                   <div>{{ t('snake.score') }} <output id="snake-score">{{ game.score }}</output></div>
-                  <i class="battery" aria-hidden="true"></i>
+                  <span v-if="isRecord" id="snake-record-name">{{ t('snake.master') }}</span>
+                  <span v-else class="hud-speed">{{ t('snake.speed') }} {{ phase === 'ready' ? selectedLevel : game.level }}</span>
+                  <span v-if="game.bonus" id="snake-bonus-countdown">
+                    <i class="mini-egg" aria-hidden="true"></i>
+                    <span class="sr-only">{{ t('snake.remaining') }} </span>{{ game.bonus.remaining }}
+                  </span>
+                  <i v-else class="battery" aria-hidden="true"></i>
                 </div>
                 <div id="snake-board" ref="board" role="group" tabindex="0"
                   :aria-label="t('snake.board')" aria-describedby="snake-keys"
@@ -29,6 +35,9 @@
                     :style="{ gridColumn: cell.x + 1, gridRow: cell.y + 1 }" aria-hidden="true"></i>
                   <i v-if="game.food" id="snake-food" :data-x="game.food.x" :data-y="game.food.y"
                     :style="{ gridColumn: game.food.x + 1, gridRow: game.food.y + 1 }" aria-hidden="true"></i>
+                  <i v-if="game.bonus" id="snake-bonus" role="img" :aria-label="t('snake.bonus')"
+                    :data-x="game.bonus.x" :data-y="game.bonus.y" :data-remaining="game.bonus.remaining"
+                    :style="{ gridColumn: (game.bonus.x + 1) + ' / span 2', gridRow: game.bonus.y + 1 }"></i>
                   <div id="snake-status" role="status" aria-live="polite">
                     <span v-if="statusKey">{{ t(statusKey) }}</span>
                   </div>
@@ -38,6 +47,12 @@
 
             <div class="key-panel">
               <div class="action-keys">
+                <label class="speed-setting" for="snake-speed">
+                  <span>{{ t(phase === 'paused' || phase === 'running' ? 'snake.nextSpeed' : 'snake.speed') }}</span>
+                  <select id="snake-speed" v-model.number="selectedLevel" @focus="pause" @change="saveSpeed">
+                    <option v-for="level in STEP_MS.length" :key="level" :value="level">{{ level }}</option>
+                  </select>
+                </label>
                 <button id="snake-action" class="action-key" type="button" @click="activate">{{ t(actionKey) }}</button>
                 <button v-if="phase === 'running' || phase === 'paused'" id="snake-restart" class="restart-key"
                   type="button" @click="start">{{ t('snake.restart') }}</button>
@@ -52,12 +67,14 @@
             </div>
           </section>
           <p id="snake-keys">{{ t('snake.controls') }}</p>
-        </div>
+        </SnakeDisplayMode>
 
         <section class="game-guide" aria-labelledby="snake-guide-title">
           <h2 id="snake-guide-title">{{ t('guide') }}</h2>
           <p>{{ t('snake.guide') }}</p>
+          <p>{{ t('snake.scoring') }}</p>
           <p>{{ t('snake.detail') }}</p>
+          <SnakeLeaderboard :score="game.score" :level="game.level" :round-id="roundId" @record-change="isRecord = $event" />
         </section>
       </div>
     </div>
@@ -67,7 +84,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
-import { advanceGame, BOARD_HEIGHT, BOARD_WIDTH, createGame, queueTurn, type Direction } from '../utils/snakeGame'
+import { advanceGame, BOARD_HEIGHT, BOARD_WIDTH, createGame, queueTurn, STEP_MS, type Direction } from '../utils/snakeGame'
 import '../assets/styles/lcd-fonts.css'
 
 const { t, link } = useSiteLanguage()
@@ -76,6 +93,10 @@ const handset = ref<HTMLElement | null>(null)
 const board = ref<HTMLElement | null>(null)
 // The static page and first client render show the same board. New rounds use random food.
 const game = shallowRef(createGame(() => 0.68))
+const selectedLevel = ref(1)
+const roundId = ref('')
+const isRecord = ref(false)
+const speedKey = 'petitool-snake-speed'
 const mode = ref<'ready' | 'running' | 'paused'>('ready')
 const phase = computed(() => game.value.status === 'active' ? mode.value : game.value.status)
 const statusKey = computed(() => ({
@@ -92,7 +113,7 @@ function stopClock() {
 }
 
 function scheduleTick() {
-  const delay = Math.max(105, 230 - game.value.score * 6)
+  const delay = STEP_MS[game.value.level - 1]
   timer = window.setTimeout(() => {
     game.value = advanceGame(game.value)
     if (phase.value === 'running') scheduleTick()
@@ -108,8 +129,13 @@ function run() {
 }
 
 function start() {
-  game.value = createGame()
+  roundId.value = globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
+  game.value = createGame(Math.random, selectedLevel.value)
   run()
+}
+
+function saveSpeed() {
+  try { localStorage.setItem(speedKey, String(selectedLevel.value)) } catch { /* The selection remains active in this page. */ }
 }
 
 function pause() {
@@ -162,6 +188,10 @@ function keyboard(event: KeyboardEvent) {
 function pageVisibility() { if (document.hidden) pause() }
 
 onMounted(() => {
+  try {
+    const savedLevel = Number(localStorage.getItem(speedKey))
+    if (Number.isInteger(savedLevel) && savedLevel >= 1 && savedLevel <= STEP_MS.length) selectedLevel.value = savedLevel
+  } catch { /* Keep the default speed if storage is unavailable. */ }
   document.addEventListener('keydown', keyboard)
   document.addEventListener('visibilitychange', pageVisibility)
   window.addEventListener('blur', pause)
@@ -213,6 +243,9 @@ onBeforeUnmount(() => {
   font: 16px/1.2 var(--matrix);
 }
 .scorebar { display: flex; align-items: center; justify-content: space-between; min-height: 29px; padding: 0 4px 3px; overflow-wrap: anywhere; }
+.hud-speed, #snake-record-name { margin-inline: 4px; font-size: 14px; text-align: center; }
+#snake-bonus-countdown { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #snake-score { margin-inline-start: 4px; font: 18px/1 'Petitool LCD', monospace; }
 .battery { position: relative; margin-inline-end: 2px; width: 21px; height: 10px; border: 2px solid currentColor; }
 .battery::before { content: ''; position: absolute; inset: 1px; background: repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 4px); }
@@ -239,6 +272,18 @@ onBeforeUnmount(() => {
   clip-path: polygon(44% 0,70% 0,70% 16%,57% 16%,57% 28%,84% 28%,84% 40%,100% 40%,100% 72%,85% 72%,85% 86%,72% 86%,72% 100%,28% 100%,28% 86%,15% 86%,15% 72%,0 72%,0 40%,15% 40%,15% 28%,44% 28%);
 }
 #snake-food::after { content: ''; position: absolute; left: 25%; top: 43%; width: 19%; height: 21%; background: var(--screen-green); }
+#snake-bonus, .mini-egg {
+  position: relative; background: var(--pixel-ink);
+  clip-path: polygon(0 35%,8% 35%,8% 18%,24% 18%,24% 4%,57% 4%,57% 14%,73% 14%,73% 24%,87% 24%,87% 36%,100% 36%,100% 68%,90% 68%,90% 80%,73% 80%,73% 92%,26% 92%,26% 84%,11% 84%,11% 71%,0 71%);
+}
+#snake-bonus::after, .mini-egg::after {
+  content: ''; position: absolute; inset: 12% 10%;
+  background:
+    linear-gradient(var(--screen-green) 0 0) 12% 23% / 24% 24% no-repeat,
+    linear-gradient(var(--screen-green) 0 0) 47% 61% / 16% 28% no-repeat,
+    linear-gradient(var(--screen-green) 0 0) 83% 42% / 13% 20% no-repeat;
+}
+.mini-egg { width: 16px; height: 10px; }
 #snake-status {
   position: absolute; inset: 12% 3% auto; display: flex; justify-content: center;
   pointer-events: none; text-align: center; overflow-wrap: anywhere;
@@ -246,6 +291,8 @@ onBeforeUnmount(() => {
 #snake-status span { padding: 4px 8px; color: var(--screen-green); background: var(--pixel-ink); }
 .key-panel { display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 12px 14px; margin-top: 13px; }
 .action-keys { display: grid; align-content: center; grid-template-rows: auto auto; gap: 4px; min-width: 0; max-width: 100%; }
+.speed-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 6px; max-width: 140px; color: #f3f2df; font: 15px/1.1 var(--matrix); }
+.speed-setting select { min-width: 42px; min-height: 30px; border: 1px solid #202b26; border-radius: 4px; padding: 2px 4px; color: #26342d; background: #d7dcc7; font: inherit; }
 .key-panel button { touch-action: manipulation; font: 15px/1.2 var(--matrix); }
 .key-panel button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .action-key, .direction-pad button {

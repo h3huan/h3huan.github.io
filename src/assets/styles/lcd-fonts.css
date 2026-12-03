@@ -1,0 +1,15 @@
+@font-face {
+  font-family: 'Petitool LCD';
+  src: url('../fonts/unit-lcd.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Petitool LCD Text';
+  src: url('../fonts/unit-lcd-text.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Petitool LCD Text JP';
+  src: url('../fonts/unit-lcd-text-ja.woff2') format('woff2');
+  font-display: swap;
+}

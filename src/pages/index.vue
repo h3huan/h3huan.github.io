@@ -23,8 +23,10 @@
     </div>
 
     <section id="games" class="games">
-      <h2>{{ t('gamesHeading') }}</h2>
-      <p>{{ t('soon') }}</p>
+      <h2 class="group-title">{{ t('gamesHeading') }}</h2>
+      <div class="tool-grid tool-grid--pairs">
+        <ToolCard kind="snake" />
+      </div>
     </section>
   </div>
 </template>
@@ -119,7 +121,7 @@ const { t } = useSiteLanguage()
 }
 .directory, .games { scroll-margin-top: 80px; }
 .tool-group { margin-top: clamp(25px, 3vw, 40px); }
-.group-title, .games h2 {
+.group-title {
   font-size: clamp(21px, 2.3vw, 30px);
   line-height: 1.25;
   letter-spacing: -.045em;
@@ -135,16 +137,10 @@ const { t } = useSiteLanguage()
   .tool-grid--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .games {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
   margin-top: clamp(30px, 4vw, 54px);
-  padding-top: 19px;
+  padding-top: clamp(20px, 2.5vw, 30px);
   border-top: 1px solid #d9d9d3;
 }
-.games h2 { font-size: 18px; }
-.games p { color: #62625c; font-size: 14px; }
 @media (min-width: 681px) and (max-width: 890px) {
   .sheet-plot { --print-scale: .82; }
   .sheet-budget { --print-scale: .68; }

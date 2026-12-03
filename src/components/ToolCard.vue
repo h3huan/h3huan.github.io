@@ -10,10 +10,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ToolId } from '../i18n/routes'
+import type { DirectoryId } from '../i18n/routes'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 
-defineProps<{ kind: ToolId }>()
+defineProps<{ kind: DirectoryId }>()
 const { t, link } = useSiteLanguage()
 </script>
 

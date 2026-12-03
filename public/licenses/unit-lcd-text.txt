@@ -3,7 +3,7 @@ Petitool LCD Text and Petitool LCD Text JP
 Derived from the standard and Japanese GNU Unifont 17.0.05 glyphs.
 Copyright © 1998-2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al.
 
-Petitool selected the characters used by its unit converter and drew one
+Petitool selected the characters used by its unit converter and Snake game and drew one
 inset square per lit bitmap cell. These derived fonts are distributed under
 the SIL Open Font License, Version 1.1. Upstream also offers GNU Unifont under
 GPL version 2 or later with the GNU Font Embedding Exception.

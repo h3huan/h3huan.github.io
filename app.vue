@@ -46,7 +46,8 @@ useHead(() => {
   const page = {
     ...(id === 'home' ? { '@type': 'WebPage', name: title } : {
       '@type': 'WebApplication', name: t(`${id}.title`),
-      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', isAccessibleForFree: true,
+      applicationCategory: id === 'snake' ? 'GameApplication' : 'UtilitiesApplication',
+      operatingSystem: 'Web', isAccessibleForFree: true,
     }),
     '@id': canonical + '#page', url: canonical, inLanguage: lang.tag, description,
     isPartOf: { '@id': websiteId },

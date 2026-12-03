@@ -1,4 +1,4 @@
-"""Rebuild the unit converter's WOFF2 text fonts (Node 22.6+, fonttools[woff]).
+"""Rebuild the site's dot-matrix WOFF2 text fonts (Node 22.6+, fonttools[woff]).
 
 Run python scripts/build-unit-lcd-text.py. To use previously downloaded .hex.gz
 files, pass their directory with --source-dir. This is a maintainer tool only.
@@ -49,7 +49,7 @@ def text_inventory():
     texts = {}
     for path in catalogs:
         catalog = json.loads(path.read_text(encoding="utf8"))
-        messages = "".join(text for key, text in catalog.items() if key.startswith("units."))
+        messages = "".join(text for key, text in catalog.items() if key.startswith(("units.", "snake.")))
         texts[path.stem] = common.union(messages, unit_text[path.stem])
     return texts
 

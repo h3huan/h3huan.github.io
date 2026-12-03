@@ -5,6 +5,7 @@
     <div v-else-if="kind === 'budget'" class="bars-print"><i></i><i></i><i></i><i></i></div>
     <div v-else-if="kind === 'currency'" class="coins-print"><i>¥</i><i>$</i></div>
     <div v-else-if="kind === 'units'" class="handset-print"><i></i><i></i></div>
+    <div v-else-if="kind === 'snake'" class="snake-print"><i></i><b></b></div>
     <div v-else-if="kind === 'compress'" class="photo-print"><i></i></div>
     <div v-else-if="kind === 'ico'" class="pixel-print"><i></i></div>
     <div v-else-if="kind === 'csvclean'" class="csv-print"><b>CSV</b><i></i></div>
@@ -16,9 +17,9 @@
 </template>
 
 <script setup lang="ts">
-import type { ToolId } from '../i18n/routes'
+import type { DirectoryId } from '../i18n/routes'
 
-defineProps<{ kind: ToolId }>()
+defineProps<{ kind: DirectoryId }>()
 </script>
 
 <style scoped>
@@ -50,6 +51,33 @@ defineProps<{ kind: ToolId }>()
 .tool-print[data-art="units"] {
   --accent: #cbd7a9;
   --art-ink: #303b32;
+}
+.tool-print[data-art="snake"] { --accent: #c0cf92; --art-ink: #2c4027; }
+.snake-print {
+  position: relative;
+  width: 102px;
+  height: 79px;
+  border: 4px solid;
+  background: radial-gradient(#84965c 1px, transparent 1.5px) 0 0 / 8px 8px, #d8e7ae;
+  box-shadow: 4px 4px currentColor;
+}
+.snake-print i {
+  position: absolute;
+  left: 12px;
+  top: 23px;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  box-shadow: 0 11px, 0 22px, 11px 22px, 22px 22px, 33px 22px,
+    33px 11px, 33px 0, 33px -11px, 44px -11px, 55px -11px;
+}
+.snake-print b {
+  position: absolute;
+  right: 10px;
+  top: 37px;
+  width: 9px;
+  height: 9px;
+  border: 3px solid;
 }
 .handset-print {
   position: relative;

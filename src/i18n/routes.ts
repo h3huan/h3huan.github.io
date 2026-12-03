@@ -12,10 +12,11 @@ export type Language = typeof languages[number]['code']
 export const pagePaths = {
   home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/', csvclean: '/csv-cleaner/',
   budget: '/calculator/', currency: '/currency/', units: '/unit-converter/', plot: '/function-plot/',
-  compress: '/image-compressor/', ico: '/ico-generator/',
+  compress: '/image-compressor/', ico: '/ico-generator/', snake: '/snake/',
 } as const
 export type PageId = keyof typeof pagePaths
-export type ToolId = Exclude<PageId, 'home'>
+export type DirectoryId = Exclude<PageId, 'home'>
+export type ToolId = Exclude<DirectoryId, 'snake'>
 export const toolGroups = [
   { title: 'textGroup', tools: ['comma', 'markdown', 'table', 'csvclean'] },
   { title: 'calcGroup', tools: ['budget', 'currency', 'units', 'plot'] },

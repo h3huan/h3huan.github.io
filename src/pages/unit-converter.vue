@@ -73,6 +73,7 @@
 </template>
 
 <script setup lang="ts">
+import '../assets/styles/lcd-fonts.css'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 import { convertUnits, formatUnitValue, unitCategories, unitLabel } from '../utils/unitConversions'
@@ -183,21 +184,6 @@ function swap() {
 </script>
 
 <style scoped>
-@font-face {
-  font-family: 'Petitool LCD';
-  src: url('../assets/fonts/unit-lcd.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Petitool LCD Text';
-  src: url('../assets/fonts/unit-lcd-text.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Petitool LCD Text JP';
-  src: url('../assets/fonts/unit-lcd-text-ja.woff2') format('woff2');
-  font-display: swap;
-}
 .unit-converter {
   --lcd-text: 'Petitool LCD Text', monospace;
   --lcd-ink: #242e1c;

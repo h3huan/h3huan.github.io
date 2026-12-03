@@ -4,7 +4,7 @@
       <div class="header-inner">
         <NuxtLink to="/" class="site-logo">
           <span class="logo-mark">🧰</span>
-          <span class="logo-name">Toool</span>
+          <span class="logo-name">{{ site.name }}</span>
         </NuxtLink>
         <nav class="site-nav">
           <NuxtLink to="/" class="nav-link" active-class="" exact-active-class="nav-link--active">主页</NuxtLink>
@@ -20,16 +20,17 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span class="footer-brand">🧰 Toool</span>
-        <span class="footer-copy">© 2025 · 没啥用的工具箱，正在施工中</span>
+        <span class="footer-brand">🧰 {{ site.name }}</span>
+        <span class="footer-copy">© 2025 · 免费在线工具箱</span>
       </div>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
+const site = useSiteConfig()
 const route = useRoute()
-const canonical = computed(() => `https://h3huan.github.io${route.path}`)
+const canonical = withSiteUrl(computed(() => route.path), { canonical: true })
 useHead({
   link: [{ rel: 'canonical', href: canonical }],
   meta: [{ property: 'og:url', content: canonical }],

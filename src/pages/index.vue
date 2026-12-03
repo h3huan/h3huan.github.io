@@ -4,9 +4,8 @@
     <!-- ── Hero ───────────────────────────────────────── -->
     <section class="hero">
       <div class="hero-inner">
-        <p class="hero-kicker">🧰 Toool</p>
-        <h1 class="hero-title">没有半点帮助的<br>杂物箱</h1>
-        <p class="hero-sub">一堆闲着没事做的小工具，随时在线使用，无需安装</p>
+        <h1 class="hero-title">{{ site.name }} 在线工具箱</h1>
+        <p class="hero-sub">处理文本、转换表格、记录开支、换算汇率或绘制函数图像，打开浏览器即可使用。</p>
         <a href="#tools" class="hero-cta">浏览工具 ↓</a>
       </div>
     </section>
@@ -75,27 +74,42 @@
 import { ref } from 'vue'
 import ToolCard from '../components/ToolCard.vue'
 
+const site = useSiteConfig()
+const pageTitle = `${site.name} 免费在线工具箱 - 文本处理、表格转换与汇率换算`
+
 useSeoMeta({
-  title: 'Toool 免费在线小工具箱 - 逗号分隔器·汇率换算·函数绘图',
-  ogTitle: 'Toool 免费在线小工具箱 - 逗号分隔器·汇率换算·函数绘图',
-  description: 'Toool 是一个免费的在线小工具集合，无需安装、打开即用：换行转逗号、实时汇率换算、函数图像绘制、Markdown 转 Excel、在线记账等实用小工具，全部在浏览器本地运行。',
-  ogDescription: 'Toool 是一个免费的在线小工具集合，无需安装、打开即用：换行转逗号、实时汇率换算、函数图像绘制、Markdown 转 Excel、在线记账等实用小工具，全部在浏览器本地运行。',
+  title: pageTitle,
+  ogTitle: pageTitle,
+  description: site.description,
+  ogDescription: site.description,
   keywords: '在线工具箱,免费在线工具,实用小工具,逗号分隔器,汇率计算器,函数绘图,markdown转excel',
 })
 
+useHead({
+  script: [{
+    type: 'application/ld+json',
+    textContent: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: site.name,
+      url: site.url,
+    }),
+  }],
+})
+
 const textTools = ref([
-  { id: 'comma-sep', icon: '✂️', title: '逗号分隔器', description: '多行文本转逗号/引号分隔格式', url: '/comma-separator' },
-  { id: 'md-excel',  icon: '📊', title: 'Markdown ↔ Excel', description: '表格格式双向转换', url: '/md-excel' },
-  { id: 'list-table', icon: '🗂️', title: '列表 ↔ 表格', description: '二维列表与 Markdown 表格互转', url: '/list-table' },
+  { id: 'comma-sep', icon: '✂️', title: '逗号分隔器', description: '多行文本转逗号/引号分隔格式', url: '/comma-separator/' },
+  { id: 'md-excel',  icon: '📊', title: 'Markdown ↔ Excel', description: '表格格式双向转换', url: '/md-excel/' },
+  { id: 'list-table', icon: '🗂️', title: '列表 ↔ 表格', description: '二维列表与 Markdown 表格互转', url: '/list-table/' },
   { id: 'ph2', icon: '📋', title: '施工中', description: '', url: '' },
   { id: 'ph3', icon: '🔗', title: '施工中', description: '', url: '' },
   { id: 'ph4', icon: '📄', title: '施工中', description: '', url: '' },
 ])
 
 const calcTools = ref([
-  { id: 'caculate',       icon: '🧾', title: '简易算帐',    description: '记录开支与预算，实时计算余额',          url: '/caculate'       },
-  { id: 'currency',       icon: '💱', title: '汇率计算器',  description: '实时汇率，支持 20+ 主要货币',           url: '/currency'       },
-  { id: 'function-plot',  icon: '📈', title: '函数绘图器',  description: '笛卡尔坐标系，支持 sin cos sqrt 等',    url: '/function-plot'  },
+  { id: 'caculate',       icon: '🧾', title: '简易算帐',    description: '记录开支与预算，实时计算余额',          url: '/caculate/'      },
+  { id: 'currency',       icon: '💱', title: '汇率计算器',  description: '实时汇率，支持 20+ 主要货币',           url: '/currency/'      },
+  { id: 'function-plot',  icon: '📈', title: '函数绘图器',  description: '笛卡尔坐标系，支持 sin cos sqrt 等',    url: '/function-plot/' },
   { id: 'ph5', icon: '📐', title: '施工中', description: '', url: '' },
 ])
 </script>
@@ -112,19 +126,6 @@ const calcTools = ref([
   max-width: 680px;
   margin: 0 auto;
   text-align: center;
-}
-
-.hero-kicker {
-  display: inline-block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--c-accent);
-  background: var(--c-accent-bg);
-  padding: 0.25rem 0.75rem;
-  border-radius: 99px;
-  border: 1px solid var(--c-accent-muted);
-  margin-bottom: 1.25rem;
-  letter-spacing: 0.02em;
 }
 
 .hero-title {

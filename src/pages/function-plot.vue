@@ -163,9 +163,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 
+const pageTitle = `在线函数绘图 - 函数图像生成器/画 sin cos 二次函数图 - ${useSiteConfig().name}`
 useSeoMeta({
-  title: "在线函数绘图 - 函数图像生成器/画 sin cos 二次函数图 - Toool",
-  ogTitle: "在线函数绘图 - 函数图像生成器/画 sin cos 二次函数图 - Toool",
+  title: pageTitle,
+  ogTitle: pageTitle,
   description:
     "在线绘制数学函数图像，笛卡尔坐标系实时作图，支持三角函数、对数、平方根、绝对值等，可同时绘制多条曲线并缩放平移。适合验算、教学演示与函数探究。",
   ogDescription:

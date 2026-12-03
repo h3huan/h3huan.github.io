@@ -114,9 +114,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 
+const pageTitle = `Markdown 转 Excel - 表格双向转换/Excel 转 Markdown - ${useSiteConfig().name}`
 useSeoMeta({
-  title: 'Markdown 转 Excel - 表格双向转换/Excel 转 Markdown - Toool',
-  ogTitle: 'Markdown 转 Excel - 表格双向转换/Excel 转 Markdown - Toool',
+  title: pageTitle,
+  ogTitle: pageTitle,
   description: 'Markdown 表格与 Excel 数据一键互转，复制粘贴即用，列结构自动对齐。生成的表格可直接在 GitHub、Notion、Typora、Obsidian 渲染。',
   ogDescription: 'Markdown 表格与 Excel 数据一键互转，复制粘贴即用，列结构自动对齐。生成的表格可直接在 GitHub、Notion、Typora、Obsidian 渲染。',
   keywords: 'markdown转excel,excel转markdown,markdown表格转换,md表格,表格转markdown,markdown表格生成器',

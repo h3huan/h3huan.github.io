@@ -170,9 +170,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 
+const pageTitle = `列表转表格 - 二维列表与 Markdown/Excel 表格互转 - ${useSiteConfig().name}`
 useSeoMeta({
-  title: '列表转表格 - 二维列表与 Markdown/Excel 表格互转 - Toool',
-  ogTitle: '列表转表格 - 二维列表与 Markdown/Excel 表格互转 - Toool',
+  title: pageTitle,
+  ogTitle: pageTitle,
   description: 'JSON / Python 二维列表与 Markdown 表格、Excel(TSV) 一键互转，即时渲染可视化预览，列宽自动对齐。',
   ogDescription: 'JSON / Python 二维列表与 Markdown 表格、Excel(TSV) 一键互转，即时渲染可视化预览，列宽自动对齐。',
   keywords: '列表转表格,二维列表转markdown,json转markdown表格,表格转列表,excel转列表,python列表转表格',

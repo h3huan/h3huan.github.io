@@ -188,9 +188,10 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 
+const pageTitle = `换行转逗号 - 文本转逗号分隔/加单引号 SQL IN 拼接 - ${useSiteConfig().name}`
 useSeoMeta({
-  title: "换行转逗号 - 文本转逗号分隔/加单引号 SQL IN 拼接 - Toool",
-  ogTitle: "换行转逗号 - 文本转逗号分隔/加单引号 SQL IN 拼接 - Toool",
+  title: pageTitle,
+  ogTitle: pageTitle,
   description:
     "把多行文本一键转成逗号分隔格式：换行转逗号、给每行加单引号/双引号、生成 SQL IN 查询列表、Excel 列转一行、转 Python/JS 数组。浏览器本地处理，不上传。",
   ogDescription:

@@ -166,9 +166,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 
+const pageTitle = `汇率换算 - 实时汇率计算器/美元日元欧元兑人民币 - ${useSiteConfig().name}`
 useSeoMeta({
-  title: "汇率换算 - 实时汇率计算器/美元日元欧元兑人民币 - Toool",
-  ogTitle: "汇率换算 - 实时汇率计算器/美元日元欧元兑人民币 - Toool",
+  title: pageTitle,
+  ogTitle: pageTitle,
   description:
     "实时汇率在线换算，支持人民币、美元、欧元、英镑、日元、港元等 20+ 主要货币，数据每日更新。适合海淘比价、出境换汇、跨境转账估算，汇率仅供参考。",
   ogDescription:

@@ -1,16 +1,17 @@
-// nuxt.config.ts
+const siteName = 'petitool'
+
 export default defineNuxtConfig({
   app: {
     head: {
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
       titleTemplate: '%s',
-      title: 'Toool',
+      title: siteName,
       htmlAttrs: { lang: 'zh-CN' },
       meta: [
         { name: 'google-site-verification', content: '2BaYC3W4-flE5M8oCdM-y0E9UP8sPGXuAceqx7rvfFc' },
         { property: 'og:type',      content: 'website' },
-        { property: 'og:site_name', content: 'Toool' },
+        { property: 'og:site_name', content: siteName },
         { name: 'twitter:card',     content: 'summary' },
       ],
     },
@@ -32,9 +33,10 @@ export default defineNuxtConfig({
 
   // nuxt-site-config — 被 sitemap / robots 模块共同读取
   site: {
-    url: 'https://h3huan.github.io',
-    name: 'Toool',
-    description: '没有半点帮助的小工具集合，在线使用，无需安装',
+    url: 'https://petitool.com',
+    name: siteName,
+    description: `${siteName} 提供免费的在线工具，支持文本分隔、Markdown 与 Excel 表格转换、预算记账、汇率换算和函数绘图。`,
+    trailingSlash: true,
     defaultLocale: 'zh-CN',
   },
 
@@ -56,6 +58,7 @@ export default defineNuxtConfig({
       { loc: '/caculate/',        priority: 0.8, changefreq: 'monthly' },
       { loc: '/comma-separator/', priority: 0.8, changefreq: 'monthly' },
       { loc: '/md-excel/',        priority: 0.8, changefreq: 'monthly' },
+      { loc: '/list-table/',      priority: 0.8, changefreq: 'monthly' },
       { loc: '/currency/',        priority: 0.8, changefreq: 'daily'   },
       { loc: '/function-plot/',   priority: 0.8, changefreq: 'monthly' },
     ],

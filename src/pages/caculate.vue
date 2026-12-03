@@ -135,9 +135,10 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 
+const pageTitle = `开支预算计算器 - 在线简易记账/AA 分账实时算余额 - ${useSiteConfig().name}`
 useSeoMeta({
-  title: "开支预算计算器 - 在线简易记账/AA 分账实时算余额 - Toool",
-  ogTitle: "开支预算计算器 - 在线简易记账/AA 分账实时算余额 - Toool",
+  title: pageTitle,
+  ogTitle: pageTitle,
   description:
     "在线记账与预算核算工具，逐项记录支出、实时计算合计与剩余预算、超支提醒。适合旅行费用预估、聚餐 AA 均摊、月末对账，无需下载 App，数据本地不上传。",
   ogDescription:

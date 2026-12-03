@@ -1,0 +1,514 @@
+/* Shared layout and controls for the six tool workspaces. */
+.tool-shell {
+  --ink: #1b1b1b;
+  --muted: #575752;
+  --rule: #d9d9d3;
+  --soft: #f5f5f2;
+  --paper: #fff;
+  --accent: #ede95d;
+  --art-ink: #472773;
+  --mono: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.5;
+}
+.tool-shell[data-tool="plot"] {
+  --accent: #cbb7ff;
+  --art-ink: #372566;
+}
+.tool-shell[data-tool="budget"] {
+  --accent: #bbe99e;
+  --art-ink: #214630;
+}
+.tool-shell[data-tool="currency"] {
+  --accent: #a9dffa;
+  --art-ink: #153e50;
+}
+.tool-shell[data-tool="markdown"] {
+  --accent: #ffc9d2;
+  --art-ink: #772b48;
+}
+.tool-shell[data-tool="table"] {
+  --accent: #ffcda8;
+  --art-ink: #65341d;
+}
+.tool-frame {
+  max-width: 1220px;
+  margin: auto;
+  padding: 22px clamp(16px, 4vw, 52px) 44px;
+}
+.tool-crumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tool-crumb a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+.tool-crumb a:hover {
+  text-decoration: underline;
+}
+.tool-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 20px 0 26px;
+}
+.intro-copy {
+  min-width: 0;
+}
+.tool-intro h1 {
+  font-size: clamp(32px, 4.1vw, 56px);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+.tool-intro p {
+  max-width: 65ch;
+  color: var(--muted);
+  font-size: clamp(14px, 1.25vw, 17px);
+  margin-top: 12px;
+}
+.tool-print {
+  width: clamp(158px, 20vw, 248px);
+  height: 106px;
+  flex: none;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  isolation: isolate;
+  background: var(--accent);
+  color: var(--art-ink);
+  border-radius: 6px;
+}
+.tool-print i {
+  display: block;
+}
+.orbit-print {
+  width: 148px;
+  height: 84px;
+  position: relative;
+  transform: rotate(-12deg);
+}
+.orbit-print i {
+  position: absolute;
+  inset: 0;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+.orbit-print i:nth-child(2) {
+  transform: rotate(28deg);
+}
+.orbit-print i:nth-child(3) {
+  transform: rotate(57deg);
+}
+.orbit-print i:nth-child(4) {
+  transform: rotate(87deg);
+}
+.comma-print {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  height: 70px;
+  font: 900 170px/1 Georgia, serif;
+  letter-spacing: -9px;
+  text-indent: -10px;
+  transform: rotate(-12deg) translateY(-57px);
+}
+.bars-print {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  height: 84px;
+  padding: 0 10px;
+  border-bottom: 3px solid;
+  transform: rotate(-9deg);
+}
+.bars-print i {
+  background: currentColor;
+  width: 22px;
+  height: 25%;
+}
+.bars-print i:nth-child(2) {
+  height: 50%;
+}
+.bars-print i:nth-child(3) {
+  height: 70%;
+}
+.bars-print i:nth-child(4) {
+  height: 100%;
+}
+.coins-print {
+  display: flex;
+  align-items: center;
+  transform: rotate(-12deg);
+}
+.coins-print i {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  aspect-ratio: 1;
+  border: 3px solid var(--art-ink);
+  border-radius: 50%;
+  background: #f7f36b;
+  font:
+    600 46px/1 Georgia,
+    serif;
+}
+.coins-print i + i {
+  margin-left: -15px;
+  background: var(--art-ink);
+  color: var(--accent);
+}
+.table-print {
+  display: flex;
+  align-items: center;
+  transform: rotate(-8deg);
+}
+.table-print b {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 68px;
+  background: var(--art-ink);
+  color: var(--accent);
+  font: 600 39px/1 var(--mono);
+}
+.table-print i {
+  width: 86px;
+  height: 68px;
+  margin-left: -4px;
+  transform: translateY(9px);
+  border: 2px solid currentColor;
+  background-color: #fff2cc;
+  background-image:
+    linear-gradient(to right, currentColor 2px, transparent 2px),
+    linear-gradient(to bottom, currentColor 2px, transparent 2px);
+  background-size:
+    28px 100%,
+    100% 17px;
+}
+
+.tool-shell :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.tool-shell :where(button, summary, input, textarea, select, a):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.tool-shell button {
+  cursor: pointer;
+}
+.tool-shell button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+.tool-shell .workbench {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: clamp(16px, 2.6vw, 32px);
+  background: var(--paper);
+}
+.tool-shell .bench-heading,
+.tool-shell .pane-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tool-shell .bench-heading {
+  margin-bottom: 18px;
+}
+.tool-shell .bench-heading h2,
+.tool-shell .section-title {
+  margin: 0;
+  font-size: clamp(17px, 1.7vw, 22px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.tool-shell .pane-top {
+  min-height: 34px;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.tool-shell .pane-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tool-shell .muted,
+.tool-shell .hint {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.tool-shell .hint {
+  margin-top: 8px;
+}
+.tool-shell .editor-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.tool-shell .edit-pane {
+  min-width: 0;
+}
+.tool-shell .textarea {
+  display: block;
+  width: 100%;
+  min-height: 205px;
+  padding: 15px 16px;
+  resize: vertical;
+  border: 1px solid #bdbdb7;
+  border-radius: 6px;
+  background: #fff;
+  font: 14px/1.65 var(--mono);
+}
+.tool-shell .textarea::placeholder {
+  color: #6e6e68;
+}
+.tool-shell .textarea--output {
+  background: var(--soft);
+  border-color: var(--rule);
+}
+.tool-shell .primary-btn,
+.tool-shell .copy-btn,
+.tool-shell .soft-btn,
+.tool-shell .switch-btn,
+.tool-shell .tab,
+.tool-shell .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fff;
+  line-height: 1.4;
+}
+.tool-shell .primary-btn,
+.tool-shell .switch-btn,
+.tool-shell .copy-btn {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.tool-shell :is(.primary-btn, .copy-btn, .switch-btn):hover:enabled {
+  background: #383833;
+}
+.tool-shell :is(.soft-btn, .tab, .chip):hover:enabled {
+  border-color: var(--ink);
+}
+.tool-shell .copy-btn.is-copied {
+  background: #245042;
+  color: #fff;
+}
+.tool-shell .tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: var(--soft);
+}
+.tool-shell .tab {
+  background: transparent;
+  border-color: transparent;
+}
+.tool-shell .tab--active,
+.tool-shell .chip--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.tool-shell select {
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: #fff;
+  font-size: 13px;
+}
+.tool-shell .switch-grid {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.tool-shell .switch-btn {
+  height: 44px;
+  min-width: 46px;
+  font-size: 20px;
+}
+.tool-shell .msg--error {
+  padding: 8px 12px;
+  margin-top: 12px;
+  border-left: 3px solid #a3272a;
+  color: #8c1f24;
+  background: #fff2f1;
+  font-size: 14px;
+}
+
+.tool-resources {
+  margin-top: 24px;
+}
+.tool-guide {
+  border-block: 1px solid var(--rule);
+}
+.tool-guide summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 2px;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tool-guide summary::-webkit-details-marker {
+  display: none;
+}
+.tool-guide summary::after {
+  content: "+";
+  font: 23px/1 var(--mono);
+}
+.tool-guide[open] summary::after {
+  content: "−";
+}
+.tool-shell .guide-content {
+  max-width: 82ch;
+  padding: 0 0 22px;
+}
+.tool-shell .tool-desc {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.tool-shell .tool-desc h2,
+.tool-shell .tool-desc h3 {
+  color: var(--ink);
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.tool-shell .tool-desc ol {
+  display: block;
+  padding-left: 21px;
+}
+.tool-shell .tool-desc code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--soft);
+  font-family: var(--mono);
+}
+.tool-shell .related-tools {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 18px;
+}
+.tool-shell .related-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.tool-shell .related-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.tool-shell .related-link {
+  padding: 3px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: #c1c1bb;
+  text-underline-offset: 4px;
+}
+.tool-shell .related-link:hover {
+  text-decoration-color: var(--ink);
+}
+@media (max-width: 700px) {
+  .tool-frame {
+    padding-top: 14px;
+  }
+  .tool-intro {
+    gap: 12px;
+    padding: 16px 0 20px;
+  }
+  .tool-print {
+    width: 82px;
+    height: 72px;
+  }
+  .tool-print > div {
+    scale: 0.58;
+  }
+  .tool-print > .comma-print {
+    scale: 0.65;
+  }
+  .tool-intro h1 {
+    font-size: clamp(26px, 6.5vw, 34px);
+  }
+  .tool-intro p {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .tool-shell .editor-pair {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .tool-shell .switch-grid {
+    gap: 6px;
+  }
+  .tool-shell .switch-grid > .switch-btn {
+    justify-self: center;
+  }
+  .tool-shell .switch-btn .swap-icon {
+    display: inline-block;
+    transform: rotate(90deg);
+  }
+  .tool-shell .textarea {
+    min-height: 136px;
+    height: 150px;
+    font-size: 16px;
+  }
+  .tool-resources {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .tool-print {
+    width: 62px;
+  }
+  .tool-shell .workbench {
+    padding: 12px;
+  }
+}

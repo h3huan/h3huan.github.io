@@ -1,128 +1,90 @@
 <template>
-  <div class="tool-page">
-    <div class="tool-page-inner">
-      <nav class="tool-back">
-        <NuxtLink to="/" class="back-link">← 返回主页</NuxtLink>
-      </nav>
-
-      <div class="tool-card">
-        <header class="tool-header">
-          <h1>汇率计算器</h1>
-          <p>实时汇率换算，数据来源：fawazahmed0/currency-api</p>
-        </header>
-
-        <!-- Loading -->
-        <div v-if="loading" class="loading-state">
-          <div class="spinner"></div>
-          <span>正在获取汇率数据…</span>
+  <ToolWorkspace
+    kind="currency"
+    title="汇率计算器"
+    summary="按每日更新的汇率，换算 20 种常用货币。"
+    group="计算与换算"
+  >
+    <section class="workbench" aria-label="汇率换算">
+      <p v-if="loading" class="rate-status" role="status">正在获取最新汇率…</p>
+      <p v-else-if="fetchErr" class="msg--error" role="alert">
+        获取汇率失败，请检查网络连接后刷新页面。
+      </p>
+      <template v-else>
+        <div class="editor-pair switch-grid money-pair">
+          <div class="money-box">
+            <label for="from-amount">原始金额</label>
+            <select v-model="fromCode" aria-label="源货币">
+              <option v-for="c in currencies" :key="c.code" :value="c.code">
+                {{ c.code }} · {{ c.name }}
+              </option>
+            </select>
+            <input
+              id="from-amount"
+              v-model.number="fromAmt"
+              type="number"
+              min="0"
+              placeholder="0"
+              @input="calcTo"
+            />
+          </div>
+          <button class="switch-btn" aria-label="互换货币" title="互换货币" @click="swap">
+            <span class="swap-icon" aria-hidden="true">⇄</span>
+          </button>
+          <div class="money-box money-result">
+            <label for="to-amount">换算金额</label>
+            <select v-model="toCode" aria-label="目标货币">
+              <option v-for="c in currencies" :key="c.code" :value="c.code">
+                {{ c.code }} · {{ c.name }}
+              </option>
+            </select>
+            <input
+              id="to-amount"
+              v-model.number="toAmt"
+              type="number"
+              min="0"
+              placeholder="0"
+              @input="calcFrom"
+            />
+          </div>
         </div>
-
-        <!-- Error -->
-        <div v-else-if="fetchErr" class="msg msg--error">
-          获取汇率数据失败，请检查网络连接后刷新页面
+        <div class="rate-line">
+          <strong>1 {{ fromCode }} = {{ crossRate }} {{ toCode }}</strong
+          ><span v-if="rateDate">更新于 {{ rateDate }} · 仅供参考</span>
         </div>
+        <div class="quick-targets">
+          <span>快速切换目标</span>
+          <button
+            v-for="code in quickTargets"
+            :key="code"
+            class="chip"
+            :class="{ 'chip--active': toCode === code }"
+            :aria-pressed="toCode === code"
+            @click="toCode = code"
+          >
+            {{ code }}
+          </button>
+        </div>
+        <h2 class="section-title rates-heading">
+          参考汇率 <small>1 {{ fromCode }} 可兑换</small>
+        </h2>
+        <div class="rate-grid">
+          <button
+            v-for="c in refCurrencies"
+            :key="c.code"
+            class="rate-tile"
+            :aria-pressed="toCode === c.code"
+            @click="toCode = c.code"
+          >
+            <span
+              >{{ c.code }} <small>{{ c.name }}</small></span
+            ><b>{{ getRefRate(c.code) }}</b>
+          </button>
+        </div>
+      </template>
+    </section>
 
-        <template v-else>
-          <!-- From row -->
-          <div class="exchange-block">
-            <label class="block-label">从</label>
-            <div class="exchange-row">
-              <select
-                v-model="fromCode"
-                class="currency-select"
-                @change="calcTo"
-              >
-                <option v-for="c in currencies" :key="c.code" :value="c.code">
-                  {{ c.flag }} {{ c.code }} — {{ c.name }}
-                </option>
-              </select>
-              <input
-                v-model.number="fromAmt"
-                type="number"
-                class="amount-input"
-                placeholder="0"
-                min="0"
-                @input="calcTo"
-              />
-            </div>
-          </div>
-
-          <!-- Swap -->
-          <div class="swap-row">
-            <button class="swap-btn" @click="swap" title="互换货币">⇅</button>
-            <span class="rate-badge" v-if="crossRate">
-              1 {{ fromCode }} = <b>{{ crossRate }}</b> {{ toCode }}
-            </span>
-          </div>
-
-          <!-- To row -->
-          <div class="exchange-block">
-            <label class="block-label">到</label>
-            <div class="exchange-row">
-              <select v-model="toCode" class="currency-select" @change="calcTo">
-                <option v-for="c in currencies" :key="c.code" :value="c.code">
-                  {{ c.flag }} {{ c.code }} — {{ c.name }}
-                </option>
-              </select>
-              <input
-                v-model.number="toAmt"
-                type="number"
-                class="amount-input"
-                placeholder="0"
-                min="0"
-                @input="calcFrom"
-              />
-            </div>
-          </div>
-
-          <!-- Quick target currency -->
-          <div class="quick-row">
-            <span class="quick-label">快速切换目标</span>
-            <div class="quick-chips">
-              <button
-                v-for="code in quickTargets"
-                :key="code"
-                class="chip"
-                :class="{ 'chip--active': toCode === code }"
-                @click="
-                  toCode = code;
-                  calcTo();
-                "
-              >
-                {{ code }}
-              </button>
-            </div>
-          </div>
-
-          <!-- Reference table -->
-          <div class="ref-table-wrap">
-            <p class="ref-title">1 {{ fromCode }} 等于</p>
-            <div class="ref-table">
-              <div
-                v-for="c in refCurrencies"
-                :key="c.code"
-                class="ref-row"
-                @click="
-                  toCode = c.code;
-                  calcTo();
-                "
-                :class="{ 'ref-row--active': toCode === c.code }"
-              >
-                <span class="ref-flag">{{ c.flag }}</span>
-                <span class="ref-code">{{ c.code }}</span>
-                <span class="ref-name">{{ c.name }}</span>
-                <span class="ref-val">{{ getRefRate(c.code) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <p class="data-note" v-if="rateDate">
-            汇率更新于 {{ rateDate }} · 仅供参考，实际以银行/交易平台为准
-          </p>
-        </template>
-      </div>
-
-      <!-- 工具说明 -->
+    <template #guide>
       <article class="tool-desc">
         <h2>关于汇率计算器</h2>
         <p>
@@ -145,22 +107,22 @@
           海淘购物时核算商品实际人民币价格；出境旅游前换算需要携带的外币金额；跨境转账时估算到账金额；了解当日主要货币汇率行情。注意：本工具数据仅供参考，实际汇率以各银行或交易平台为准，购汇/售汇会有一定点差。
         </p>
       </article>
-
-      <!-- 相关工具 -->
+    </template>
+    <template #related>
       <nav class="related-tools">
         <p class="related-title">相关工具</p>
         <div class="related-links">
-          <NuxtLink to="/caculate/" class="related-link">🧾 简易算帐</NuxtLink>
+          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
           <NuxtLink to="/function-plot/" class="related-link"
-            >📈 函数绘图器</NuxtLink
+            >函数绘图器</NuxtLink
           >
           <NuxtLink to="/comma-separator/" class="related-link"
-            >✂️ 逗号分隔器</NuxtLink
+            >逗号分隔器</NuxtLink
           >
         </div>
       </nav>
-    </div>
-  </div>
+    </template>
+  </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
@@ -178,42 +140,29 @@ useSeoMeta({
 });
 
 const currencies = [
-  { code: "CNY", name: "人民币", flag: "🇨🇳" },
-  { code: "USD", name: "美元", flag: "🇺🇸" },
-  { code: "EUR", name: "欧元", flag: "🇪🇺" },
-  { code: "GBP", name: "英镑", flag: "🇬🇧" },
-  { code: "JPY", name: "日元", flag: "🇯🇵" },
-  { code: "HKD", name: "港元", flag: "🇭🇰" },
-  { code: "KRW", name: "韩元", flag: "🇰🇷" },
-  { code: "SGD", name: "新加坡元", flag: "🇸🇬" },
-  { code: "AUD", name: "澳大利亚元", flag: "🇦🇺" },
-  { code: "CAD", name: "加拿大元", flag: "🇨🇦" },
-  { code: "CHF", name: "瑞士法郎", flag: "🇨🇭" },
-  { code: "THB", name: "泰铢", flag: "🇹🇭" },
-  { code: "MYR", name: "马来西亚林吉特", flag: "🇲🇾" },
-  { code: "INR", name: "印度卢比", flag: "🇮🇳" },
-  { code: "MXN", name: "墨西哥比索", flag: "🇲🇽" },
-  { code: "BRL", name: "巴西雷亚尔", flag: "🇧🇷" },
-  { code: "NZD", name: "新西兰元", flag: "🇳🇿" },
-  { code: "SEK", name: "瑞典克朗", flag: "🇸🇪" },
-  { code: "NOK", name: "挪威克朗", flag: "🇳🇴" },
-  { code: "ZAR", name: "南非兰特", flag: "🇿🇦" },
+  { code: "CNY", name: "人民币" },
+  { code: "USD", name: "美元" },
+  { code: "EUR", name: "欧元" },
+  { code: "GBP", name: "英镑" },
+  { code: "JPY", name: "日元" },
+  { code: "HKD", name: "港元" },
+  { code: "KRW", name: "韩元" },
+  { code: "SGD", name: "新加坡元" },
+  { code: "AUD", name: "澳大利亚元" },
+  { code: "CAD", name: "加拿大元" },
+  { code: "CHF", name: "瑞士法郎" },
+  { code: "THB", name: "泰铢" },
+  { code: "MYR", name: "马来西亚林吉特" },
+  { code: "INR", name: "印度卢比" },
+  { code: "MXN", name: "墨西哥比索" },
+  { code: "BRL", name: "巴西雷亚尔" },
+  { code: "NZD", name: "新西兰元" },
+  { code: "SEK", name: "瑞典克朗" },
+  { code: "NOK", name: "挪威克朗" },
+  { code: "ZAR", name: "南非兰特" },
 ];
 
-// Currencies shown in the reference table
-const refCurrencies = [
-  { code: "USD", name: "美元", flag: "🇺🇸" },
-  { code: "CNY", name: "人民币", flag: "🇨🇳" },
-  { code: "EUR", name: "欧元", flag: "🇪🇺" },
-  { code: "GBP", name: "英镑", flag: "🇬🇧" },
-  { code: "JPY", name: "日元", flag: "🇯🇵" },
-  { code: "HKD", name: "港元", flag: "🇭🇰" },
-  { code: "KRW", name: "韩元", flag: "🇰🇷" },
-  { code: "SGD", name: "新加坡元", flag: "🇸🇬" },
-  { code: "AUD", name: "澳大利亚元", flag: "🇦🇺" },
-  { code: "CHF", name: "瑞士法郎", flag: "🇨🇭" },
-].filter((c) => c.code !== "CNY" || true); // keep all, we'll filter by fromCode in template
-
+const referenceCodes = ["USD", "CNY", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD", "AUD", "CHF"];
 const quickTargets = ["USD", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD"];
 
 // State
@@ -225,6 +174,9 @@ const rates = ref<Record<string, number>>({});
 
 const fromCode = ref("CNY");
 const toCode = ref("USD");
+const refCurrencies = computed(() =>
+  currencies.filter(c => c.code !== fromCode.value && referenceCodes.includes(c.code))
+);
 const fromAmt = ref<number | null>(100);
 const toAmt = ref<number | null>(null);
 
@@ -273,7 +225,6 @@ const swap = () => {
 
 // Reference table rate: 1 fromCode = X c
 const getRefRate = (code: string) => {
-  if (code === fromCode.value) return "—";
   const r = getEurRate(code) / getEurRate(fromCode.value);
   if (r >= 10000) return r.toFixed(0);
   if (r >= 100) return r.toFixed(2);
@@ -318,300 +269,101 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tool-page {
-  padding: 1.5rem var(--page-pad) 3rem;
+.rate-status {
+  padding: 28px 0;
+  color: var(--muted);
 }
-.tool-page-inner {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* Back */
-.tool-back {
-  margin-bottom: 1.25rem;
-}
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--c-text-2);
-  padding: 0.3rem 0.7rem;
-  border-radius: var(--r-md);
-  border: 1px solid var(--c-border);
-  background: var(--c-surface);
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
-}
-.back-link:hover {
-  color: var(--c-accent);
-  border-color: var(--c-accent-muted);
-  background: var(--c-accent-bg);
-}
-
-/* Card */
-.tool-card {
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-xl);
-  padding: 2rem;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-.tool-header {
-  text-align: center;
-}
-.tool-header h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--c-text-1);
-  letter-spacing: -0.02em;
-  margin-bottom: 0.35rem;
-}
-.tool-header p {
-  font-size: 0.875rem;
-  color: var(--c-text-2);
-}
-
-/* Loading */
-.loading-state {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  justify-content: center;
-  padding: 2rem;
-  color: var(--c-text-2);
-}
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--c-border);
-  border-top-color: var(--c-accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Error */
-.msg--error {
-  padding: 0.7rem 1rem;
-  border-radius: var(--r-md);
-  background: var(--c-danger-bg);
-  border: 1px solid #fca5a5;
-  color: var(--c-danger);
-  font-size: 0.875rem;
-}
-
-/* Exchange block */
-.exchange-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-.block-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--c-text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.exchange-row {
-  display: flex;
-  gap: 0.6rem;
-}
-.currency-select {
-  flex: 1;
-  min-width: 0;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  font-size: 0.875rem;
-  font-family: inherit;
-  color: var(--c-text-1);
-  background: var(--c-surface);
-  outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
-  cursor: pointer;
-}
-.currency-select:focus {
-  border-color: var(--c-accent);
-  box-shadow: 0 0 0 3px var(--c-accent-bg);
-}
-
-.amount-input {
-  width: 140px;
-  flex-shrink: 0;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-family: "SF Mono", monospace;
-  color: var(--c-text-1);
-  background: var(--c-surface);
-  outline: none;
-  text-align: right;
-  transition: border-color 0.18s, box-shadow 0.18s;
-}
-.amount-input:focus {
-  border-color: var(--c-accent);
-  box-shadow: 0 0 0 3px var(--c-accent-bg);
-}
-
-/* Swap */
-.swap-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.swap-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--c-border);
-  background: var(--c-surface);
-  font-size: 1.1rem;
-  color: var(--c-text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  flex-shrink: 0;
-}
-.swap-btn:hover {
-  background: var(--c-accent);
-  color: #fff;
-  border-color: var(--c-accent);
-}
-.rate-badge {
-  font-size: 0.85rem;
-  color: var(--c-text-2);
-  background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
-  padding: 0.2rem 0.7rem;
-  border-radius: 99px;
-}
-.rate-badge b {
-  color: var(--c-accent);
-}
-
-/* Quick chips */
-.quick-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-.quick-label {
-  font-size: 0.78rem;
-  color: var(--c-text-3);
-  white-space: nowrap;
-}
-.quick-chips {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-.chip {
-  padding: 0.2rem 0.6rem;
-  border-radius: 99px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  border: 1px solid var(--c-border);
-  background: var(--c-surface-2);
-  color: var(--c-text-2);
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-.chip:hover,
-.chip--active {
-  background: var(--c-accent-bg);
-  color: var(--c-accent);
-  border-color: var(--c-accent-muted);
-}
-
-/* Reference table */
-.ref-table-wrap {
-  background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-}
-.ref-title {
-  padding: 0.6rem 1rem 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--c-text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.ref-table {
-  display: flex;
-  flex-direction: column;
-}
-.ref-row {
+.money-box {
   display: grid;
-  grid-template-columns: 1.5rem 3rem 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 1rem;
-  border-top: 1px solid var(--c-border);
-  cursor: pointer;
-  transition: background 0.12s;
+  gap: 14px 8px;
+  min-width: 0;
+  padding: clamp(14px, 2.5vw, 27px);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
 }
-.ref-row:hover {
-  background: var(--c-accent-bg);
-}
-.ref-row--active {
-  background: var(--c-accent-bg);
-}
-.ref-flag {
-  font-size: 1rem;
-}
-.ref-code {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--c-text-1);
-}
-.ref-name {
-  font-size: 0.8rem;
-  color: var(--c-text-3);
-}
-.ref-val {
-  font-size: 0.9rem;
+.money-box label {
+  font-size: 14px;
   font-weight: 600;
-  color: var(--c-text-1);
-  font-family: "SF Mono", monospace;
-  text-align: right;
 }
-
-.data-note {
-  font-size: 0.78rem;
-  color: var(--c-text-3);
-  text-align: center;
+.money-box input {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  font-size: clamp(30px, 4.4vw, 54px);
+  line-height: 1.2;
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  border: 0;
+  background: transparent;
 }
-
-/* Mobile */
-@media (max-width: 520px) {
-  .tool-page {
-    padding: 1rem var(--page-pad) 2rem;
-  }
-  .tool-card {
-    padding: 1.25rem 1rem;
-    border-radius: var(--r-lg);
-  }
-  .exchange-row {
-    flex-direction: column;
-  }
-  .amount-input {
-    width: 100%;
-    text-align: left;
+.money-result {
+  background: #e7f6fc;
+  border-color: #bdd8e5;
+}
+.rate-line,
+.quick-targets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.rate-line span,
+.rates-heading small,
+.quick-targets > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.quick-targets {
+  gap: 6px;
+  align-items: center;
+}
+.quick-targets > span {
+  margin-right: 6px;
+}
+.section-title.rates-heading {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  margin-top: 22px;
+}
+.rates-heading small {
+  margin-left: 8px;
+}
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.rate-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: white;
+  font-size: 14px;
+}
+.rate-tile b {
+  font-variant-numeric: tabular-nums;
+}
+.rate-tile small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rate-tile:hover,
+.rate-tile[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #f1f9fc;
+}
+@media (max-width: 700px) {
+  .rate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

@@ -1,141 +1,132 @@
 <template>
-  <div class="tool-page">
-    <div class="tool-page-inner">
-
-      <nav class="tool-back">
-        <NuxtLink to="/" class="back-link">← 返回主页</NuxtLink>
-      </nav>
-
-      <div class="tool-card">
-        <header class="tool-header">
-          <h1>列表 ↔ 表格</h1>
-          <p>二维列表与 Markdown / Excel 表格互相转换</p>
-        </header>
-
-        <!-- 主 Tab -->
-        <div class="tabs">
-          <button :class="['tab', { 'tab--active': tab === 'list2table' }]" @click="tab = 'list2table'">列表 → 表格</button>
-          <button :class="['tab', { 'tab--active': tab === 'table2list' }]" @click="tab = 'table2list'">表格 → 列表</button>
-        </div>
-
-        <!-- ── 列表 → 表格 ── -->
-        <div v-if="tab === 'list2table'" class="panel">
-
-          <div class="field">
-            <div class="field-row">
-              <label class="field-label">输入列表</label>
-              <select v-model="listInputFormat" class="fmt-select">
-                <option value="json">JSON</option>
-                <option value="python">Python 列表</option>
-              </select>
-            </div>
-            <textarea
-              v-model="listInput"
-              class="textarea"
-              rows="7"
-              spellcheck="false"
-              :placeholder="listInputFormat === 'python' ? placeholderPython : placeholderJson"
-            ></textarea>
-          </div>
-
-          <div v-if="listParseError" class="msg msg--error">{{ listParseError }}</div>
-
-          <!-- 预览表格 -->
-          <template v-if="listRows.length">
-            <div class="preview-wrap">
-              <div class="preview-scroll">
-                <table class="preview-table">
-                  <thead>
-                    <tr><th v-for="(cell, i) in listRows[0]" :key="i">{{ cell }}</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(row, ri) in listRows.slice(1)" :key="ri">
-                      <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="field">
-              <div class="field-row">
-                <label class="field-label">文本输出</label>
-                <div class="row-controls">
-                  <select v-model="listOutputTableFormat" class="fmt-select">
-                    <option value="markdown">Markdown</option>
-                    <option value="tsv">Excel (TSV)</option>
-                  </select>
-                  <button class="copy-btn" :class="{ 'is-copied': copiedTable }" @click="copyTable">
-                    {{ copiedTable ? '已复制 ✓' : '复制' }}
-                  </button>
-                </div>
-              </div>
-              <textarea :value="tableTextOutput" readonly class="textarea textarea--output" rows="6" spellcheck="false"></textarea>
-              <p v-if="listOutputTableFormat === 'tsv'" class="hint">提示：在 Excel 中选中目标单元格后 Ctrl+V 粘贴，列结构自动对齐</p>
-            </div>
-          </template>
-
-        </div>
-
-        <!-- ── 表格 → 列表 ── -->
-        <div v-else class="panel">
-
-          <div class="field">
-            <div class="field-row">
-              <label class="field-label">输入表格</label>
-              <select v-model="tableInputFormat" class="fmt-select">
-                <option value="markdown">Markdown</option>
-                <option value="tsv">Excel (TSV)</option>
-              </select>
-            </div>
-            <textarea
-              v-model="tableInput"
-              class="textarea"
-              rows="7"
-              spellcheck="false"
-              :placeholder="tableInputFormat === 'tsv' ? placeholderTsv : placeholderMd"
-            ></textarea>
-          </div>
-
-          <div v-if="tableParseError" class="msg msg--error">{{ tableParseError }}</div>
-
-          <!-- 预览表格 -->
-          <div v-if="tableRows.length" class="preview-wrap">
-            <div class="preview-scroll">
-              <table class="preview-table">
-                <thead>
-                  <tr><th v-for="(cell, i) in tableRows[0]" :key="i">{{ cell }}</th></tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(row, ri) in tableRows.slice(1)" :key="ri">
-                    <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div v-if="listTextOutput" class="field">
-            <div class="field-row">
-              <label class="field-label">{{ tableRows.length === 1 ? '一维列表（单行）' : '二维列表' }}</label>
-              <div class="row-controls">
-                <select v-model="listOutputFormat" class="fmt-select">
-                  <option value="json">JSON</option>
-                  <option value="python">Python 列表</option>
-                </select>
-                <button class="copy-btn" :class="{ 'is-copied': copiedList }" @click="copyList">
-                  {{ copiedList ? '已复制 ✓' : '复制' }}
-                </button>
-              </div>
-            </div>
-            <textarea :value="listTextOutput" readonly class="textarea textarea--output" rows="6" spellcheck="false"></textarea>
-          </div>
-
-        </div>
-
+  <ToolWorkspace
+    kind="table"
+    title="列表 ↔ 表格"
+    summary="在 JSON、Python 列表与 Markdown、Excel 表格之间转换。"
+    group="文本与格式"
+  >
+    <section class="workbench" aria-label="列表与表格转换">
+      <div class="tabs" role="group" aria-label="转换方向">
+        <button
+          class="tab"
+          :class="{ 'tab--active': tab === 'list2table' }"
+          :aria-pressed="tab === 'list2table'"
+          @click="tab = 'list2table'"
+        >
+          列表 → 表格
+        </button>
+        <button
+          class="tab"
+          :class="{ 'tab--active': tab === 'table2list' }"
+          :aria-pressed="tab === 'table2list'"
+          @click="tab = 'table2list'"
+        >
+          表格 → 列表
+        </button>
       </div>
+      <div v-if="tab === 'list2table'" class="editor-pair">
+        <div class="edit-pane">
+          <div class="pane-top">
+            <label for="list-in">列表输入</label
+            ><select v-model="listInputFormat" aria-label="列表输入格式">
+              <option value="json">JSON</option>
+              <option value="python">Python</option>
+            </select>
+          </div>
+          <textarea
+            id="list-in"
+            v-model="listInput"
+            class="textarea"
+            spellcheck="false"
+            :placeholder="listInputFormat === 'json' ? placeholderJson : placeholderPython"
+          ></textarea>
+        </div>
+        <div class="edit-pane">
+          <div class="pane-top">
+            <label for="table-out">表格输出</label>
+            <div class="pane-actions">
+              <select v-model="listOutputTableFormat" aria-label="表格输出格式">
+                <option value="markdown">Markdown</option>
+                <option value="tsv">Excel (TSV)</option></select
+              ><button class="copy-btn" :disabled="!tableTextOutput" @click="copyTable">
+                {{ copiedTable ? "已复制" : "复制" }}
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="table-out"
+            :value="tableTextOutput"
+            class="textarea textarea--output"
+            readonly
+            placeholder="转换后的表格文本"
+          ></textarea>
+        </div>
+      </div>
+      <div v-else class="editor-pair">
+        <div class="edit-pane">
+          <div class="pane-top">
+            <label for="table-in">表格输入</label
+            ><select v-model="tableInputFormat" aria-label="表格输入格式">
+              <option value="markdown">Markdown</option>
+              <option value="tsv">Excel (TSV)</option>
+            </select>
+          </div>
+          <textarea
+            id="table-in"
+            v-model="tableInput"
+            class="textarea"
+            spellcheck="false"
+            :placeholder="tableInputFormat === 'tsv' ? placeholderTsv : placeholderMd"
+          ></textarea>
+        </div>
+        <div class="edit-pane">
+          <div class="pane-top">
+            <label for="list-out">{{ tableRows.length === 1 ? "一维列表输出" : "列表输出" }}</label>
+            <div class="pane-actions">
+              <select v-model="listOutputFormat" aria-label="列表输出格式">
+                <option value="json">JSON</option>
+                <option value="python">Python</option></select
+              ><button class="copy-btn" :disabled="!listTextOutput" @click="copyList">
+                {{ copiedList ? "已复制" : "复制" }}
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="list-out"
+            :value="listTextOutput"
+            class="textarea textarea--output"
+            readonly
+            placeholder="转换后的列表"
+          ></textarea>
+        </div>
+      </div>
+      <p
+        v-if="tab === 'list2table' ? listParseError : tableParseError"
+        class="msg--error"
+        role="status"
+      >
+        {{ tab === "list2table" ? listParseError : tableParseError }}
+      </p>
+      <div v-if="previewRows.length" class="table-preview">
+        <table>
+          <caption>
+            表格预览
+          </caption>
+          <thead>
+            <tr>
+              <th v-for="(cell, i) in previewRows[0]" :key="i" scope="col">{{ cell }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, ri) in previewRows.slice(1)" :key="ri">
+              <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-      <!-- 工具说明 -->
+    <template #guide>
       <article class="tool-desc">
         <h2>关于列表与表格双向转换</h2>
         <p>支持 JSON / Python 列表格式与 Markdown 表格、Excel（TSV）之间的任意组合转换，输入后即时渲染为可视化表格预览。</p>
@@ -152,19 +143,18 @@
           <li>选择输出格式（JSON / Python），若去除分隔行后只剩一行则输出一维列表</li>
         </ol>
       </article>
-
-      <!-- 相关工具 -->
+    </template>
+    <template #related>
       <nav class="related-tools">
         <p class="related-title">相关工具</p>
         <div class="related-links">
-          <NuxtLink to="/md-excel/" class="related-link">📊 Markdown ↔ Excel</NuxtLink>
-          <NuxtLink to="/comma-separator/" class="related-link">✂️ 逗号分隔器</NuxtLink>
-          <NuxtLink to="/caculate/" class="related-link">🧾 简易算帐</NuxtLink>
+          <NuxtLink to="/md-excel/" class="related-link">Markdown ↔ Excel</NuxtLink>
+          <NuxtLink to="/comma-separator/" class="related-link">逗号分隔器</NuxtLink>
+          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
         </div>
       </nav>
-
-    </div>
-  </div>
+    </template>
+  </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
@@ -200,9 +190,9 @@ const copiedList  = ref(false);
 // ── helpers ────────────────────────────────────────────────
 
 function pythonToJson(raw: string): unknown {
-  let s = raw.replace(/\\'/g, ' AP ');
+  let s = raw.replace(/\\'/g, '\x00AP\x00');
   s = s.replace(/'([^']*)'/g, (_, inner) => '"' + inner.replace(/"/g, '\\"') + '"');
-  s = s.replace(/ AP /g, "'");
+  s = s.replace(/\x00AP\x00/g, "'");
   s = s.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
   return JSON.parse(s);
 }
@@ -329,6 +319,8 @@ const tableRows = computed((): string[][] => {
   return rows;
 });
 
+const previewRows = computed(() => tab.value === 'list2table' ? listRows.value : tableRows.value);
+
 const listTextOutput = computed((): string => {
   const rows = tableRows.value;
   if (!rows.length) return '';
@@ -344,165 +336,27 @@ const copyList = async () => {
 </script>
 
 <style scoped>
-.tool-page { padding: 1.5rem var(--page-pad) 3rem; }
-.tool-page-inner { max-width: 760px; margin: 0 auto; }
-
-/* Back link */
-.tool-back { margin-bottom: 1.25rem; }
-.back-link {
-  display: inline-flex; align-items: center; gap: 0.35rem;
-  font-size: 0.875rem; font-weight: 500; color: var(--c-text-2);
-  padding: 0.3rem 0.7rem; border-radius: var(--r-md);
-  border: 1px solid var(--c-border); background: var(--c-surface);
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
-}
-.back-link:hover { color: var(--c-accent); border-color: var(--c-accent-muted); background: var(--c-accent-bg); }
-
-/* Card */
-.tool-card {
-  background: var(--c-surface); border: 1px solid var(--c-border);
-  border-radius: var(--r-xl); padding: 2rem;
-  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 1.5rem;
-}
-
-/* Header */
-.tool-header { text-align: center; }
-.tool-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--c-text-1); letter-spacing: -0.02em; margin-bottom: 0.35rem; }
-.tool-header p  { font-size: 0.9rem; color: var(--c-text-2); }
-
-/* Tabs */
-.tabs {
-  display: flex; gap: 0.4rem;
-  background: var(--c-surface-2); border: 1px solid var(--c-border);
-  border-radius: var(--r-lg); padding: 0.25rem;
-}
-.tab {
-  flex: 1; padding: 0.5rem 0.75rem; border: none; border-radius: var(--r-md);
-  background: transparent; font-size: 0.875rem; font-weight: 500; color: var(--c-text-2);
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-}
-.tab:hover:not(.tab--active) { color: var(--c-text-1); }
-.tab--active { background: var(--c-surface); color: var(--c-text-1); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-
-/* Panel */
-.panel { display: flex; flex-direction: column; gap: 1.25rem; }
-
-/* Fields */
-.field { display: flex; flex-direction: column; gap: 0.5rem; }
-.field-label { font-size: 0.875rem; font-weight: 600; color: var(--c-text-1); }
-.field-row { display: flex; justify-content: space-between; align-items: center; }
-.row-controls { display: flex; align-items: center; gap: 0.5rem; }
-
-/* Textarea */
-.textarea {
-  width: 100%; padding: 0.7rem 0.9rem;
-  border: 1px solid var(--c-border); border-radius: var(--r-md);
-  font-size: 0.8125rem; font-family: 'SF Mono', 'Fira Code', monospace;
-  color: var(--c-text-1); background: var(--c-surface);
-  resize: vertical; line-height: 1.6; outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
-}
-.textarea:focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-bg); }
-.textarea--output { background: var(--c-surface-2); color: var(--c-text-2); cursor: default; }
-
-/* Format select */
-.fmt-select {
-  padding: 0.25rem 0.6rem; border: 1px solid var(--c-border);
-  border-radius: var(--r-md); background: var(--c-surface-2);
-  color: var(--c-text-2); font-size: 0.8125rem; font-weight: 500;
-  outline: none; cursor: pointer; transition: border-color 0.15s, color 0.15s;
-}
-.fmt-select:focus, .fmt-select:hover { border-color: var(--c-accent); color: var(--c-text-1); }
-
-/* Copy button */
-.copy-btn {
-  padding: 0.3rem 0.85rem; background: var(--c-accent); color: #fff;
-  border: none; border-radius: var(--r-md); font-size: 0.8125rem; font-weight: 600;
-  transition: background 0.15s; white-space: nowrap;
-}
-.copy-btn:hover { background: var(--c-accent-dark); }
-.copy-btn.is-copied { background: var(--c-success); }
-
-/* Messages */
-.msg { padding: 0.6rem 0.9rem; border-radius: var(--r-md); font-size: 0.85rem; }
-.msg--error { background: var(--c-danger-bg); border: 1px solid #fca5a5; color: var(--c-danger); }
-
-.hint { font-size: 0.8rem; color: var(--c-text-3); }
-
-/* ── 可视化表格预览 ─────────────────────────────────────── */
-.preview-wrap {
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-}
-.preview-scroll {
+.table-preview {
+  max-width: 100%;
+  margin-top: 20px;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
-.preview-table {
-  width: 100%;
+.table-preview table {
   border-collapse: collapse;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-.preview-table thead tr {
-  background: var(--c-surface-2);
-  border-bottom: 2px solid var(--c-border);
-}
-.preview-table th {
-  padding: 0.55rem 0.85rem;
-  font-weight: 600;
-  color: var(--c-text-1);
+  min-width: 50%;
   text-align: left;
-  border-right: 1px solid var(--c-border);
+  font-size: 14px;
 }
-.preview-table th:last-child { border-right: none; }
-.preview-table tbody tr {
-  border-bottom: 1px solid var(--c-border);
-  transition: background 0.1s;
+.table-preview caption {
+  text-align: left;
+  padding: 0 0 7px;
+  font-weight: 650;
 }
-.preview-table tbody tr:last-child { border-bottom: none; }
-.preview-table tbody tr:hover { background: var(--c-surface-2); }
-.preview-table td {
-  padding: 0.5rem 0.85rem;
-  color: var(--c-text-2);
-  border-right: 1px solid var(--c-border);
+.table-preview :is(th, td) {
+  border: 1px solid var(--rule);
+  padding: 7px 12px;
 }
-.preview-table td:last-child { border-right: none; }
-
-/* Description */
-.tool-desc {
-  margin-top: 2rem; padding: 1.5rem;
-  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-xl);
-}
-.tool-desc h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; }
-.tool-desc h3 { font-size: 0.95rem; font-weight: 600; margin: 1rem 0 0.5rem; }
-.tool-desc p, .tool-desc li { font-size: 0.875rem; color: var(--c-text-2); line-height: 1.7; }
-.tool-desc ol { padding-left: 1.25rem; }
-.tool-desc code {
-  font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.8125rem;
-  background: var(--c-surface-2); border: 1px solid var(--c-border);
-  padding: 0.1em 0.4em; border-radius: 4px;
-}
-
-/* Related tools */
-.related-tools { margin-top: 1.5rem; }
-.related-title { font-size: 0.8125rem; font-weight: 600; color: var(--c-text-3); margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.related-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.related-link {
-  font-size: 0.8125rem; color: var(--c-text-2);
-  padding: 0.3rem 0.75rem; border: 1px solid var(--c-border);
-  border-radius: var(--r-md); background: var(--c-surface);
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
-}
-.related-link:hover { color: var(--c-accent); border-color: var(--c-accent-muted); background: var(--c-accent-bg); }
-
-/* Mobile */
-@media (max-width: 640px) {
-  .tool-page { padding: 1rem var(--page-pad) 2rem; }
-  .tool-card { padding: 1.25rem 1rem; border-radius: var(--r-lg); }
-  .tab { font-size: 0.8125rem; padding: 0.45rem 0.5rem; }
-  .preview-table { font-size: 0.75rem; }
-  .preview-table th, .preview-table td { padding: 0.4rem 0.6rem; }
+.table-preview th {
+  background: #ffeddf;
 }
 </style>

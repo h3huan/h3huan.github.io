@@ -1,16 +1,25 @@
 <template>
-  <div class="tool-page">
-    <div class="plot-inner">
-      <nav class="tool-back">
-        <NuxtLink to="/" class="back-link">← 返回主页</NuxtLink>
-      </nav>
-
-      <div class="plot-layout">
-        <!-- ── Canvas ──────────────────────────────────── -->
+  <ToolWorkspace
+    kind="plot"
+    title="函数绘图器"
+    summary="在同一坐标系比较最多四条曲线，拖动平移，滚轮或双指缩放。"
+    group="计算与换算"
+  >
+    <div class="plot-layout">
+      <section class="graph-board" aria-label="函数图像">
+        <div class="plot-toolbar">
+          <h2>图像</h2>
+          <div class="view-row">
+            <button aria-label="缩小" @click="zoomOut">−</button><output>{{ scalePct }}%</output
+            ><button aria-label="放大" @click="zoomIn">＋</button>
+            <button class="reset-btn" @click="resetView">重置视图</button>
+          </div>
+        </div>
         <div class="canvas-wrap" ref="canvasWrap">
           <canvas
             ref="canvas"
             class="plot-canvas"
+            aria-label="所列函数在笛卡尔坐标系中的图像"
             @wheel.prevent="onWheel"
             @mousedown="onMouseDown"
             @mousemove="onMouseMove"
@@ -19,101 +28,99 @@
             @touchstart.prevent="onTouchStart"
             @touchmove.prevent="onTouchMove"
             @touchend="onTouchEnd"
+            @touchcancel="onTouchEnd"
           ></canvas>
-          <div v-if="hoverXY" class="coords-pill">
-            x&nbsp;=&nbsp;{{ hoverXY.x }}&nbsp;&nbsp;y&nbsp;=&nbsp;{{
-              hoverXY.y
-            }}
-          </div>
+          <div v-if="hoverXY" class="coords-pill">x {{ hoverXY.x }} · y {{ hoverXY.y }}</div>
         </div>
-
-        <!-- ── Control panel ───────────────────────────── -->
-        <div class="ctrl-panel">
-          <!-- Functions -->
-          <div class="ctrl-block">
-            <p class="ctrl-title">函数</p>
-            <div class="fn-list">
-              <div v-for="(fn, i) in fns" :key="i" class="fn-row">
-                <span class="fn-dot" :style="{ background: fn.color }"></span>
-                <span class="fn-eq">f&thinsp;(x)&nbsp;=</span>
-                <input
-                  v-model="fn.expr"
-                  class="fn-input"
-                  :class="fnInputClass(fn.expr)"
-                  type="text"
-                  :placeholder="placeholders[i]"
-                  spellcheck="false"
-                  autocomplete="off"
-                  @input="scheduleDraw"
-                />
-                <button
-                  v-if="fns.length > 1"
-                  @click="removeFn(i)"
-                  class="fn-del"
-                  title="删除"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-            <p class="fn-hint">
-              支持 <code>sin(x)</code> <code>x^2</code> <code>2*x+1</code>
-              <code>sqrt(x)</code>
-            </p>
+        <div class="curve-key" aria-label="图例">
+          <button
+            v-for="fn in fns"
+            :key="fn.id"
+            :aria-pressed="fn.id === activeId"
+            :aria-label="'选中曲线 ' + fn.id"
+            @click="activeId = fn.id"
+          >
+            <i :style="{ background: fn.color }"></i
+            ><span>{{ fn.id }}(x) = {{ fn.expr || "…" }}</span>
+          </button>
+        </div>
+      </section>
+      <section
+        class="workbench curve-editor"
+        :style="{ '--curve': activeCurve.color }"
+        aria-label="曲线编辑器"
+      >
+        <div class="bench-heading">
+          <h2>曲线</h2>
+          <button class="primary-btn" :disabled="fns.length >= curveStyles.length" @click="addFn">
+            ＋ 添加曲线
+          </button>
+        </div>
+        <div class="fn-list">
+          <div
+            v-for="fn in fns"
+            :key="fn.id"
+            class="fn-row"
+            :class="{ active: fn.id === activeId }"
+            :style="{ '--curve': fn.color }"
+            @click="activeId = fn.id"
+          >
+            <label :for="'curve-' + fn.id">{{ fn.id }}(x)</label><span aria-hidden="true">=</span>
+            <input
+              :id="'curve-' + fn.id"
+              v-model="fn.expr"
+              class="fn-input"
+              :aria-label="'曲线 ' + fn.id + ' 的表达式'"
+              :aria-invalid="!!fn.expr.trim() && !compile(fn.expr)"
+              type="text"
+              placeholder="输入表达式"
+              spellcheck="false"
+              autocomplete="off"
+              @focus="activeId = fn.id"
+            />
             <button
-              class="add-fn-btn"
-              :disabled="fns.length >= 4"
-              @click="addFn"
+              v-if="fns.length > 1"
+              class="fn-del"
+              :aria-label="'删除曲线 ' + fn.id"
+              @click.stop="removeFn(fn.id)"
             >
-              ＋ 添加函数
+              ×
             </button>
-          </div>
-
-          <!-- Examples -->
-          <div class="ctrl-block">
-            <p class="ctrl-title">示例</p>
-            <div class="ex-grid">
-              <button
-                v-for="ex in examples"
-                :key="ex.expr"
-                class="ex-btn"
-                @click="loadExample(ex.expr)"
-              >
-                {{ ex.label }}
-              </button>
-            </div>
-          </div>
-
-          <!-- View controls -->
-          <div class="ctrl-block">
-            <p class="ctrl-title">视图</p>
-            <div class="view-row">
-              <div class="zoom-group">
-                <button class="zoom-btn" @click="zoomOut">−</button>
-                <span class="zoom-pct">{{ scalePct }}%</span>
-                <button class="zoom-btn" @click="zoomIn">+</button>
-              </div>
-              <button class="reset-btn" @click="resetView">重置</button>
-            </div>
-          </div>
-
-          <!-- Syntax help -->
-          <div class="ctrl-block help-block">
-            <p class="ctrl-title">支持的符号</p>
-            <div class="help-tags">
-              <code v-for="sym in symbols" :key="sym" class="sym">{{
-                sym
-              }}</code>
-            </div>
-            <p class="help-note">
-              乘方用 <code>^</code>，如 <code>x^2</code>；乘法用
-              <code>*</code>；函数须加括号，如 <code>sin(x)</code>
-            </p>
+            <small v-if="fn.expr.trim() && !compile(fn.expr)" class="expr-error"
+              >表达式有误，请检查函数名和运算符。</small
+            >
           </div>
         </div>
-      </div>
+        <p v-if="overlappingLabels.length" class="overlap-note" role="status">
+          {{ activeId }}(x) 与 {{ overlappingLabels.join("、") }} 重合，图中交替显示曲线颜色。
+        </p>
+        <div class="example-heading">
+          <h3>示例</h3>
+          <span>应用到 {{ activeId }}(x)</span>
+        </div>
+        <div class="ex-grid">
+          <button
+            v-for="ex in examples"
+            :key="ex.expr"
+            class="ex-btn"
+            :aria-pressed="activeCurve.expr === ex.expr"
+            @click="loadExample(ex.expr)"
+          >
+            {{ ex.label }}
+          </button>
+        </div>
+        <details class="syntax-help">
+          <summary>表达式写法</summary>
+          <p>
+            用 <code>*</code> 表示乘法，<code>^</code> 表示乘方，例如
+            <code>2*x+1</code>、<code>x^2</code>。支持三角函数、对数、绝对值和常数
+            <code>pi</code>、<code>e</code>。
+          </p>
+        </details>
+      </section>
+    </div>
 
-      <!-- 工具说明 -->
+    <template #guide>
       <article class="tool-desc">
         <h2>关于函数绘图器</h2>
         <p>
@@ -137,31 +144,31 @@
             鼠标滚轮缩放坐标系；按住鼠标拖拽平移视图；点击「重置」还原初始视角
           </li>
           <li>
-            点击「添加函数」可叠加多条曲线（最多 4 条）对比，每条曲线颜色不同
+            添加曲线后可直接绘图。点击曲线名称或输入框选中它，再点示例只会修改该曲线
           </li>
           <li>
             移动鼠标到画布上可实时读取当前坐标值；触屏设备支持双指捏合缩放
           </li>
         </ol>
       </article>
-
-      <!-- 相关工具 -->
+    </template>
+    <template #related>
       <nav class="related-tools">
         <p class="related-title">相关工具</p>
         <div class="related-links">
-          <NuxtLink to="/caculate/" class="related-link">🧾 简易算帐</NuxtLink>
-          <NuxtLink to="/currency/" class="related-link">💱 汇率计算器</NuxtLink>
+          <NuxtLink to="/caculate/" class="related-link">简易算帐</NuxtLink>
+          <NuxtLink to="/currency/" class="related-link">汇率计算器</NuxtLink>
           <NuxtLink to="/comma-separator/" class="related-link"
-            >✂️ 逗号分隔器</NuxtLink
+            >逗号分隔器</NuxtLink
           >
         </div>
       </nav>
-    </div>
-  </div>
+    </template>
+  </ToolWorkspace>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from "vue";
 
 const pageTitle = `在线函数绘图 - 函数图像生成器/画 sin cos 二次函数图 - ${useSiteConfig().name}`
 useSeoMeta({
@@ -176,7 +183,12 @@ useSeoMeta({
 });
 
 const BASE_SCALE = 60;
-const COLORS = ["#4361ee", "#e03131", "#2f9e44", "#f08c00"];
+const curveStyles = [
+  { id: "f", color: "#6741ca", expr: "sin(x)" },
+  { id: "g", color: "#c34a23", expr: "cos(x)" },
+  { id: "h", color: "#08786d", expr: "x^2" },
+  { id: "k", color: "#2462ac", expr: "x" },
+];
 
 const examples = [
   { label: "sin(x)", expr: "sin(x)" },
@@ -191,30 +203,29 @@ const examples = [
   { label: "ln(x)", expr: "log(x)" },
 ];
 
-const symbols = [
-  "sin",
-  "cos",
-  "tan",
-  "sqrt",
-  "abs",
-  "log",
-  "exp",
-  "pi",
-  "e",
-  "^",
-  "*",
-  "/",
-  "(",
-  ")",
-  ",",
-];
-const placeholders = ["sin(x)", "x^2 - 1", "cos(x)", "sqrt(abs(x))"];
-
 // ── Refs ─────────────────────────────────────────────────────
 const canvas = ref<HTMLCanvasElement | null>(null);
 const canvasWrap = ref<HTMLElement | null>(null);
 
-const fns = ref([{ expr: "sin(x)", color: COLORS[0] }]);
+const fns = ref([{ ...curveStyles[0] }]);
+const activeId = ref(curveStyles[0].id);
+const activeCurve = computed(() => fns.value.find(fn => fn.id === activeId.value) ?? fns.value[0]);
+const expressionKey = (expr: string) => expr.replace(/\s+/g, "").toLowerCase();
+const curveGroups = computed(() => {
+  const groups = new Map<string, string[]>();
+  for (const fn of fns.value) {
+    if (!compile(fn.expr)) continue;
+    const key = expressionKey(fn.expr);
+    const group = groups.get(key);
+    if (group) group.push(fn.id);
+    else groups.set(key, [fn.id]);
+  }
+  return groups;
+});
+const overlappingLabels = computed(() => {
+  const group = curveGroups.value.get(expressionKey(activeCurve.value.expr)) ?? [];
+  return group.filter(id => id !== activeId.value).map(id => id + "(x)");
+});
 const viewX = ref(0);
 const viewY = ref(0);
 const scale = ref(BASE_SCALE);
@@ -511,11 +522,6 @@ function compile(expr: string): ((x: number) => number) | null {
   return fn;
 }
 
-function fnInputClass(expr: string) {
-  if (!expr.trim()) return "";
-  return compile(expr) ? "fn-ok" : "fn-err";
-}
-
 // ── Grid helpers ─────────────────────────────────────────────
 const niceNum = (n: number): number => {
   if (n <= 0) return 1;
@@ -550,7 +556,7 @@ const draw = () => {
   ctx.save();
   ctx.scale(dpr, dpr);
 
-  ctx.fillStyle = "#f9fafb";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
 
   // Grid
@@ -560,7 +566,7 @@ const draw = () => {
   const yMin = -(H - oy) / s + viewY.value;
   const yMax = oy / s + viewY.value;
 
-  ctx.strokeStyle = "#e2e8f0";
+  ctx.strokeStyle = "#e5e5df";
   ctx.lineWidth = 1;
 
   const x0 = Math.ceil(xMin / gridW) * gridW;
@@ -583,7 +589,7 @@ const draw = () => {
   // Axes
   const axY = toY(0);
   const axX = toX(0);
-  ctx.strokeStyle = "#334155";
+  ctx.strokeStyle = "#565650";
   ctx.lineWidth = 1.5;
 
   if (axY >= 0 && axY <= H) {
@@ -644,14 +650,19 @@ const draw = () => {
   ctx.textBaseline = "top";
   if (axX >= 0 && axX <= W) ctx.fillText("y", axX - 4, 2);
 
-  // Plot curves
-  for (const fn of fns.value) {
+  // At a crossing the selected curve stays on top. Identical expressions share the stroke.
+  const curves = [...fns.value.filter(fn => fn.id !== activeId.value), activeCurve.value];
+  for (const fn of curves) {
     const fnEval = compile(fn.expr);
     if (!fnEval) continue;
 
     ctx.strokeStyle = fn.color;
-    ctx.lineWidth = 2.5;
+    const group = curveGroups.value.get(expressionKey(fn.expr))!;
+    ctx.setLineDash(group.length > 1 ? [10, 10 * (group.length - 1)] : []);
+    ctx.lineDashOffset = -10 * group.indexOf(fn.id);
+    ctx.lineWidth = fn.id === activeId.value ? 3.2 : 2.4;
     ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     ctx.beginPath();
 
     let penDown = false;
@@ -661,21 +672,16 @@ const draw = () => {
       const x = (px - ox) / s + viewX.value;
       const y = fnEval(x);
 
-      if (!isFinite(y) || isNaN(y)) {
-        if (penDown) {
-          ctx.stroke();
-          ctx.beginPath();
-        }
+      if (!Number.isFinite(y)) {
         penDown = false;
         continue;
       }
 
       const cy = toY(y);
 
-      if (penDown && Math.abs(cy - prevCy) > H * 5) {
-        ctx.stroke();
-        ctx.beginPath();
-        penDown = false;
+      if (penDown && Math.abs(cy - prevCy) > H * 0.5) {
+        const middle = toY(fnEval(x - 0.5 / s));
+        if (!Number.isFinite(middle) || Math.abs(middle - (cy + prevCy) / 2) > H * 0.12) penDown = false;
       }
 
       penDown ? ctx.lineTo(px, cy) : ctx.moveTo(px, cy);
@@ -688,11 +694,15 @@ const draw = () => {
   ctx.restore();
 };
 
-let drawTimer: ReturnType<typeof setTimeout> | null = null;
+let drawFrame = 0;
 const scheduleDraw = () => {
-  if (drawTimer) clearTimeout(drawTimer);
-  drawTimer = setTimeout(draw, 60);
+  if (drawFrame) return;
+  drawFrame = requestAnimationFrame(() => {
+    drawFrame = 0;
+    draw();
+  });
 };
+watch([fns, activeId], scheduleDraw, { deep: true, flush: "post" });
 
 // ── Resize ───────────────────────────────────────────────────
 const resizeCanvas = () => {
@@ -722,17 +732,42 @@ const resetView = () => {
 };
 
 // ── Function management ───────────────────────────────────────
-const addFn = () => {
-  if (fns.value.length < 4)
-    fns.value.push({ expr: "", color: COLORS[fns.value.length] });
+function revealExample(expr: string) {
+  const wrap = canvasWrap.value;
+  const evaluate = compile(expr);
+  if (!wrap || !evaluate) return;
+  const width = wrap.clientWidth / scale.value;
+  const halfHeight = wrap.clientHeight / (2 * scale.value);
+  for (let i = 0; i <= 64; i++) {
+    const x = viewX.value + width * (i / 64 - 0.5);
+    if (Math.abs(evaluate(x) - viewY.value) <= halfHeight) return;
+  }
+  resetView();
+}
+
+const addFn = async () => {
+  const style = curveStyles.find(style => !fns.value.some(fn => fn.id === style.id));
+  if (!style) return;
+  const candidates = [style.expr, ...examples.map(example => example.expr)];
+  const expr = candidates.find(candidate => !curveGroups.value.has(expressionKey(candidate))) ?? style.expr;
+  fns.value.push({ ...style, expr });
+  activeId.value = style.id;
+  revealExample(expr);
+  await nextTick();
+  const field = document.getElementById("curve-" + style.id) as HTMLInputElement | null;
+  field?.focus({ preventScroll: true });
+  field?.select();
 };
-const removeFn = (i: number) => {
-  fns.value.splice(i, 1);
-  draw();
+const removeFn = (id: string) => {
+  if (fns.value.length === 1) return;
+  const index = fns.value.findIndex(fn => fn.id === id);
+  if (index < 0) return;
+  fns.value.splice(index, 1);
+  if (activeId.value === id) activeId.value = fns.value[Math.min(index, fns.value.length - 1)].id;
 };
 const loadExample = (expr: string) => {
-  fns.value[0].expr = expr;
-  draw();
+  activeCurve.value.expr = expr;
+  revealExample(expr);
 };
 
 // ── Mouse ─────────────────────────────────────────────────────
@@ -826,7 +861,12 @@ const onTouchMove = (e: TouchEvent) => {
   }
 };
 
-const onTouchEnd = () => {};
+const onTouchEnd = (e: TouchEvent) => {
+  if (e.touches.length === 1) {
+    lastTX = e.touches[0].clientX;
+    lastTY = e.touches[0].clientY;
+  }
+};
 
 let ro: ResizeObserver | null = null;
 onMounted(() => {
@@ -834,414 +874,236 @@ onMounted(() => {
   ro = new ResizeObserver(resizeCanvas);
   if (canvasWrap.value) ro.observe(canvasWrap.value);
 });
-onBeforeUnmount(() => ro?.disconnect());
+onBeforeUnmount(() => {
+  ro?.disconnect();
+  if (drawFrame) cancelAnimationFrame(drawFrame);
+});
 </script>
 
 <style scoped>
-/* ── Page shell ───────────────────────────────────────── */
-.tool-page {
-  padding: 1.5rem var(--page-pad) 2rem;
-}
-.plot-inner {
-  max-width: 1160px;
-  margin: 0 auto;
-}
-
-.tool-back {
-  margin-bottom: 1.25rem;
-}
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--c-text-2);
-  padding: 0.3rem 0.7rem;
-  border-radius: var(--r-md);
-  border: 1px solid var(--c-border);
-  background: var(--c-surface);
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
-  text-decoration: none;
-}
-.back-link:hover {
-  color: var(--c-accent);
-  border-color: var(--c-accent-muted);
-  background: var(--c-accent-bg);
-}
-
-/* ── Layout ───────────────────────────────────────────── */
 .plot-layout {
   display: grid;
-  grid-template-columns: 1fr 268px;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1.9fr) minmax(285px, 0.92fr);
+  gap: 16px;
   align-items: start;
 }
-
-/* ── Canvas ───────────────────────────────────────────── */
+.graph-board {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+.plot-toolbar,
+.view-row,
+.curve-key {
+  display: flex;
+  align-items: center;
+}
+.plot-toolbar {
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 8px 14px;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.plot-toolbar h2,
+.example-heading h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.view-row {
+  gap: 3px;
+}
+.view-row button,
+.curve-key button,
+.ex-btn {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: #fff;
+}
+.view-row button {
+  min-width: 32px;
+  height: 32px;
+  font-size: 17px;
+}
+.view-row .reset-btn {
+  margin-left: 5px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.view-row output {
+  min-width: 42px;
+  text-align: center;
+  font: 12px var(--mono);
+}
 .canvas-wrap {
   position: relative;
-  background: #f9fafb;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  height: 520px;
-  box-shadow: var(--shadow-sm);
+  height: clamp(330px, 35vw, 470px);
+  background: white;
 }
 .plot-canvas {
-  display: block;
   width: 100%;
   height: 100%;
+  display: block;
   cursor: crosshair;
   touch-action: none;
 }
 .coords-pill {
   position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  padding: 0.2rem 0.65rem;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--c-border);
-  border-radius: 99px;
-  font-size: 0.75rem;
-  font-family: "SF Mono", monospace;
-  color: var(--c-text-2);
+  left: 9px;
+  bottom: 8px;
   pointer-events: none;
+  border: 1px solid var(--rule);
+  background: white;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font: 12px var(--mono);
 }
-
-/* ── Control panel ────────────────────────────────────── */
-.ctrl-panel {
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
-  padding: 1rem;
-  box-shadow: var(--shadow-xs);
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
+.curve-key {
+  flex-wrap: wrap;
+  gap: 5px;
+  border-top: 1px solid var(--rule);
+  padding: 7px 10px;
 }
-.ctrl-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-.ctrl-title {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--c-text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-/* Functions */
-.fn-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-.fn-row {
-  display: flex;
+.curve-key button {
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  max-width: 100%;
+  gap: 6px;
+  padding: 5px 7px;
+  border-color: transparent;
+  font: 12px var(--mono);
 }
-.fn-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
+.curve-key button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--rule);
 }
-.fn-eq {
-  font-size: 0.78rem;
-  color: var(--c-text-3);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.fn-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.4rem 0.55rem;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-sm);
-  font-size: 0.8125rem;
-  font-family: "SF Mono", "Fira Code", monospace;
-  color: var(--c-text-1);
-  background: var(--c-surface);
-  outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
-}
-.fn-input:focus {
-  border-color: var(--c-accent);
-  box-shadow: 0 0 0 2px var(--c-accent-bg);
-}
-.fn-input.fn-ok:not(:focus) {
-  border-color: var(--c-success, #2f9e44);
-}
-.fn-input.fn-err {
-  border-color: var(--c-danger, #e03131);
-}
-.fn-input.fn-err:focus {
-  box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--c-danger, #e03131) 15%, transparent);
-}
-
-.fn-hint {
-  font-size: 0.7rem;
-  color: var(--c-text-3);
-}
-.fn-hint code {
-  font-family: "SF Mono", monospace;
-  background: var(--c-surface-2);
-  padding: 0 0.2rem;
-  border-radius: 3px;
-}
-
-.fn-del {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid var(--c-border);
-  background: transparent;
-  font-size: 0.65rem;
-  color: var(--c-text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.13s, color 0.13s;
-}
-.fn-del:hover {
-  background: var(--c-danger-bg);
-  color: var(--c-danger);
-  border-color: var(--c-danger);
-}
-
-.add-fn-btn {
-  padding: 0.35rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--c-accent);
-  background: var(--c-accent-bg);
-  border: 1px solid var(--c-accent-muted);
-  border-radius: var(--r-md);
-  transition: background 0.15s;
-}
-.add-fn-btn:hover:not(:disabled) {
-  background: var(--c-accent);
-  color: #fff;
-}
-.add-fn-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Examples */
-.ex-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.35rem;
-}
-.ex-btn {
-  padding: 0.3rem 0.5rem;
-  font-size: 0.78rem;
-  font-family: "SF Mono", monospace;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-sm);
-  background: var(--c-surface-2);
-  color: var(--c-text-2);
-  transition: background 0.13s, color 0.13s, border-color 0.13s;
-  white-space: nowrap;
+.curve-key span {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.ex-btn:hover {
-  background: var(--c-accent-bg);
-  color: var(--c-accent);
-  border-color: var(--c-accent-muted);
-}
-
-/* View controls */
-.view-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.zoom-group {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  overflow: hidden;
-}
-.zoom-btn {
-  width: 30px;
-  height: 30px;
-  font-size: 1.1rem;
-  font-weight: 500;
-  border: none;
-  background: var(--c-surface-2);
-  color: var(--c-text-2);
-  transition: background 0.13s, color 0.13s;
-}
-.zoom-btn:hover {
-  background: var(--c-accent-bg);
-  color: var(--c-accent);
-}
-.zoom-pct {
-  padding: 0 0.5rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--c-text-2);
-  border-left: 1px solid var(--c-border);
-  border-right: 1px solid var(--c-border);
-  height: 30px;
-  display: flex;
-  align-items: center;
-  min-width: 46px;
-  justify-content: center;
-}
-.reset-btn {
-  padding: 0.3rem 0.65rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--c-text-2);
-  background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  transition: background 0.13s, color 0.13s;
-}
-.reset-btn:hover {
-  background: var(--c-surface);
-  color: var(--c-text-1);
-}
-
-/* Help */
-.help-block {
-  background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  padding: 0.65rem 0.75rem;
-}
-.help-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  margin-bottom: 0.45rem;
-}
-.sym {
-  font-size: 0.72rem;
-  font-family: "SF Mono", monospace;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  padding: 0.1rem 0.35rem;
-  border-radius: 4px;
-  color: var(--c-text-2);
-}
-.help-note {
-  font-size: 0.72rem;
-  color: var(--c-text-3);
-  line-height: 1.5;
-}
-.help-note code {
-  font-family: "SF Mono", monospace;
-  background: var(--c-surface);
-  padding: 0 0.25rem;
+.curve-key i {
+  display: block;
+  width: 18px;
+  height: 3px;
+  flex: none;
   border-radius: 3px;
 }
-
-/* ── Desc / related (same as other pages) ─────────────── */
-.tool-desc {
-  margin-top: 2rem;
-  font-size: 0.9rem;
-  color: var(--c-text-2);
-  line-height: 1.7;
+.tool-shell .curve-editor {
+  padding: clamp(15px, 1.8vw, 22px);
 }
-.tool-desc h2 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--c-text-1);
-  margin-bottom: 0.5rem;
+.fn-list {
+  display: grid;
+  gap: 7px;
 }
-.tool-desc h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--c-text-1);
-  margin: 1rem 0 0.4rem;
+.fn-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--curve);
+  border-radius: 6px;
+  cursor: text;
 }
-.tool-desc ol {
-  padding-left: 1.25rem;
+.fn-row.active {
+  border-color: var(--curve);
+  background: color-mix(in srgb, var(--curve) 6%, white);
+  box-shadow: inset 0 0 0 1px var(--curve);
 }
-.tool-desc li {
-  margin-bottom: 0.3rem;
+.fn-row label {
+  font: 600 14px var(--mono);
+  color: var(--curve);
 }
-.tool-desc code {
-  font-family: "SF Mono", monospace;
-  font-size: 0.85em;
-  background: var(--c-surface-2);
-  padding: 0 0.3rem;
-  border-radius: 3px;
+.fn-input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 8px 2px;
+  font: 15px var(--mono);
 }
-
-.related-tools {
-  margin-top: 1.75rem;
+.fn-input:focus-visible {
+  outline-offset: 0;
 }
-.related-title {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--c-text-3);
-  margin-bottom: 0.6rem;
+.fn-del {
+  border: 0;
+  background: transparent;
+  min-width: 25px;
+  min-height: 32px;
+  font-size: 20px;
 }
-.related-links {
+.expr-error {
+  grid-column: 1 / -1;
+  color: #a3272a;
+  font-size: 12px;
+}
+.example-heading {
+  margin: 21px 0 8px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
-.related-link {
-  font-size: 0.875rem;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-md);
-  color: var(--c-text-2);
-  background: var(--c-surface);
-  text-decoration: none;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+.overlap-note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
 }
-.related-link:hover {
-  color: var(--c-accent);
-  border-color: var(--c-accent-muted);
-  background: var(--c-accent-bg);
+.example-heading span {
+  color: var(--curve);
+  font-size: 12px;
 }
-
-/* ── Responsive ───────────────────────────────────────── */
-@media (max-width: 860px) {
+.ex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ex-btn {
+  min-height: 35px;
+  font: 14px var(--mono);
+}
+.ex-btn:hover,
+.view-row button:hover {
+  border-color: var(--ink);
+}
+.ex-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--curve) 10%, white);
+  border-color: var(--curve);
+}
+.syntax-help {
+  margin-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+}
+.syntax-help summary {
+  padding-top: 10px;
+  cursor: pointer;
+}
+.syntax-help p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+@media (max-width: 800px) {
   .plot-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .canvas-wrap {
-    height: 55vw;
-    min-height: 300px;
-    max-height: 480px;
-  }
-  .ctrl-panel {
-    padding: 0.85rem;
+    height: clamp(235px, 49vw, 345px);
   }
   .ex-grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-@media (max-width: 520px) {
-  .tool-page {
-    padding: 0.75rem var(--page-pad) 1.5rem;
-  }
-  .canvas-wrap {
-    height: 68vw;
-    min-height: 260px;
+@media (max-width: 440px) {
+  .plot-toolbar {
+    padding-inline: 9px;
   }
   .ex-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 </style>

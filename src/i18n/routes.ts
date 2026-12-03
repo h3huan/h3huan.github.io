@@ -11,10 +11,16 @@ export const languages = [
 export type Language = typeof languages[number]['code']
 export const pagePaths = {
   home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/',
-  budget: '/calculator/', currency: '/currency/', plot: '/function-plot/',
+  budget: '/calculator/', currency: '/currency/', units: '/unit-converter/', plot: '/function-plot/',
+  compress: '/image-compressor/', ico: '/ico-generator/',
 } as const
 export type PageId = keyof typeof pagePaths
 export type ToolId = Exclude<PageId, 'home'>
+export const toolGroups = [
+  { title: 'textGroup', tools: ['comma', 'markdown', 'table'] },
+  { title: 'calcGroup', tools: ['budget', 'currency', 'units', 'plot'] },
+  { title: 'imageGroup', tools: ['compress', 'ico'] },
+] as const satisfies ReadonlyArray<{ title: string; tools: readonly ToolId[] }>
 export const pageIds = Object.keys(pagePaths) as PageId[]
 
 export function recognizeLanguage(tag: string | null | undefined): Language | undefined {

@@ -4,6 +4,9 @@
     <div v-else-if="kind === 'comma'" class="comma-print">,,</div>
     <div v-else-if="kind === 'budget'" class="bars-print"><i></i><i></i><i></i><i></i></div>
     <div v-else-if="kind === 'currency'" class="coins-print"><i>¥</i><i>$</i></div>
+    <div v-else-if="kind === 'units'" class="ruler-print"></div>
+    <div v-else-if="kind === 'compress'" class="photo-print"><i></i></div>
+    <div v-else-if="kind === 'ico'" class="pixel-print"><i></i></div>
     <div v-else class="table-print">
       <b>{{ kind === "markdown" ? "#" : "[ ]" }}</b
       ><i></i>
@@ -43,6 +46,28 @@ defineProps<{ kind: ToolId }>()
   --accent: #a9dffa;
   --art-ink: #153e50;
 }
+.tool-print[data-art="units"] {
+  --accent: #f4df9f;
+  --art-ink: #5a431a;
+}
+.ruler-print {
+  position: relative;
+  width: 125px;
+  height: 43px;
+  border: 3px solid;
+  border-radius: 3px;
+  background: #fff3d2;
+  transform: rotate(-17deg);
+}
+.ruler-print::before {
+  content: "";
+  position: absolute;
+  inset: 0 8px;
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 24px) 0 0 / 100% 21px,
+    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 8px) 0 0 / 100% 10px;
+  background-repeat: no-repeat;
+}
 .tool-print[data-art="markdown"] {
   --accent: #ffc9d2;
   --art-ink: #772b48;
@@ -50,6 +75,59 @@ defineProps<{ kind: ToolId }>()
 .tool-print[data-art="table"] {
   --accent: #ffcda8;
   --art-ink: #65341d;
+}
+.tool-print[data-art="compress"] {
+  --accent: #a6e8d6;
+  --art-ink: #184f4a;
+}
+.tool-print[data-art="ico"] {
+  --accent: #b5cfff;
+  --art-ink: #263967;
+}
+.photo-print {
+  position: relative;
+  width: 106px;
+  height: 70px;
+  border: 3px solid;
+  background: #eaf9d6;
+  box-shadow: 5px 5px var(--accent), 8px 8px currentColor;
+  transform: rotate(-9deg);
+}
+.photo-print::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 9px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.photo-print i {
+  position: absolute;
+  inset: 12px 4px 4px;
+  background: currentColor;
+  clip-path: polygon(0 100%, 32% 36%, 48% 64%, 72% 8%, 100% 100%);
+}
+.pixel-print {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  padding: 9px;
+  transform: rotate(7deg);
+  background:
+    linear-gradient(currentColor, currentColor) left top / 20px 3px,
+    linear-gradient(currentColor, currentColor) left top / 3px 20px,
+    linear-gradient(currentColor, currentColor) right bottom / 20px 3px,
+    linear-gradient(currentColor, currentColor) right bottom / 3px 20px;
+  background-repeat: no-repeat;
+}
+.pixel-print i {
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  clip-path: polygon(0 0, 20% 0, 20% 12%, 36% 12%, 36% 24%, 52% 24%, 52% 36%, 68% 36%, 68% 48%, 84% 48%, 84% 60%, 58% 60%, 58% 72%, 70% 72%, 70% 88%, 54% 88%, 54% 76%, 42% 76%, 42% 62%, 30% 62%, 30% 72%, 16% 72%, 16% 84%, 0 84%);
 }
 .tool-print > div {
   scale: var(--print-scale, 1);

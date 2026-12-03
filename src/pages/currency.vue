@@ -9,7 +9,7 @@
         <div class="editor-pair switch-grid money-pair">
           <div class="money-box">
             <label for="from-amount">{{ t('fromAmount') }}</label>
-            <select v-model="fromCode" :aria-label="t('fromCurrency')">
+            <select :value="fromCode" :aria-label="t('fromCurrency')" @change="chooseSource(($event.target as HTMLSelectElement).value)">
               <option v-for="code in currencies" :key="code" :value="code">
                 {{ code }} · {{ currencyNames.of(code) }}
               </option>
@@ -28,7 +28,7 @@
           </button>
           <div class="money-box money-result">
             <label for="to-amount">{{ t('toAmount') }}</label>
-            <select v-model="toCode" :aria-label="t('toCurrency')">
+            <select :value="toCode" :aria-label="t('toCurrency')" @change="chooseTarget(($event.target as HTMLSelectElement).value)">
               <option v-for="code in currencies" :key="code" :value="code">
                 {{ code }} · {{ currencyNames.of(code) }}
               </option>
@@ -55,7 +55,7 @@
             class="chip"
             :class="{ 'chip--active': toCode === code }"
             :aria-pressed="toCode === code"
-            @click="toCode = code"
+            @click="chooseTarget(code)"
           >
             {{ code }}
           </button>
@@ -69,7 +69,7 @@
             :key="code"
             class="rate-tile"
             :aria-pressed="toCode === code"
-            @click="toCode = code"
+            @click="chooseTarget(code)"
           >
             <span
               >{{ code }} <small>{{ currencyNames.of(code) }}</small></span
@@ -89,6 +89,7 @@
           20 种主要货币之间的实时换算，数据每天更新。
         </p>
         <h3>使用方法</h3>
+        <p>首次打开时，工具按浏览器首选语言和地区选择源货币，无法匹配时使用美元。默认换算为美元，源货币为美元时则换算为欧元。</p>
         <ol>
           <li>在「从」一栏选择源货币并输入金额，「到」一栏实时显示换算结果</li>
           <li>
@@ -110,9 +111,9 @@
 import { ref, computed, onMounted, watch } from "vue";
 
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
+import { browserCurrency, currencies } from '../utils/browserCurrency'
 const { t, language } = useSiteLanguage()
 
-const currencies = ["CNY", "USD", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD", "AUD", "CAD", "CHF", "THB", "MYR", "INR", "MXN", "BRL", "NZD", "SEK", "NOK", "ZAR"];
 const currencyNames = computed(() => new Intl.DisplayNames([language.value.tag], { type: 'currency' }));
 const referenceCodes = ["USD", "CNY", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD", "AUD", "CHF"];
 const quickTargets = ["USD", "EUR", "GBP", "JPY", "HKD", "KRW", "SGD"];
@@ -124,8 +125,23 @@ const rateDate = ref("");
 // Rates are stored relative to EUR (ECB base). EUR itself = 1.
 const rates = ref<Record<string, number>>({});
 
-const fromCode = ref("CNY");
-const toCode = ref("USD");
+const fromCode = ref("USD");
+const toCode = ref("EUR");
+let automaticTarget = true;
+
+function chooseSource(code: string) {
+  fromCode.value = code;
+  if (automaticTarget || toCode.value === code) {
+    toCode.value = code === "USD" ? "EUR" : "USD";
+    automaticTarget = true;
+  }
+}
+
+function chooseTarget(code: string) {
+  toCode.value = code;
+  automaticTarget = false;
+}
+
 const refCurrencies = computed(() =>
   currencies.filter(code => code !== fromCode.value && referenceCodes.includes(code))
 );
@@ -172,6 +188,7 @@ const calcFrom = () => {
 
 const swap = () => {
   [fromCode.value, toCode.value] = [toCode.value, fromCode.value];
+  automaticTarget = false;
   calcTo();
 };
 
@@ -210,6 +227,7 @@ async function fetchRates() {
 }
 
 onMounted(async () => {
+  chooseSource(browserCurrency([...(navigator.languages || []), navigator.language]));
   const ok = await fetchRates();
   loading.value = false;
   if (!ok) {

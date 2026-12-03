@@ -14,9 +14,9 @@
     </section>
 
     <div id="tools" class="directory">
-      <section v-for="group in groups" :key="group.title" class="tool-group">
+      <section v-for="group in toolGroups" :key="group.title" class="tool-group">
         <h2 class="group-title">{{ t(group.title) }}</h2>
-        <div class="tool-grid">
+        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 }">
           <ToolCard v-for="kind in group.tools" :key="kind" :kind="kind" />
         </div>
       </section>
@@ -30,14 +30,11 @@
 </template>
 
 <script setup lang="ts">
+import { toolGroups } from '../i18n/routes'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 
 const site = useSiteConfig()
 const { t } = useSiteLanguage()
-const groups = [
-  { title: 'textGroup', tools: ['comma', 'markdown', 'table'] },
-  { title: 'calcGroup', tools: ['budget', 'currency', 'plot'] },
-] as const
 </script>
 
 <style scoped>
@@ -133,6 +130,9 @@ const groups = [
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 14px;
+}
+@media (min-width: 681px) {
+  .tool-grid--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .games {
   display: flex;

@@ -60,7 +60,7 @@ export default defineNuxtConfig({
   site: {
     url: siteUrl,
     name: siteName,
-    description: `${siteName} 提供免费的在线工具，支持文本分隔、Markdown 与 Excel 表格转换、预算记账、汇率换算和函数绘图。`,
+    description: `${siteName} 提供免费的在线工具，支持文本和表格转换、预算记账、汇率和单位换算、函数绘图、图片压缩和 ICO 图标制作。`,
     trailingSlash: true,
     defaultLocale: 'zh-CN',
   },

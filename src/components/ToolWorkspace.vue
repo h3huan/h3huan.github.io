@@ -4,7 +4,7 @@
       <nav class="tool-crumb" :aria-label="t('breadcrumb')">
         <NuxtLink :to="link('home') + '#tools'">← {{ t('allTools') }}</NuxtLink>
         <span aria-hidden="true">/</span>
-        <span>{{ t(['comma', 'markdown', 'table'].includes(kind) ? 'textGroup' : 'calcGroup') }}</span>
+        <span v-if="group">{{ t(group.title) }}</span>
         <template v-if="$slots.title">
           <span aria-hidden="true">/</span><span aria-current="page">{{ t(`${kind}.title`) }}</span>
         </template>
@@ -21,7 +21,7 @@
         <details class="tool-guide">
           <summary>{{ t('guide') }}</summary>
           <div class="guide-content">
-            <slot v-if="language.code === 'zh'" name="guide" />
+            <slot v-if="language.code === 'zh' && $slots.guide" name="guide" />
             <article v-else class="tool-desc">
               <h2>{{ t(`${kind}.title`) }}</h2>
               <p>{{ t(`${kind}.guide`) }}</p>
@@ -41,15 +41,18 @@
 </template>
 
 <script setup lang="ts">
-import type { ToolId } from '../i18n/routes'
+import { computed } from 'vue'
+import { toolGroups, type ToolId } from '../i18n/routes'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 
-defineProps<{ kind: ToolId }>()
+const props = defineProps<{ kind: ToolId }>()
 const { t, language, link } = useSiteLanguage()
+const group = computed(() => toolGroups.find(group => group.tools.some(id => id === props.kind)))
 const related: Record<ToolId, ToolId[]> = {
   comma: ['markdown', 'budget', 'currency'], markdown: ['comma', 'budget', 'currency'],
-  table: ['markdown', 'comma', 'budget'], budget: ['currency', 'plot', 'comma'],
-  currency: ['budget', 'plot', 'comma'], plot: ['budget', 'currency', 'comma'],
+  table: ['markdown', 'comma', 'budget'], budget: ['currency', 'units', 'plot'],
+  currency: ['units', 'budget', 'plot'], units: ['currency', 'plot', 'budget'], plot: ['budget', 'units', 'currency'],
+  compress: ['ico'], ico: ['compress'],
 }
 </script>
 

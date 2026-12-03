@@ -1,9 +1,9 @@
 <template>
-  <div id="app-root" :class="{ 'tool-site': pageId !== 'home' }">
+  <div id="app-root">
     <header class="site-header">
       <div class="header-inner">
-        <NuxtLink :to="link('home')" class="site-logo">
-          <span class="logo-mark">🧰</span>
+        <NuxtLink :to="link('home')" class="site-logo" :aria-label="site.name">
+          <img class="compact-mark" src="/petitool-icon.svg" alt="" width="34" height="34" />
           <span class="logo-name">{{ site.name }}</span>
         </NuxtLink>
         <nav class="site-nav">
@@ -21,7 +21,7 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span class="footer-brand"><span v-if="pageId === 'home'" aria-hidden="true">🧰 </span>{{ site.name }}</span>
+        <span class="footer-brand">{{ site.name }}</span>
         <span class="footer-copy">© 2025 · {{ t('footer') }}</span>
       </div>
     </footer>
@@ -88,7 +88,7 @@ html { font-size: 16px; scroll-behavior: smooth; }
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background: var(--c-bg);
+  background: #fff;
   color: var(--c-text-1);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -143,98 +143,46 @@ img { display: block; max-width: 100%; }
 </style>
 
 <style scoped>
-/* ── Header ─────────────────────────────────────────── */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255,255,255,0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--c-border);
+  background: #fff;
+  border-bottom: 1px solid #d9d9d3;
 }
-
-.header-inner {
-  max-width: var(--page-max);
+.header-inner, .footer-inner {
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 0 var(--page-pad);
-  height: 54px;
+  padding-inline: clamp(16px, 4vw, 52px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
 }
-
-.site-logo {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--c-text-1);
-  letter-spacing: -0.02em;
-  flex-shrink: 0;
-}
-.logo-mark { font-size: 1.2rem; line-height: 1; }
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
+.header-inner { min-height: 58px; gap: 1rem; }
+.site-logo { flex: none; display: flex; align-items: center; color: #1b1b1b; font-size: 23px; font-weight: 700; letter-spacing: -.065em; }
+.compact-mark { display: none; }
+.site-nav { display: flex; min-width: 0; align-items: center; gap: .15rem; }
 .nav-link {
-  padding: 0.3rem 0.7rem;
+  padding: .3rem .7rem;
   border-radius: var(--r-md);
-  font-size: 0.875rem;
+  color: #252522;
+  font-size: .875rem;
   font-weight: 500;
-  color: var(--c-text-2);
-  transition: color 0.15s, background 0.15s;
 }
-.nav-link:hover { color: var(--c-text-1); background: var(--c-surface-2); }
-.nav-link--active { color: var(--c-accent); background: var(--c-accent-bg); }
-
-.tool-site { background: #fff; }
-.tool-site .site-header { background: #fff; border-color: #d9d9d3; }
-.tool-site .header-inner { max-width: 1220px; padding-inline: clamp(16px, 4vw, 52px); height: 58px; }
-.tool-site .site-logo { gap: 8px; font-size: 23px; font-weight: 700; letter-spacing: -.065em; color: #1b1b1b; }
-.tool-site .logo-mark { display: none; }
-.tool-site .logo-name { display: inline; }
-.tool-site .nav-link { color: #252522; }
-.tool-site .nav-link:hover { color: #111; background: #f1f1ed; }
-
-/* ── Footer ─────────────────────────────────────────── */
-.site-footer {
-  border-top: 1px solid var(--c-border);
-  background: var(--c-surface);
-  padding: 1.1rem var(--page-pad);
-}
-.footer-inner {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-.footer-brand { font-size: 0.875rem; font-weight: 600; color: var(--c-text-2); }
-.footer-copy  { font-size: 0.8125rem; color: var(--c-text-3); }
-.tool-site .site-footer { padding-inline: 0; border-color: #d9d9d3; }
-.tool-site .footer-inner { max-width: 1220px; padding-inline: clamp(16px, 4vw, 52px); }
-.tool-site .footer-brand { color: #252522; }
-.tool-site .footer-copy { color: #62625c; }
-
-.site-nav { min-width: 0; }
+.nav-link:hover, .nav-link--active { background: #f1f1ed; color: #111; }
+.site-logo:focus-visible, .nav-link:focus-visible { outline: 2px solid #252522; outline-offset: 2px; }
+.site-footer { padding-block: 1.1rem; background: #fff; border-top: 1px solid #d9d9d3; }
+.footer-inner { flex-wrap: wrap; gap: .5rem 1rem; }
+.footer-brand { color: #252522; font-size: .875rem; font-weight: 650; }
+.footer-copy { color: #62625c; font-size: .8125rem; }
 @media (max-width: 700px) {
-  .header-inner, .tool-site .header-inner { height: auto; min-height: 54px; flex-wrap: wrap; gap: 4px 10px; padding-block: 6px; }
+  .header-inner { min-height: 54px; flex-wrap: wrap; gap: 4px 10px; padding-block: 6px; }
   .site-nav { flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
-  .site-nav .nav-link { padding-inline: 5px; }
+  .nav-link { padding-inline: 5px; }
 }
-
-/* ── Responsive ─────────────────────────────────────── */
 @media (max-width: 480px) {
   .logo-name { display: none; }
-  .nav-link  { padding: 0.3rem 0.5rem; font-size: 0.8125rem; }
+  .compact-mark { display: block; }
+  .nav-link { font-size: .8125rem; }
 }
 </style>

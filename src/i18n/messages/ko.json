@@ -1,4 +1,10 @@
 {
+  "comma.card": "여러 줄의 텍스트와 쉼표 목록을 서로 변환하세요.",
+  "markdown.card": "Markdown과 Excel 사이에서 표를 옮기세요.",
+  "table.card": "JSON 배열이나 Python 리스트를 표로 바꾸거나 되돌리세요.",
+  "budget.card": "지출 합계와 남은 예산을 확인하세요.",
+  "currency.card": "매일 갱신되는 환율로 20개 통화를 환산하세요.",
+  "plot.card": "한 그래프에서 최대 네 개의 곡선을 비교하세요.",
   "language": "언어",
   "homeNav": "홈",
   "toolsNav": "도구",

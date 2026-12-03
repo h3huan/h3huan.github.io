@@ -1,4 +1,10 @@
 {
+  "comma.card": "複数行のテキストとカンマ区切りのリストを相互に変換。",
+  "markdown.card": "Markdown と Excel の間で表をコピー。",
+  "table.card": "JSON 配列や Python リストと表を相互に変換。",
+  "budget.card": "支出の合計と予算の残りを確認。",
+  "currency.card": "毎日の為替レートで20通貨を換算。",
+  "plot.card": "同じ座標軸で最大4本の曲線を比較。",
   "language": "言語",
   "homeNav": "ホーム",
   "toolsNav": "ツール",

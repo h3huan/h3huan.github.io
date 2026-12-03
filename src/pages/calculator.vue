@@ -3,8 +3,8 @@
     <section class="budget-layout" :aria-label="t('budget.title')">
       <aside class="budget-overview">
         <label for="budget-input">{{ t('budgetTotal') }}</label>
-        <div class="budget-input">
-          <span>{{ unit }}</span
+        <div class="budget-input" :class="{ 'unit-after': unitAfter }">
+          <span>{{ symbol }}</span
           ><input
             id="budget-input"
             type="number"
@@ -17,11 +17,11 @@
         <dl class="totals">
           <div>
             <dt>{{ t('spent') }}</dt>
-            <dd>{{ unit }} {{ totalAmount.toFixed(2) }}</dd>
+            <dd>{{ formatAmount(totalAmount) }}</dd>
           </div>
           <div v-if="typeof budget === 'number'">
             <dt>{{ t('remaining') }}</dt>
-            <dd :class="{ negative: remainingAmount < 0 }">{{ unit }} {{ remainingAmount.toFixed(2) }}</dd>
+            <dd :class="{ negative: remainingAmount < 0 }">{{ formatAmount(remainingAmount) }}</dd>
           </div>
         </dl>
       </aside>
@@ -51,8 +51,8 @@
               :placeholder="t('expenseHint')"
               :aria-label="t('expenseName', { n: i + 1 })"
             />
-            <label class="item-money"
-              >{{ unit }}
+            <label class="item-money" :class="{ 'unit-after': unitAfter }">
+              <span>{{ symbol }}</span>
               <input
                 type="number"
                 v-model.number="item.amount"
@@ -102,9 +102,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
+import { recognizeLanguage, type Language } from '../i18n/routes'
 const { t, language } = useSiteLanguage()
 
 interface Item {
@@ -114,7 +115,37 @@ interface Item {
   enabled: boolean;
 }
 
-const unit = computed(() => language.value.code === 'zh' ? '¥' : 'CNY');
+const defaultSymbol: Record<Language, string> = {
+  zh: '¥', en: '$', ja: '￥', ko: '₩', fr: '€', ru: '₽', es: '€',
+};
+const regionalSymbol: Record<string, string> = {
+  CN: '¥', JP: '￥', KR: '₩', RU: '₽', FR: '€', ES: '€', IE: '€', BE: '€',
+  US: '$', GB: '£', CA: '$', AU: '$', NZ: '$', IN: '₹', PH: '₱',
+  HK: '$', TW: '$', SG: '$', MX: '$', AR: '$', CL: '$', CO: '$',
+  DO: '$', UY: '$', PE: 'S/', KZ: '₸',
+};
+const browserLanguages = ref<readonly string[]>([]);
+onMounted(() => {
+  browserLanguages.value = navigator.languages?.length ? navigator.languages : [navigator.language];
+});
+const locale = computed(() => {
+  const languageTag = browserLanguages.value.find(tag => recognizeLanguage(tag) === language.value.code);
+  try {
+    return new Intl.Locale((languageTag || language.value.tag).replace(/_/g, '-'));
+  } catch {
+    return new Intl.Locale(language.value.tag);
+  }
+});
+const symbol = computed(() => regionalSymbol[locale.value.region ?? ''] ?? defaultSymbol[language.value.code]);
+// Intl supplies grouping, signs, spacing and placement. The budget itself has no currency denomination.
+const money = computed(() => new Intl.NumberFormat(locale.value, {
+  style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol',
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
+}));
+const unitAfter = computed(() => money.value.formatToParts(0)[0].type !== 'currency');
+function formatAmount(amount: number) {
+  return money.value.formatToParts(amount).map(part => part.type === 'currency' ? symbol.value : part.value).join('');
+}
 const budget = ref<number | null>(null);
 const items = ref<Item[]>([
   { id: crypto.randomUUID(), name: t('lunch'), amount: 25, enabled: true },
@@ -216,6 +247,9 @@ const removeItem = (id: string) => {
   border: 1px solid var(--rule);
   border-radius: 5px;
   background: #fff;
+}
+.unit-after > span {
+  order: 1;
 }
 .item-money {
   display: flex;

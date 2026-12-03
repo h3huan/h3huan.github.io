@@ -1,6 +1,12 @@
 import { alternates, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
 
 const siteName = 'petitool'
+const siteUrl = 'https://petitool.com'
+const calculatorRedirects = new Map(
+  ['', ...languages.map(language => '/' + language.code)].map(prefix => [
+    prefix + '/caculate/', prefix + pagePaths.budget,
+  ] as const),
+)
 
 export default defineNuxtConfig({
   app: {
@@ -10,6 +16,11 @@ export default defineNuxtConfig({
       titleTemplate: '%s',
       title: siteName,
       htmlAttrs: { lang: 'zh-CN' },
+      link: [
+        { key: 'favicon-ico', rel: 'icon', type: 'image/x-icon', sizes: '16x16 32x32 48x48', href: '/favicon.ico' },
+        { key: 'favicon-svg', rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/petitool-icon.svg' },
+        { key: 'touch-icon', rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+      ],
       meta: [
         { name: 'google-site-verification', content: '2BaYC3W4-flE5M8oCdM-y0E9UP8sPGXuAceqx7rvfFc' },
         { property: 'og:type',      content: 'website' },
@@ -47,19 +58,31 @@ export default defineNuxtConfig({
 
   // nuxt-site-config — 被 sitemap / robots 模块共同读取
   site: {
-    url: 'https://petitool.com',
+    url: siteUrl,
     name: siteName,
     description: `${siteName} 提供免费的在线工具，支持文本分隔、Markdown 与 Excel 表格转换、预算记账、汇率换算和函数绘图。`,
     trailingSlash: true,
     defaultLocale: 'zh-CN',
   },
 
-  // 强制 Nitro 在 nuxi generate 时预渲染这两个动态服务路由
-  // 缺少这一步会导致 GitHub Pages 找不到文件、回退到 HTML 404 页面，
-  // 进而使 Content-Type 变为 text/html 而非 application/xml
+  routeRules: Object.fromEntries(Array.from(calculatorRedirects, ([from, to]) => [
+    from, { redirect: { to, statusCode: 301 } },
+  ])),
   nitro: {
+    hooks: {
+      'prerender:generate'(route) {
+        const to = calculatorRedirects.get(route.route)
+        if (!to) return
+        // GitHub Pages serves static files. Keep the query and fragment when following an old bookmark.
+        const canonical = new URL(to === pagePaths.budget ? pagePath('budget', 'zh') : to, siteUrl).href
+        route.contents = `<!doctype html><html><head><meta charset="utf-8"><title>petitool</title>
+<link rel="canonical" href="${canonical}">
+<script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=${to}"></noscript></head><body><a href="${to}">petitool</a></body></html>`
+      },
+    },
     prerender: {
-      routes: ['/sitemap.xml', '/robots.txt', ...pageIds.flatMap(id => [pagePaths[id], ...languages.map(l => pagePath(id, l.code))])],
+      routes: ['/sitemap.xml', '/robots.txt', ...calculatorRedirects.keys(), ...pageIds.flatMap(id => [pagePaths[id], ...languages.map(l => pagePath(id, l.code))])],
       crawlLinks: true,
     },
   },

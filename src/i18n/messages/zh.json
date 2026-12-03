@@ -1,4 +1,10 @@
 {
+  "comma.card": "多行文本与逗号列表互转。",
+  "markdown.card": "在 Markdown 和 Excel 间复制表格。",
+  "table.card": "把 JSON 或 Python 列表转成表格，也可反向转换。",
+  "budget.card": "合计开支，查看剩余预算。",
+  "currency.card": "用每日汇率换算 20 种货币。",
+  "plot.card": "在同一坐标系比较最多四条曲线。",
   "language": "语言",
   "homeNav": "主页",
   "toolsNav": "工具",

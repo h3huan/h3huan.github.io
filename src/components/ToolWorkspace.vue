@@ -14,16 +14,7 @@
           <h1><slot name="title">{{ t(`${kind}.title`) }}</slot></h1>
           <p><slot name="summary">{{ t(`${kind}.summary`) }}</slot></p>
         </div>
-        <div class="tool-print" aria-hidden="true">
-          <div v-if="kind === 'plot'" class="orbit-print"><i></i><i></i><i></i><i></i></div>
-          <div v-else-if="kind === 'comma'" class="comma-print">,,</div>
-          <div v-else-if="kind === 'budget'" class="bars-print"><i></i><i></i><i></i><i></i></div>
-          <div v-else-if="kind === 'currency'" class="coins-print"><i>¥</i><i>$</i></div>
-          <div v-else class="table-print">
-            <b>{{ kind === "markdown" ? "#" : "[ ]" }}</b
-            ><i></i>
-          </div>
-        </div>
+        <ToolArtwork :kind="kind" />
       </header>
       <slot />
       <div class="tool-resources">

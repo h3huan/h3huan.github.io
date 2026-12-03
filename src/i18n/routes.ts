@@ -11,7 +11,7 @@ export const languages = [
 export type Language = typeof languages[number]['code']
 export const pagePaths = {
   home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/',
-  budget: '/caculate/', currency: '/currency/', plot: '/function-plot/',
+  budget: '/calculator/', currency: '/currency/', plot: '/function-plot/',
 } as const
 export type PageId = keyof typeof pagePaths
 export type ToolId = Exclude<PageId, 'home'>

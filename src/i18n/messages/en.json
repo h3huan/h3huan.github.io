@@ -1,4 +1,10 @@
 {
+  "comma.card": "Join text with commas or split it back into lines.",
+  "markdown.card": "Move tables between Markdown and Excel.",
+  "table.card": "Convert JSON or Python lists to tables and back.",
+  "budget.card": "Add up expenses and track your remaining budget.",
+  "currency.card": "Convert 20 currencies at daily rates.",
+  "plot.card": "Compare up to four curves on one graph.",
   "language": "Language",
   "homeNav": "Home",
   "toolsNav": "Tools",

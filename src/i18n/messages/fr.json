@@ -1,4 +1,10 @@
 {
+  "comma.card": "Passez d’une liste à virgules à un élément par ligne et inversement.",
+  "markdown.card": "Copiez vos tableaux entre Markdown et Excel.",
+  "table.card": "Convertissez listes Python ou tableaux JSON en tables, et inversement.",
+  "budget.card": "Additionnez vos dépenses et suivez le budget restant.",
+  "currency.card": "Convertissez 20 devises au taux du jour.",
+  "plot.card": "Comparez jusqu’à quatre courbes sur un graphique.",
   "language": "Langue",
   "homeNav": "Accueil",
   "toolsNav": "Outils",

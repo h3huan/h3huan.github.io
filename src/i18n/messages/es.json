@@ -1,4 +1,10 @@
 {
+  "comma.card": "Pasa de líneas de texto a una lista con comas y viceversa.",
+  "markdown.card": "Copia tablas entre Markdown y Excel.",
+  "table.card": "Convierte listas de Python o arrays de JSON en tablas y viceversa.",
+  "budget.card": "Suma tus gastos y consulta el presupuesto restante.",
+  "currency.card": "Convierte 20 divisas con los tipos de cambio diarios.",
+  "plot.card": "Compara hasta cuatro curvas en una misma gráfica.",
   "language": "Idioma",
   "homeNav": "Inicio",
   "toolsNav": "Herramientas",

@@ -51,6 +51,8 @@ export const unitCategories = [
     ['m2', 'm²', 1, 'Square meter', '平方米', '平方メートル', '제곱미터', 'Mètre carré', 'Квадратный метр', 'Metro cuadrado'],
     ['km2', 'km²', 1e6, 'Square kilometer', '平方千米', '平方キロメートル', '제곱킬로미터', 'Kilomètre carré', 'Квадратный километр', 'Kilómetro cuadrado'],
     ['ha', 'ha', 10000, 'Hectare', '公顷', 'ヘクタール', '헥타르', 'Hectare', 'Гектар', 'Hectárea'],
+    // 15 Chinese mu per hectare. https://www.stats.gov.cn/hd/cjwtjd/202302/t20230207_1902270.html
+    ['cn-mu', '亩', 10000 / 15, 'Chinese mu', '中国市亩', '市畝（中国）', '무(중국 시제)', 'Mu chinois', 'Му (Китай)', 'Mu chino'],
     ['in2', 'in²', inch ** 2, 'Square inch', '平方英寸', '平方インチ', '제곱인치', 'Pouce carré', 'Квадратный дюйм', 'Pulgada cuadrada'],
     ['ft2', 'ft²', foot ** 2, 'Square foot', '平方英尺', '平方フィート', '제곱피트', 'Pied carré', 'Квадратный фут', 'Pie cuadrado'],
     ['yd2', 'yd²', yard ** 2, 'Square yard', '平方码', '平方ヤード', '제곱야드', 'Yard carré', 'Квадратный ярд', 'Yarda cuadrada'],

@@ -35,9 +35,12 @@
                 <div class="unit-panel">
                   <div class="unit-choice">
                     <label :id="`units-${side}-label`" :for="`units-${side}-value`">{{ t(`units.${side}`) }}</label>
-                    <select :id="`units-${side}-unit`" v-model="unitIds[side]" :aria-labelledby="`units-${side}-label`">
-                      <option v-for="unit in category.units" :key="unit.id" :value="unit.id">{{ unitLabel(unit, language.tag) }}</option>
-                    </select>
+                    <div class="unit-select">
+                      <span class="unit-select-label" aria-hidden="true">{{ unitLabel(selected[side], language.tag) }}</span>
+                      <select :id="`units-${side}-unit`" v-model="unitIds[side]" :aria-labelledby="`units-${side}-label`">
+                        <option v-for="unit in category.units" :key="unit.id" :value="unit.id">{{ unitLabel(unit, language.tag) }}</option>
+                      </select>
+                    </div>
                   </div>
                   <div class="number-line">
                     <div class="number-edit">
@@ -138,6 +141,8 @@ function chooseCategory(index: number) {
 
 function returnToMenu(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing) return
+  const picker = (event.target as Element | null)?.closest('select')
+  if (picker && CSS.supports('selector(select:open)') && picker.matches(':open')) return
   event.preventDefault()
   focusCategory(unitCategories.findIndex(item => item.id === category.value.id))
 }
@@ -183,13 +188,28 @@ function swap() {
   src: url('../assets/fonts/unit-lcd.woff2') format('woff2');
   font-display: swap;
 }
+@font-face {
+  font-family: 'Petitool LCD Text';
+  src: url('../assets/fonts/unit-lcd-text.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Petitool LCD Text JP';
+  src: url('../assets/fonts/unit-lcd-text-ja.woff2') format('woff2');
+  font-display: swap;
+}
 .unit-converter {
+  --lcd-text: 'Petitool LCD Text', monospace;
   --lcd-ink: #242e1c;
   --lcd-glass: #b8c89a;
   --lcd-line: #758568;
   --lcd-bright: #d3dfb8;
   color: var(--lcd-ink);
+  font: 16px/1.25 var(--lcd-text);
+  font-synthesis: none;
 }
+.unit-converter:lang(ja) { --lcd-text: 'Petitool LCD Text JP', 'Petitool LCD Text', monospace; }
+.unit-converter :is(button, select, option) { font-family: var(--lcd-text); }
 .phone-case {
   padding: 0 clamp(10px, 2vw, 25px) 0;
   border: 2px solid #242925;
@@ -214,17 +234,16 @@ function swap() {
 .menu-column { border-right: 2px solid var(--lcd-ink); background-color: rgba(71, 91, 48, .06); }
 .menu-heading, .display-heading {
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
-  border-bottom: 2px solid var(--lcd-ink); font-weight: 750; line-height: 1.2; overflow-wrap: anywhere;
+  border-bottom: 2px solid var(--lcd-ink); line-height: 1.25; overflow-wrap: anywhere;
 }
-.menu-heading { font-size: 13px; }
 .menu-symbol { flex: none; width: 12px; height: 10px; background: repeating-linear-gradient(var(--lcd-ink) 0 2px,transparent 2px 4px); }
 #units-category { padding: 6px 5px; }
 .menu-item {
   display: flex; align-items: center; gap: 7px; width: 100%; min-height: 36px; padding: 6px 8px;
   border: 0; border-radius: 0; text-align: start; overflow-wrap: anywhere; hyphens: auto;
-  background: transparent; color: inherit; font-size: 14px; line-height: 1.2;
+  background: transparent; color: inherit; font-size: 16px; line-height: 1.25;
 }
-.menu-item[aria-selected='true'] { background: var(--lcd-ink); color: var(--lcd-bright); font-weight: 700; }
+.menu-item[aria-selected='true'] { background: var(--lcd-ink); color: var(--lcd-bright); }
 .item-pointer { flex: 0 0 7px; height: 9px; color: transparent; background: currentColor;
   clip-path: polygon(0 0,35% 0,35% 20%,65% 20%,65% 35%,100% 35%,100% 65%,65% 65%,65% 80%,35% 80%,35% 100%,0 100%); }
 .menu-item[aria-selected='true'] .item-pointer { color: inherit; }
@@ -234,16 +253,39 @@ function swap() {
   background: var(--lcd-ink); color: var(--lcd-bright); outline: 1px dashed currentColor; outline-offset: -3px;
 }
 .display-heading { justify-content: space-between; padding-inline: clamp(12px, 2vw, 24px); }
-.display-heading h2 { margin: 0; font-size: clamp(16px, 2vw, 23px); line-height: 1.2; font-weight: 750; }
+.display-heading h2 { margin: 0; font: 32px/1.125 var(--lcd-text); }
 .battery { flex: none; position: relative; width: 23px; height: 11px; margin-right: 3px; border: 2px solid currentColor; }
 .battery::before { content: ''; position: absolute; inset: 1px; background: repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 4px); }
 .battery::after { content: ''; position: absolute; top: 1px; left: 100%; width: 4px; height: 5px; background: currentColor; }
 .conversion-fields { padding: clamp(14px, 2.5vw, 32px); }
 .unit-choice { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
-.unit-choice label { font-size: 14px; font-weight: 700; }
-.unit-converter .unit-choice select {
-  max-width: 100%; min-width: 0; min-height: 36px; border: 1px solid var(--lcd-line); border-radius: 2px;
-  padding: 4px 6px; background-color: var(--lcd-bright); color: var(--lcd-ink); font-size: 15px;
+.unit-select {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 8px;
+  align-items: center; gap: 8px; min-height: 36px; min-width: 0; max-width: 100%;
+  padding: 5px 8px; border: 1px solid var(--lcd-line); border-radius: 2px;
+  background: var(--lcd-bright); color: var(--lcd-ink);
+}
+.unit-select-label { overflow-wrap: anywhere; }
+.unit-select::after {
+  content: ''; width: 8px; height: 5px; background: currentColor;
+  clip-path: polygon(0 0,100% 0,100% 40%,75% 40%,75% 70%,60% 70%,60% 100%,40% 100%,40% 70%,25% 70%,25% 40%,0 40%);
+}
+/* Keep the native picker and its keyboard controls over a label that can wrap. */
+.unit-select select {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+  font-size: 16px; cursor: pointer;
+}
+.unit-select:focus-within { outline: 2px solid var(--lcd-ink); outline-offset: 2px; }
+@supports (appearance: base-select) {
+  .unit-select select, .unit-select select::picker(select) { appearance: base-select; }
+  .unit-select select::picker(select) {
+    max-width: calc(100vw - 24px); max-height: min(50vh, 20rem); overflow: auto;
+    border: 1px solid var(--lcd-ink); padding: 2px;
+    background: var(--lcd-bright); color: var(--lcd-ink); font: 16px/1.25 var(--lcd-text);
+  }
+  .unit-select option { padding: 5px 8px; white-space: normal; overflow-wrap: anywhere; }
+  .unit-select option::checkmark { content: '>'; font-family: var(--lcd-text); }
+  .unit-select option:is(:hover, :focus-visible) { background: var(--lcd-ink); color: var(--lcd-bright); }
 }
 .number-line { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; }
 .number-edit { flex: 1; min-width: 0; container-type: inline-size; }
@@ -255,31 +297,32 @@ function swap() {
 }
 .number-edit input::selection { background: var(--lcd-ink); color: var(--lcd-bright); }
 .number-edit input::placeholder { color: #506343; }
-.unit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 700 14px/1.3 var(--mono); }
+.unit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .lcd-key {
   display: inline-grid; place-items: center; min-width: 42px; min-height: 36px;
   border: 1px solid var(--lcd-ink); border-bottom-width: 3px; border-radius: 4px;
-  padding: 0 10px; background: var(--lcd-bright); color: var(--lcd-ink); font: bold 21px/1 monospace;
+  padding: 0 10px; background: var(--lcd-bright); color: var(--lcd-ink); font: 16px/1 var(--lcd-text);
 }
 .lcd-key:active { border-bottom-width: 1px; background: var(--lcd-ink); color: var(--lcd-bright); }
+#units-swap { font-size: 32px; }
 .swap-line { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 13px 0; }
 .swap-line::before, .swap-line::after { content: ''; flex: 1; border-top: 2px dotted var(--lcd-line); }
 .unit-converter :is(.lcd-key, select, input):focus-visible { outline: 2px solid var(--lcd-ink); outline-offset: 2px; }
-.lcd-error { margin-top: 12px; border-left: 3px solid currentColor; padding-left: 8px; font-size: 14px; font-weight: 650; }
-.key-guide { margin: 0; padding: 9px 3px 12px; color: #e2e8da; font-size: 12px; line-height: 1.45; text-align: center; }
+.lcd-error { margin-top: 12px; border-left: 3px solid currentColor; padding-left: 8px; }
+.key-guide { margin: 0; padding: 9px 3px 12px; color: #e2e8da; line-height: 1.25; text-align: center; }
 .screen-reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 650px) {
   .phone-case { padding-inline: 7px; border-radius: 17px; }
   .earpiece { min-height: 23px; }
-  .lcd { grid-template-columns: clamp(90px, 30%, 148px) minmax(0, 1fr); border-width: 2px; }
+  .lcd { grid-template-columns: clamp(104px, 30%, 148px) minmax(0, 1fr); border-width: 2px; }
   .menu-heading, .display-heading { min-height: 44px; padding: 6px 7px; }
   .menu-symbol { display: none; }
   #units-category { padding: 3px 2px; }
-  .menu-item { min-height: 37px; gap: 4px; padding: 6px 3px; font-size: 13px; }
+  .menu-item { min-height: 37px; gap: 4px; padding: 6px 3px; }
   .item-pointer { flex-basis: 5px; }
   .conversion-fields { padding: 9px 8px; }
   .unit-choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .unit-converter .unit-choice select { width: 100%; font-size: 16px; }
+  .display-heading h2 { font-size: 16px; line-height: 1.25; }
   .number-line { flex-direction: column; align-items: stretch; gap: 3px; }
   .number-edit { flex: auto; }
   .number-edit input { font-size: clamp(13px, calc(160cqi / var(--figures)), 42px); }
@@ -288,10 +331,9 @@ function swap() {
   .key-guide { text-align: start; }
 }
 @media (max-width: 390px) {
-  .lcd { grid-template-columns: 92px minmax(0, 1fr); }
-  .menu-item { font-size: 12px; padding-inline: 4px; gap: 0; }
+  .lcd { grid-template-columns: 104px minmax(0, 1fr); }
+  .menu-item { padding-inline: 4px; gap: 0; }
   .item-pointer { display: none; }
-  .menu-heading { font-size: 12px; }
   .battery { width: 17px; }
 }
 </style>

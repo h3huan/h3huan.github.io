@@ -42,7 +42,6 @@
   "output": "Salida",
   "direction": "Sentido de conversión",
   "format": "Formato de salida",
-  "to": "a",
   "items": "Elementos: {n}",
   "lines": "Texto multilínea",
   "onePerLine": "Un elemento por línea",
@@ -56,7 +55,6 @@
   "sqlQuoted": "SQL IN (con comillas)",
   "sqlPlain": "SQL IN (sin comillas)",
   "commaInput": "Introduce un valor por línea o pega una fila o columna de Excel.",
-  "fruit": "Manzana, Plátano, Naranja",
   "resultHint": "Aquí aparecerá el resultado",
   "graph": "Gráfico",
   "zoomOut": "Alejar",
@@ -141,5 +139,13 @@
   "currency.guide": "Elige las divisas de origen y destino e introduce el importe en cualquiera de los dos campos. El botón central intercambia las divisas y los tipos de referencia permiten elegir otro destino.",
   "currency.detail": "La fecha junto al tipo de cambio indica cuándo se actualizaron los datos. El tipo es orientativo; los bancos y proveedores de pago pueden aplicar márgenes o comisiones.",
   "plot.guide": "Añade una curva, selecciona su campo o entrada de la leyenda y elige un ejemplo o escribe una expresión. Cada una de las cuatro curvas tiene su propio color. Las expresiones idénticas alternan colores sobre la misma línea.",
-  "plot.detail": "Prueba sin(x), x^2 o sqrt(x). Arrastra para desplazarte, usa la rueda o dos dedos para ampliar y restablece la vista para volver al origen."
+  "plot.detail": "Prueba sin(x), x^2 o sqrt(x). Arrastra para desplazarte, usa la rueda o dos dedos para ampliar y restablece la vista para volver al origen.",
+  "doubleBare": "Valores con comillas dobles (sin corchetes)",
+  "commaDirection": "{from} → {to}",
+  "formatForward": "Introduce un valor por línea. Si escribes {first} y {second} en líneas separadas, obtendrás {sample}.",
+  "formatReverse": "Por ejemplo, {sample} se divide en dos líneas, con {first} en la primera y {second} en la segunda.",
+  "bracketForward": "Escribe {first} y {second} en líneas separadas para obtener {sample}. Cada valor lleva comillas dobles y la lista completa va entre corchetes.",
+  "bracketReverse": "Con {sample}, la primera línea contiene {first} y la segunda {second}. Se quitan los corchetes y las comillas que rodean cada valor. Las comas dentro de un valor se conservan.",
+  "bareForward": "Escribe {first} y {second} en líneas separadas para obtener {sample}. Cada valor lleva comillas dobles, con comas entre los valores y sin corchetes alrededor de la lista.",
+  "bareReverse": "Pega valores sin corchetes, como {sample}. Se quitan las comillas y quedan {first} en la primera línea y {second} en la siguiente. Las comas dentro de las comillas se conservan."
 }

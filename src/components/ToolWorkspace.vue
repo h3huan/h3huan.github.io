@@ -5,11 +5,14 @@
         <NuxtLink :to="link('home') + '#tools'">← {{ t('allTools') }}</NuxtLink>
         <span aria-hidden="true">/</span>
         <span>{{ t(['comma', 'markdown', 'table'].includes(kind) ? 'textGroup' : 'calcGroup') }}</span>
+        <template v-if="$slots.title">
+          <span aria-hidden="true">/</span><span aria-current="page">{{ t(`${kind}.title`) }}</span>
+        </template>
       </nav>
       <header class="tool-intro">
         <div class="intro-copy">
-          <h1>{{ t(`${kind}.title`) }}</h1>
-          <p>{{ t(`${kind}.summary`) }}</p>
+          <h1><slot name="title">{{ t(`${kind}.title`) }}</slot></h1>
+          <p><slot name="summary">{{ t(`${kind}.summary`) }}</slot></p>
         </div>
         <div class="tool-print" aria-hidden="true">
           <div v-if="kind === 'plot'" class="orbit-print"><i></i><i></i><i></i><i></i></div>

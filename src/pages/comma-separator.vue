@@ -1,12 +1,10 @@
 <template>
   <ToolWorkspace kind="comma">
-    <section class="workbench" :aria-label="t('comma.title')">
-      <div class="bench-heading">
-        <h2 class="direction-title" aria-live="polite">
-          {{ sourceLabel }} <span aria-hidden="true">→</span><span class="sr-only">{{ t('to') }}</span>
-          {{ resultLabel }}
-        </h2>
-      </div>
+    <template #title>
+      <span class="direction-title" aria-live="polite">{{ t('commaDirection', { from: sourceLabel, to: resultLabel }) }}</span>
+    </template>
+    <template #summary>{{ explanation }}</template>
+    <section class="workbench converter-workspace" :aria-label="t('comma.title')">
       <div class="editor-pair switch-grid converter">
         <div class="edit-pane">
           <div class="pane-top">
@@ -17,9 +15,7 @@
             v-model="inputText"
             class="textarea"
             spellcheck="false"
-            :placeholder="
-              reverse ? t('fruit') : t('commaInput')
-            "
+            :placeholder="reverse ? sampleText : t('commaInput')"
           ></textarea>
         </div>
         <button
@@ -83,7 +79,7 @@
         <ol>
           <li>在输入框中每行粘贴一个值（从 Excel、Notepad 或终端复制均可）</li>
           <li>
-            在两个窗口下方选择输出格式，可生成逗号分隔文本、带引号的列表、数字列表或 SQL IN 条件。
+            在两个窗口下方选择输出格式。「双引号分隔（无括号）」生成 <code>"a", "b"</code>，「双引号列表」生成带方括号的 <code>["a", "b"]</code>。
           </li>
           <li>点击「复制」取用结果。要把列表拆回多行，点击两个窗口之间的「换向」，可继续使用当前结果，也可以粘贴新的列表。</li>
         </ol>
@@ -107,6 +103,7 @@ const { t } = useSiteLanguage()
 const formats = [
   { value: "plain", label: "plain", sample: "a, b, c" },
   { value: "quoted", label: "quoted", sample: "'a', 'b', 'c'" },
+  { value: "double-quoted", label: "doubleBare", sample: '"a", "b", "c"' },
   { value: "list", label: "listDouble", sample: '["a", "b", "c"]' },
   { value: "list-single", label: "listSingle", sample: "['a', 'b', 'c']" },
   { value: "list-number", label: "listNumber", sample: "[1, 2, 3]" },
@@ -122,6 +119,17 @@ const copied = ref(false);
 const formatLabel = computed(() => t(formats.find((format) => format.value === mode.value)!.label));
 const sourceLabel = computed(() => (reverse.value ? formatLabel.value : t('lines')));
 const resultLabel = computed(() => (reverse.value ? t('lines') : formatLabel.value));
+const sampleValues = computed(() =>
+  mode.value === 'list-number' || mode.value === 'sql-in-plain' ? ['1', '2'] : ['A', 'B']
+);
+const sampleText = computed(() => formatFields(sampleValues.value, mode.value));
+const explanation = computed(() => {
+  const [first, second] = sampleValues.value;
+  const examples = { first, second, sample: sampleText.value };
+  if (mode.value === 'list') return t(reverse.value ? 'bracketReverse' : 'bracketForward', examples);
+  if (mode.value === 'double-quoted') return t(reverse.value ? 'bareReverse' : 'bareForward', examples);
+  return t(reverse.value ? 'formatReverse' : 'formatForward', examples);
+});
 
 function parseFields(input: string): string[] {
   let text = input.trim();
@@ -172,17 +180,20 @@ function formatFields(values: string[], format: Format) {
   if (!values.length) return "";
   const bare = values.join(", ");
   const sqlQuoted = (value: string) => "'" + value.replace(/'/g, "''") + "'";
+  const csvQuoted = (value: string) => '"' + value.replace(/"/g, '""') + '"';
   switch (format) {
     case "plain":
       return values
         .map((value) =>
           /[,"\r\n]|^(?:'|\[|\()|(?:\]|\))$/.test(value)
-            ? '"' + value.replace(/"/g, '""') + '"'
+            ? csvQuoted(value)
             : value
         )
         .join(", ");
     case "quoted":
       return values.map(sqlQuoted).join(", ");
+    case "double-quoted":
+      return values.map(csvQuoted).join(", ");
     case "list":
       return "[" + values.map((value) => JSON.stringify(value)).join(", ") + "]";
     case "list-single":
@@ -241,17 +252,12 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
 </script>
 
 <style scoped>
-.direction-title > span[aria-hidden] {
-  margin: 0 6px;
-  color: var(--muted);
-  font-weight: 400;
+.tool-shell .converter-workspace {
+  padding: clamp(14px, 1.8vw, 26px);
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.converter-workspace .textarea {
+  min-height: 270px;
+  height: clamp(285px, 42vh, 460px);
 }
 .switch-btn.direction-switch {
   flex-direction: column;
@@ -318,6 +324,10 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
   }
 }
 @media (max-width: 700px) {
+  .converter-workspace .textarea {
+    min-height: 165px;
+    height: clamp(175px, 24svh, 230px);
+  }
   .switch-btn.direction-switch {
     flex-direction: row;
     gap: 5px;

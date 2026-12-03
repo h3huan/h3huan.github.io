@@ -42,7 +42,6 @@
   "output": "Output",
   "direction": "Conversion direction",
   "format": "Output format",
-  "to": "to",
   "items": "Items: {n}",
   "lines": "Multiline text",
   "onePerLine": "One item per line",
@@ -56,7 +55,6 @@
   "sqlQuoted": "SQL IN (quoted)",
   "sqlPlain": "SQL IN (unquoted)",
   "commaInput": "Enter one value per line, or paste a row or column from Excel.",
-  "fruit": "Apple, Banana, Orange",
   "resultHint": "The result appears here",
   "graph": "Graph",
   "zoomOut": "Zoom out",
@@ -141,5 +139,13 @@
   "currency.guide": "Choose the source and target currencies, then enter an amount on either side. Swap the two currencies with the middle button or select a target from the reference rates.",
   "currency.detail": "The date beside the rate shows when the daily data was updated. The displayed rate is indicative; banks and payment providers may apply spreads or fees.",
   "plot.guide": "Add a curve, select its input or legend entry, and choose an example or type an expression. Each of the four curves has its own color. Identical expressions share the line in alternating colors.",
-  "plot.detail": "Try sin(x), x^2 or sqrt(x). Drag to pan, use the wheel or pinch to zoom, and reset the view to return to the origin."
+  "plot.detail": "Try sin(x), x^2 or sqrt(x). Drag to pan, use the wheel or pinch to zoom, and reset the view to return to the origin.",
+  "doubleBare": "Double-quoted values (no brackets)",
+  "commaDirection": "{from} to {to}",
+  "formatForward": "Enter one value per line. Entering {first} and {second} on separate lines produces {sample}.",
+  "formatReverse": "For example, {sample} becomes two lines, with {first} on the first and {second} on the second.",
+  "bracketForward": "Enter {first} and {second} on separate lines to get {sample}. Double quotes surround each value and square brackets enclose the list.",
+  "bracketReverse": "For example, {sample} becomes {first} on the first line and {second} on the second. The outer brackets and surrounding quotes are removed. Commas inside a quoted value are preserved.",
+  "bareForward": "Enter {first} and {second} on separate lines to get {sample}. Each value is double-quoted, with a comma between values and no brackets around the result.",
+  "bareReverse": "Paste quoted values without brackets, such as {sample}. The surrounding quotes are removed, giving {first} on one line and {second} on the next. Commas within quotes stay in the value."
 }

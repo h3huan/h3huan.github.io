@@ -42,7 +42,6 @@
   "output": "Sortie",
   "direction": "Sens de conversion",
   "format": "Format de sortie",
-  "to": "vers",
   "items": "Éléments : {n}",
   "lines": "Texte multiligne",
   "onePerLine": "Un élément par ligne",
@@ -56,7 +55,6 @@
   "sqlQuoted": "SQL IN (avec apostrophes)",
   "sqlPlain": "SQL IN (sans apostrophes)",
   "commaInput": "Saisissez une valeur par ligne ou collez une ligne ou une colonne d’Excel.",
-  "fruit": "Pomme, Banane, Orange",
   "resultHint": "Le résultat s’affiche ici",
   "graph": "Graphique",
   "zoomOut": "Dézoomer",
@@ -141,5 +139,13 @@
   "currency.guide": "Choisissez les devises de départ et d’arrivée, puis saisissez un montant d’un côté ou de l’autre. Le bouton central inverse les devises et les taux de référence permettent de choisir une autre cible.",
   "currency.detail": "La date à côté du taux indique la dernière mise à jour des données. Le taux est indicatif ; les banques et prestataires peuvent appliquer une marge ou des frais.",
   "plot.guide": "Ajoutez une courbe, sélectionnez son champ ou son nom dans la légende, puis choisissez un exemple ou saisissez une expression. Les quatre courbes ont des couleurs distinctes ; si les expressions coïncident, les couleurs alternent.",
-  "plot.detail": "Essayez sin(x), x^2 ou sqrt(x). Déplacez la vue par glissement, zoomez à la molette ou avec deux doigts et réinitialisez la vue pour revenir à l’origine."
+  "plot.detail": "Essayez sin(x), x^2 ou sqrt(x). Déplacez la vue par glissement, zoomez à la molette ou avec deux doigts et réinitialisez la vue pour revenir à l’origine.",
+  "doubleBare": "Valeurs entre guillemets doubles (sans crochets)",
+  "commaDirection": "{from} → {to}",
+  "formatForward": "Saisissez une valeur par ligne. En plaçant {first} et {second} sur deux lignes, vous obtenez {sample}.",
+  "formatReverse": "Par exemple, {sample} donne deux lignes, avec {first} sur la première et {second} sur la seconde.",
+  "bracketForward": "Placez {first} et {second} sur deux lignes pour obtenir {sample}. Chaque valeur est entre guillemets doubles et la liste est entourée de crochets.",
+  "bracketReverse": "Avec {sample}, la première ligne contient {first} et la seconde {second}. Les crochets et les guillemets qui entourent les valeurs sont retirés. Les virgules dans une valeur sont conservées.",
+  "bareForward": "Placez {first} et {second} sur deux lignes pour obtenir {sample}. Les valeurs sont entre guillemets doubles et séparées par des virgules, sans crochets autour de l’ensemble.",
+  "bareReverse": "Collez des valeurs sans crochets, comme {sample}. Les guillemets sont retirés : {first} apparaît sur la première ligne et {second} sur la suivante. Les virgules entre guillemets sont conservées."
 }

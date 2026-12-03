@@ -42,7 +42,6 @@
   "output": "输出",
   "direction": "转换方向",
   "format": "输出格式",
-  "to": "转为",
   "items": "{n} 项",
   "lines": "多行文本",
   "onePerLine": "每行一项",
@@ -56,7 +55,6 @@
   "sqlQuoted": "SQL IN（单引号）",
   "sqlPlain": "SQL IN（无引号）",
   "commaInput": "每行一个值，也可以粘贴 Excel 的一行或一列。",
-  "fruit": "苹果, 香蕉, 橙子",
   "resultHint": "转换结果将显示在这里",
   "graph": "图像",
   "zoomOut": "缩小",
@@ -141,5 +139,13 @@
   "currency.guide": "选择源货币和目标货币，在任一金额框输入数值。可用中间按钮互换货币，也可从参考汇率中选择目标。",
   "currency.detail": "汇率取自公开的每日数据。页面会显示数据日期；银行和支付机构的实际成交价可能包含费用。",
   "plot.guide": "添加曲线后，点选输入框或图例，再选择示例。每条曲线都有独立的表达式和颜色，可同时比较四条曲线。",
-  "plot.detail": "可输入 sin(x)、x^2 或 sqrt(x)。拖动画布平移，滚轮或双指缩放，使用「重置视图」回到原点。"
+  "plot.detail": "可输入 sin(x)、x^2 或 sqrt(x)。拖动画布平移，滚轮或双指缩放，使用「重置视图」回到原点。",
+  "doubleBare": "双引号分隔（无括号）",
+  "commaDirection": "{from} 转为 {to}",
+  "formatForward": "每行输入一个值。例如，分两行输入 {first} 和 {second}，会得到 {sample}。",
+  "formatReverse": "例如，输入 {sample}，会拆成两行：第一行是 {first}，第二行是 {second}。",
+  "bracketForward": "每行输入一个值。分两行输入 {first} 和 {second}，会得到 {sample}：每项用双引号包裹，整组放在方括号内。",
+  "bracketReverse": "例如，输入 {sample}，会去掉外层方括号和每项的双引号，第一行输出 {first}，第二行输出 {second}。引号内的逗号保留在原值中。",
+  "bareForward": "分两行输入 {first} 和 {second}，会得到 {sample}。每项用双引号包裹，项与项之间用逗号分隔，整组不加括号。",
+  "bareReverse": "例如，输入不带括号的 {sample}，会去掉每项的双引号，第一行输出 {first}，第二行输出 {second}。引号内的逗号保留在原值中。"
 }

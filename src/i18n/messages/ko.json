@@ -42,7 +42,6 @@
   "output": "출력",
   "direction": "변환 방향",
   "format": "출력 형식",
-  "to": "에서",
   "items": "항목 {n}개",
   "lines": "여러 줄 텍스트",
   "onePerLine": "한 줄에 한 항목",
@@ -56,7 +55,6 @@
   "sqlQuoted": "SQL IN(따옴표 포함)",
   "sqlPlain": "SQL IN(따옴표 없음)",
   "commaInput": "한 줄에 하나씩 입력하거나 Excel의 행 또는 열을 붙여 넣으세요.",
-  "fruit": "사과, 바나나, 오렌지",
   "resultHint": "변환 결과가 여기에 표시됩니다",
   "graph": "그래프",
   "zoomOut": "축소",
@@ -141,5 +139,13 @@
   "currency.guide": "두 통화를 선택하고 어느 쪽이든 금액을 입력하세요. 가운데 버튼으로 통화를 맞바꾸거나 참고 환율에서 대상 통화를 선택할 수 있습니다.",
   "currency.detail": "환율 옆에 데이터의 업데이트 날짜가 표시됩니다. 표시된 환율은 참고용이며 은행이나 결제 업체의 실제 환율에는 수수료 등이 포함될 수 있습니다.",
   "plot.guide": "곡선을 추가하고 입력칸이나 범례에서 선택한 다음 예시를 고르거나 수식을 입력하세요. 네 곡선은 각각 다른 색이며 같은 수식은 색을 번갈아 표시합니다.",
-  "plot.detail": "sin(x), x^2, sqrt(x)를 입력해 보세요. 드래그로 이동하고 휠이나 두 손가락으로 확대·축소하세요. 보기를 초기화하면 원점으로 돌아갑니다."
+  "plot.detail": "sin(x), x^2, sqrt(x)를 입력해 보세요. 드래그로 이동하고 휠이나 두 손가락으로 확대·축소하세요. 보기를 초기화하면 원점으로 돌아갑니다.",
+  "doubleBare": "큰따옴표 값(대괄호 없음)",
+  "commaDirection": "{from} → {to}",
+  "formatForward": "한 줄에 한 값씩 입력하세요. {first}와 {second}를 각각 다른 줄에 입력하면 {sample}이 됩니다.",
+  "formatReverse": "예를 들어 {sample}을 입력하면 첫 줄에 {first}, 둘째 줄에 {second}가 표시됩니다.",
+  "bracketForward": "{first}와 {second}를 각 줄에 입력하면 {sample}이 됩니다. 각 값은 큰따옴표로, 목록 전체는 대괄호로 감쌉니다.",
+  "bracketReverse": "예를 들어 {sample}을 입력하면 바깥 대괄호와 각 값의 큰따옴표를 제거해 첫 줄에 {first}, 둘째 줄에 {second}가 표시됩니다. 따옴표 안의 쉼표는 유지됩니다.",
+  "bareForward": "{first}와 {second}를 각 줄에 입력하면 {sample}이 됩니다. 값을 큰따옴표로 감싸고 쉼표로 구분하며, 전체를 대괄호로 감싸지 않습니다.",
+  "bareReverse": "대괄호 없이 {sample}을 입력하면 큰따옴표가 제거되어 첫 줄에 {first}, 둘째 줄에 {second}가 표시됩니다. 따옴표 안의 쉼표는 유지됩니다."
 }

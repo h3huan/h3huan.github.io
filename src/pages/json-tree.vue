@@ -1,7 +1,20 @@
 <template>
   <ToolWorkspace kind="jsontree">
     <section class="workbench tree-workbench" :aria-label="t('jsontree.title')">
-      <div class="editor-pair">
+      <div class="tree-toolbar">
+        <div class="tabs tree-views" role="group" :aria-label="t('jsontree.preview')">
+          <button v-for="item in views" :id="'json-tree-view-' + item.id" :key="item.id" type="button"
+            class="tab" :class="{ 'tab--active': view === item.id }" :aria-pressed="view === item.id"
+            aria-controls="json-tree-preview" @click="view = item.id">{{ t(item.label) }}</button>
+        </div>
+        <div class="pane-actions">
+          <button id="json-tree-expand" type="button" class="soft-btn" :disabled="!canToggle"
+            @click="setAll(true)">{{ t('jsontree.expand') }}</button>
+          <button id="json-tree-collapse" type="button" class="soft-btn" :disabled="!canToggle"
+            @click="setAll(false)">{{ t('jsontree.collapse') }}</button>
+        </div>
+      </div>
+      <div class="editor-pair" :class="{ 'map-layout': view === 'map' }">
         <div class="edit-pane">
           <div class="pane-top">
             <label for="json-tree-input">{{ t('jsontree.source') }}</label>
@@ -18,16 +31,13 @@
             <h2 id="json-tree-heading" class="preview-title">
               {{ t('jsontree.preview') }} <span v-if="demo" class="muted">· {{ t('examples') }}</span>
             </h2>
-            <div class="pane-actions">
-              <button id="json-tree-expand" type="button" class="soft-btn" :disabled="!canToggle"
-                @click="setAll(true)">{{ t('jsontree.expand') }}</button>
-              <button id="json-tree-collapse" type="button" class="soft-btn" :disabled="!canToggle"
-                @click="setAll(false)">{{ t('jsontree.collapse') }}</button>
-            </div>
           </div>
-          <div id="json-tree-preview" ref="preview" class="tree-panel" role="region" tabindex="0"
-            aria-labelledby="json-tree-heading">
-            <ul v-if="result.status === 'ok'" class="tree-list" dir="ltr">
+          <div id="json-tree-preview" ref="preview" role="region" aria-labelledby="json-tree-heading"
+            :class="view === 'map' && result.status === 'ok' ? 'map-panel' : 'tree-panel'"
+            :tabindex="view === 'text' ? 0 : undefined">
+            <JsonTreeMap v-if="result.status === 'ok' && view === 'map'" :nodes="result.nodes"
+              :visible-ids="visible" :is-open="isOpen" @toggle="toggle" />
+            <ul v-else-if="result.status === 'ok'" class="tree-list" dir="ltr">
               <li v-for="{ node, id } in pageRows" :key="id" :data-node="id"
                 :style="{ paddingInlineStart: Math.min(node.depth, 24) + 'em' }">
                 <button v-if="node.childCount" type="button" class="tree-node branch"
@@ -51,7 +61,7 @@
               <span v-else>{{ t(result.status === 'limit' ? 'jsontree.limit' : 'jsontree.empty') }}</span>
             </div>
           </div>
-          <div v-if="pageCount > 1" class="page-controls">
+          <div v-if="view === 'text' && pageCount > 1" class="page-controls">
             <button type="button" id="json-tree-prev" class="soft-btn" :disabled="currentPage === 0"
               @click="goPage(currentPage - 1)">{{ t('jsontree.previous') }}</button>
             <span class="muted" aria-live="polite">{{ currentPage + 1 }} / {{ pageCount }}</span>
@@ -65,11 +75,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 import { parseJsonTree, type JsonTreeNode } from '../utils/jsonTree'
 
 const { t } = useSiteLanguage()
+const views = [
+  { id: 'map', label: 'jsontree.mapView' },
+  { id: 'text', label: 'jsontree.textView' },
+] as const
+const view = ref<(typeof views)[number]['id']>('map')
 const sample = JSON.stringify({
   project: 'petitool',
   tools: [
@@ -148,10 +163,15 @@ function toggle(id: number) {
   requestedPage.value = currentPage.value
 }
 
-function loadSample() {
+async function loadSample() {
   source.value = sample
   demo.value = false
   reset(2)
+  await nextTick()
+  if (editor.value) {
+    editor.value.setSelectionRange(0, 0)
+    editor.value.scrollTo(0, 0)
+  }
 }
 
 function locateError() {
@@ -163,8 +183,13 @@ function locateError() {
 </script>
 
 <style scoped>
+.tree-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; }
+.tree-toolbar .tree-views { margin: 0; }
+.tree-workbench .map-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .tree-workbench .json-source, .tree-panel { height: 390px; }
 .tree-workbench .json-source { resize: vertical; tab-size: 2; font-size: 14px; }
+.map-layout .json-source { min-height: 90px; height: 120px; }
+.map-layout .tree-panel { height: 160px; }
 .preview-title { margin: 0; font: inherit; }
 .tree-panel {
   min-width: 0; overflow: auto; padding: 10px 8px; border: 1px solid #bdbdb7;
@@ -187,6 +212,7 @@ function locateError() {
 .page-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 @media (max-width: 760px) {
   .tree-workbench .json-source { min-height: 170px; height: 210px; }
+  .map-layout .json-source { min-height: 88px; height: 108px; }
   .tree-panel { height: 300px; }
 }
 </style>

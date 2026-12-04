@@ -23,6 +23,10 @@
       <div class="footer-inner">
         <span class="footer-brand">{{ site.name }}</span>
         <span class="footer-copy">© 2025 · {{ t('footer') }}</span>
+        <address class="footer-contact">
+          {{ t('footerContact') }}
+          <a href="mailto:qeaxue@gmail.com">qeaxue@gmail.com</a>
+        </address>
       </div>
     </footer>
   </div>
@@ -179,7 +183,9 @@ img { display: block; max-width: 100%; }
 .site-footer { padding-block: 1.1rem; background: #fff; border-top: 1px solid #d9d9d3; }
 .footer-inner { flex-wrap: wrap; gap: .5rem 1rem; }
 .footer-brand { color: #252522; font-size: .875rem; font-weight: 650; }
-.footer-copy { color: #62625c; font-size: .8125rem; }
+.footer-copy, .footer-contact { color: #62625c; font-size: .8125rem; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: .35rem; font-style: normal; }
+.footer-contact a { color: #252522; text-decoration: underline; text-underline-offset: .16em; }
 @media (max-width: 700px) {
   .header-inner { min-height: 54px; flex-wrap: wrap; gap: 4px 10px; padding-block: 6px; }
   .site-nav { flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }

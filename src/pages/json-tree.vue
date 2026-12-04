@@ -36,7 +36,8 @@
             :class="view === 'map' && result.status === 'ok' ? 'map-panel' : 'tree-panel'"
             :tabindex="view === 'text' ? 0 : undefined">
             <JsonTreeMap v-if="result.status === 'ok' && view === 'map'" :nodes="result.nodes"
-              :visible-ids="visible" :is-open="isOpen" @toggle="toggle" />
+              :visible-ids="visible" :is-open="isOpen" :offsets="mapOffsets"
+              @toggle="toggle" @move-node="moveMapNode" @reset-offsets="mapOffsets.clear()" />
             <ul v-else-if="result.status === 'ok'" class="tree-list" dir="ltr">
               <li v-for="{ node, id } in pageRows" :key="id" :data-node="id"
                 :style="{ paddingInlineStart: Math.min(node.depth, 24) + 'em' }">
@@ -75,9 +76,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowReactive, shallowRef, watch } from 'vue'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 import { parseJsonTree, type JsonTreeNode } from '../utils/jsonTree'
+import type { MapOffset } from '../utils/jsonTreeMap'
 
 const { t } = useSiteLanguage()
 const views = [
@@ -97,6 +99,7 @@ const sample = JSON.stringify({
 
 const editor = ref<HTMLTextAreaElement | null>(null)
 const preview = ref<HTMLElement | null>(null)
+const mapOffsets = shallowReactive(new Map<number, MapOffset>())
 const source = ref('')
 const demo = ref(true)
 const result = computed(() => parseJsonTree(demo.value ? sample : source.value))
@@ -149,7 +152,15 @@ function reset(openUntil: number) {
   goPage(0)
 }
 
-watch([source, demo], () => reset(2))
+watch([source, demo], () => {
+  mapOffsets.clear()
+  reset(2)
+})
+
+function moveMapNode(id: number, offset: MapOffset) {
+  if (offset.x === 0 && offset.y === 0) mapOffsets.delete(id)
+  else mapOffsets.set(id, offset)
+}
 
 function setAll(expand: boolean) {
   reset(expand ? Infinity : 0)

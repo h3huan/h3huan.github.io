@@ -1,4 +1,5 @@
-import { alternates, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
+import { alternates, defaultLanguage, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
+import englishMessages from './src/i18n/messages/en.json'
 
 const siteName = 'petitool'
 const siteUrl = 'https://petitool.com'
@@ -15,7 +16,7 @@ export default defineNuxtConfig({
       viewport: 'width=device-width, initial-scale=1',
       titleTemplate: '%s',
       title: siteName,
-      htmlAttrs: { lang: 'zh-CN' },
+      htmlAttrs: { lang: defaultLanguage.tag },
       link: [
         { key: 'favicon-ico', rel: 'icon', type: 'image/x-icon', sizes: '16x16 32x32 48x48', href: '/favicon.ico' },
         { key: 'favicon-svg', rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/petitool-icon.svg' },
@@ -60,9 +61,9 @@ export default defineNuxtConfig({
   site: {
     url: siteUrl,
     name: siteName,
-    description: `${siteName} 提供免费的在线工具，支持文本和表格转换、预算记账、汇率和单位换算、函数绘图、图片压缩和 ICO 图标制作。`,
+    description: englishMessages['home.summary'],
     trailingSlash: true,
-    defaultLocale: 'zh-CN',
+    defaultLocale: defaultLanguage.tag,
   },
 
   routeRules: Object.fromEntries(Array.from(calculatorRedirects, ([from, to]) => [
@@ -74,7 +75,7 @@ export default defineNuxtConfig({
         const to = calculatorRedirects.get(route.route)
         if (!to) return
         // GitHub Pages serves static files. Keep the query and fragment when following an old bookmark.
-        const canonical = new URL(to === pagePaths.budget ? pagePath('budget', 'zh') : to, siteUrl).href
+        const canonical = new URL(to === pagePaths.budget ? pagePath('budget', defaultLanguage.code) : to, siteUrl).href
         route.contents = `<!doctype html><html><head><meta charset="utf-8"><title>petitool</title>
 <link rel="canonical" href="${canonical}">
 <script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script>

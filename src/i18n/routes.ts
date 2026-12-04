@@ -1,6 +1,8 @@
+export const defaultLanguage = { code: 'en', tag: 'en', name: 'English', og: 'en_US' } as const
+
 export const languages = [
   { code: 'zh', tag: 'zh-Hans', name: '中文', og: 'zh_CN' },
-  { code: 'en', tag: 'en', name: 'English', og: 'en_US' },
+  defaultLanguage,
   { code: 'ja', tag: 'ja', name: '日本語', og: 'ja_JP' },
   { code: 'ko', tag: 'ko', name: '한국어', og: 'ko_KR' },
   { code: 'fr', tag: 'fr', name: 'Français', og: 'fr_FR' },

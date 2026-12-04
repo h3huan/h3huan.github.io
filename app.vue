@@ -61,6 +61,10 @@ useHead(() => {
     ],
     meta: [
       { name: 'description', content: description },
+      ...(id === 'home' && lang.code === 'en' ? [{
+        name: 'keywords',
+        content: 'free online tools, image compressor, ICO generator, JSON tree viewer, CSV converter, unit converter, currency converter, function grapher',
+      }] : []),
       { property: 'og:title', content: title }, { property: 'og:description', content: description },
       { property: 'og:url', content: canonical }, { property: 'og:locale', content: lang.og },
       ...languages.filter(other => other.code !== lang.code).map(other => ({

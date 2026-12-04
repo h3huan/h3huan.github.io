@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useRoute } from '#imports'
-import { languages, pagePath, readPage, type Language, type PageId } from './routes'
+import { defaultLanguage, pagePath, readPage, type Language, type PageId } from './routes'
 import zh from './messages/zh.json'
 import en from './messages/en.json'
 import ja from './messages/ja.json'
@@ -15,7 +15,7 @@ const catalogs: Record<Language, Record<MessageKey, string>> = { zh, en, ja, ko,
 export function useSiteLanguage() {
   const route = useRoute()
   const page = computed(() => readPage(route.path))
-  const language = computed(() => page.value.language ?? languages[0])
+  const language = computed(() => page.value.language ?? defaultLanguage)
   const pageId = computed(() => page.value.id ?? 'home')
   function t(key: MessageKey, values: Record<string, string | number> = {}) {
     const message = catalogs[language.value.code][key]

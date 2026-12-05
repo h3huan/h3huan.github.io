@@ -24,6 +24,7 @@ export default defineNuxtConfig({
       ],
       meta: [
         { name: 'google-site-verification', content: '2BaYC3W4-flE5M8oCdM-y0E9UP8sPGXuAceqx7rvfFc' },
+        { name: 'baidu-site-verification', content: 'codeva-JuCHKFKW1S' },
         { property: 'og:type',      content: 'website' },
         { property: 'og:site_name', content: siteName },
         { name: 'twitter:card',     content: 'summary' },

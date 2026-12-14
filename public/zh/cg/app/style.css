@@ -93,9 +93,10 @@ aside{background:#171a22}
 #editor .cm-line{padding:0 10px}
 #editor .cm-gutters{background:#13161e;color:#636d82;border:none}
 #editor .cm-lineNumbers .cm-gutterElement{min-width:41px;padding-right:6px}
-#editor .cm-activeLine,#editor .cm-activeLineGutter{background:#212534}
-#editor .cm-activeLineGutter{color:#bbb3ee}
-#editor .cm-selectionBackground{background:#443f69!important}
+#editor .cm-activeLine{background:rgba(120,135,190,.08)}
+#editor .cm-activeLineGutter{background:#212534;color:#bbb3ee}
+#editor .cm-selectionBackground,#editor .cm-focused .cm-selectionBackground{background:#4d4880!important}
+#editor .cm-content ::selection{background:#4d4880}
 #editor .cm-panels{background:var(--panel);color:var(--text)}
 #editor .cm-search input{color:white;background:#252a39}
 #terminal{height:var(--log);flex:none;background:#12151c}

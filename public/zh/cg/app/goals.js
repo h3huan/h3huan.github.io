@@ -1,3 +1,5 @@
+// Static lecture pages come from app/routes.js (scripts/build-cg-pages.mjs); section i is anchor #s{i}.
+const guideLink=(n,i)=>(window.CG_ROUTES?.guide[n]||'guide.html#guide/'+n)+(i?(window.CG_ROUTES?'#s':'/')+i:'');
 // Indices are one-based sections of the offline lecture reader.
 const topics={
     a0:[[2,3],[3,2],[3,3]],
@@ -54,17 +56,18 @@ export function showGoals(c,l,tab,jump){
         body+=appendices;
         if(official)body+='<p>浏览器版按 C++17 编译项目的全部源文件。CMakeLists.txt 供对照原题，网页运行不会执行它。</p>';
         if(l.id==='a8')body+='<p>浏览器版用 Canvas 替代 CGL 窗口。薄荷色为欧拉法，珊瑚色为 Verlet。</p>';
-        if(first)body+='<details><summary>为什么起始代码只画出一条横线？</summary><p>当前投影矩阵为单位矩阵时，透视除法的 w 仍为 1。画布只有 700 × 700，三个顶点落在 (1050, 350)、(350, 1050) 和 (−350, 350)，只能看到穿过画布的底边。</p>'+ext('guide.html#guide/4/4','第 4 讲 · 相似三角形与透视除法')+'</details>';
+        if(first)body+='<details><summary>为什么起始代码只画出一条横线？</summary><p>当前投影矩阵为单位矩阵时，透视除法的 w 仍为 1。画布只有 700 × 700，三个顶点落在 (1050, 350)、(350, 1050) 和 (−350, 350)，只能看到穿过画布的底边。</p>'+ext(guideLink(4,4),'第 4 讲 · 相似三角形与透视除法')+'</details>';
     }else if(tab===1){
         body='<h1>配套讲义</h1><p>'+escapeText(l.concept||l.task)+'</p>';
         const entries=topics[l.id]&&official?topics[l.id]:(c.id==='games101'?l.lectures:l.guideLectures||[]).map(n=>[n,0]);
         if(!official&&c.homepage)body+=ext(c.homepage,'课程原文 ↗');
         for(const [n,i] of entries){
             const g=window.LECTURE_READER.guides[n-1],s=g.sections[i-1];
-            body+=ext('guide.html#guide/'+n+(i?'/'+i:''),'第 '+n+' 讲 · '+(s?s.title+'（第 '+s.pages.join('–')+' 页）':g.title));
+            body+=ext(guideLink(n,i),'第 '+n+' 讲 · '+(s?s.title+'（第 '+s.pages.join('–')+' 页）':g.title));
         }
-        body+=ext('guide.html#guides','全部 22 讲');
-        for(const ref of l.refs||[]){const r=window.REFERENCE?.find(r=>r.id===ref);if(r)body+=ext('guide.html#ref/'+ref,r.title);}
+        body+=ext(window.CG_ROUTES?.hub||'guide.html','全部 22 讲');
+        const lab=window.CG_ROUTES?.lab[c.id+'/'+l.id];if(lab)body+=ext(lab,'本实验说明页');
+        for(const ref of l.refs||[]){const r=window.REFERENCE?.find(r=>r.id===ref);if(r)body+=ext(window.CG_ROUTES?.ref[ref]||'guide.html#ref/'+ref,r.title);}
     }else{
         body='<h1>评分与提交</h1><ul>'+l.rubric.map(t=>'<li>'+escapeText(t)+'</li>').join('')+'</ul><h2>提交内容</h2><p>'+escapeText(l.submission)+'</p>';
         if(l.url)body+=ext(l.url,'作业原文 · 第 '+l.pages+' 页');

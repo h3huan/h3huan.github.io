@@ -62,7 +62,7 @@ $('settings').onclick=$('fontInfo').onclick=()=>{
     showModal('编辑器设置','<p>Monaspace Krypton Var</p><label>字重 · 200 – 800<input id="weight" type="number" min="200" max="800" step="25" value="'+prefs.rasterWeight+'"></label><label>字号 · px<input id="size" type="number" min="11" max="25" value="'+prefs.rasterSize+'"></label><button id="defaultFont">恢复默认值</button>');
     $('weight').onchange=$('size').onchange=()=>font($('weight').value,$('size').value);
     $('defaultFont').onclick=()=>{font(500,14);$('weight').value=500;$('size').value=14;};
-    $('dialogBody').insertAdjacentHTML('beforeend','<p>使用 Clang 22 在当前浏览器编译 C++17。首次运行按需加载约 29 MB。代码保存在此设备的浏览器中，清除网站数据会移除进度，请及时下载备份。</p><a target="_blank" href="guide.html#about">浏览器版说明与来源</a>');
+    $('dialogBody').insertAdjacentHTML('beforeend','<p>使用 Clang 22 在当前浏览器编译 C++17。首次运行按需加载约 29 MB。代码保存在此设备的浏览器中，清除网站数据会移除进度，请及时下载备份。</p><a target="_blank" href="about.html">浏览器版说明与来源</a>');
 };
 function download(url,name){
     const a=document.createElement('a');a.download=name;a.href=url;a.click();
@@ -574,7 +574,7 @@ $('shader').onclick=async()=>{
     };
     $('resetTime').onclick=()=>{shader?.reset();shader?.draw();};
     for(const input of all('[data-channel]'))input.onchange=()=>{if(input.files[0])shader?.texture(+input.dataset.channel,input.files[0]);};
-    $('goalTabs').innerHTML='<button class="active">着色器输入</button><a href="guide.html#ref/glsl-live" target="_blank">语法与输入 ↗</a>';
+    $('goalTabs').innerHTML='<button class="active">着色器输入</button><a href="ref/glsl-live.html" target="_blank">语法与输入 ↗</a>';
     $('goals').innerHTML='<p>修改 mainImage 后自动编译。按住鼠标在画布内拖动，观察 iMouse 的变化。</p><p>iResolution 为画布像素尺寸，iTime 以秒计时，iFrame 记录帧数。左侧可绑定四张纹理，使用 texture(iChannel0, uv) 读取颜色。</p>';
     display(false);setBusy(false);compileShader();
 };
@@ -588,8 +588,11 @@ async function init(){
     courses=list.sort((a,b)=>rank(a)-rank(b));
     for(const c of courses)for(const l of c.lessons)Object.assign(l,reading[c.id]?.[l.id]||{});
     $('course').innerHTML=courses.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id==='games101-official'?'GAMES101':c.title)+'</option>').join('');
-    const pick=courses.find(x=>x.id===prefs.rasterCourse)||courses[0];
-    const initial=pick.lessons.find(x=>x.id===prefs.rasterLesson)||pick.lessons.find(x=>x.id===pick.initial)||pick.lessons[0];
+    // Deep links from the static lab pages: /zh/cg/?course=<id>&lesson=<id>
+    const query=new URLSearchParams(location.search),wanted=courses.find(x=>x.id===query.get('course'));
+    const pick=wanted||courses.find(x=>x.id===prefs.rasterCourse)||courses[0];
+    const initial=(wanted&&pick.lessons.find(x=>x.id===query.get('lesson')))||pick.lessons.find(x=>x.id===prefs.rasterLesson)||pick.lessons.find(x=>x.id===pick.initial)||pick.lessons[0];
+    if(wanted)history.replaceState(null,'',location.pathname+location.hash);
     await load(pick,initial);
 }
 init().catch(e=>{failure(e);$('network').textContent='加载失败';console.error(e);});

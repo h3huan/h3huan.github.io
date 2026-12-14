@@ -7,7 +7,8 @@
     "dev": "nuxi dev",
     "build": "nuxi build",
     "generate": "nuxi generate",
-    "preview": "nuxi preview"
+    "preview": "nuxi preview",
+    "cg:pages": "node scripts/build-cg-pages.mjs"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",

@@ -1,5 +1,6 @@
 import { alternates, defaultLanguage, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
 import englishMessages from './src/i18n/messages/en.json'
+import cgPages from './src/cg-pages.json'
 
 const siteName = 'petitool'
 const siteUrl = 'https://petitool.com'
@@ -95,7 +96,7 @@ export default defineNuxtConfig({
     autoLastmod: true,
     xsl: false,
     excludeAppSources: true,
-    urls: ['/zh/cg/', '/zh/cg/guide.html', ...pageIds.flatMap(id => languages.map(language => ({
+    urls: [...cgPages, ...pageIds.flatMap(id => languages.map(language => ({
       loc: pagePath(id, language.code),
       alternatives: alternates(id),
     })))],

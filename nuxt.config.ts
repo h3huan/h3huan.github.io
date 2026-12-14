@@ -84,6 +84,8 @@ export default defineNuxtConfig({
       },
     },
     prerender: {
+      // The browser IDE has its own static entry in public/zh/cg.
+      ignore: [/^\/zh\/cg(?:\/|$)/],
       routes: ['/sitemap.xml', '/robots.txt', ...calculatorRedirects.keys(), ...pageIds.flatMap(id => [pagePaths[id], ...languages.map(l => pagePath(id, l.code))])],
       crawlLinks: true,
     },
@@ -93,10 +95,10 @@ export default defineNuxtConfig({
     autoLastmod: true,
     xsl: false,
     excludeAppSources: true,
-    urls: pageIds.flatMap(id => languages.map(language => ({
+    urls: ['/zh/cg/', '/zh/cg/guide.html', ...pageIds.flatMap(id => languages.map(language => ({
       loc: pagePath(id, language.code),
       alternatives: alternates(id),
-    }))),
+    })))],
   },
 
   modules: [

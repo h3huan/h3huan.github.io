@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://petitool.com/zh/cg/">
+<meta name="description" content="在线练习 GAMES101、Ray Tracing in One Weekend 和 LearnOpenGL。浏览器内编译多文件 C++，实时预览 GLSL，阅读中文作业要求与讲义导读。">
+<title>像素工坊 · 图形学 Web IDE · petitool</title>
+<link rel="icon" href="/petitool-icon.svg"><link rel="stylesheet" href="app/style.css">
+<script defer src="app/reference.js"></script>
+<script defer src="app/guides.js"></script>
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<header>
+  <button id="sideToggle" title="显示或隐藏侧栏"><i data-lucide="panel-left"></i></button>
+  <a class="brand" title="返回 petitool 中文首页" href="/zh/"><span class="logo"></span>像素工坊</a>
+  <nav><button id="workbench" class="active"><i data-lucide="code-xml"></i>工作台</button><button id="shader"><i data-lucide="aperture"></i>GLSL 实验室</button><a href="guide.html" target="_blank"><i data-lucide="book-open"></i>文档中心<i data-lucide="arrow-up-right" class="tiny"></i></a></nav>
+  <span class="flex"></span>
+  <button id="settings" title="编辑器设置"><i data-lucide="settings-2"></i></button>
+  <button id="save" title="保存全部文件  Ctrl+S"><i data-lucide="save"></i><span>保存</span></button>
+  <div class="mode" id="modeWrap"><select id="mode" aria-label="运行方式"></select><i data-lucide="chevron-down"></i></div>
+  <button id="run" class="primary"><i data-lucide="play"></i><b>编译运行</b><kbd>F5</kbd></button>
+</header>
+<main>
+<aside id="sidebar">
+  <div class="course"><label for="course">课程</label><div class="choose"><i data-lucide="box"></i><select id="course"></select><i data-lucide="chevron-down"></i></div></div>
+  <div class="sidegroup" id="lessonGroup"><button class="heading"><i data-lucide="chevron-down"></i>课程作业</button><div id="lessons"></div></div>
+  <div class="sidegroup" id="fileGroup">
+    <div class="headbar"><button class="heading"><i data-lucide="chevron-down"></i>项目文件</button><span class="flex"></span><button title="新建文件" id="add"><i data-lucide="plus"></i></button><button title="管理项目文件" id="more"><i data-lucide="ellipsis"></i></button></div>
+    <div id="files"></div>
+  </div>
+  <div class="sidebottom"><button id="local"><i data-lucide="folder-open"></i>导入或新建项目<i data-lucide="chevron-right"></i></button></div>
+</aside>
+<div class="split x" id="sideSplit"></div>
+<section id="center">
+  <div class="tabbar"><div id="filesTabs"></div><button id="download" title="下载当前代码"><i data-lucide="download"></i></button></div>
+  <div id="crumb"></div>
+  <div id="editor"></div>
+  <div class="split y" id="logSplit"></div>
+  <section id="terminal">
+    <div class="bar"><button id="toggleLog"><i data-lucide="square-terminal"></i>构建与输出</button><span id="status"></span><span class="flex"></span>
+    <button id="inputToggle" title="设置下次运行的标准输入">标准输入</button><button title="清空日志" id="clear"><i data-lucide="trash-2"></i></button><button id="fold" title="展开或收起"><i data-lucide="chevron-down"></i></button></div>
+    <pre id="log" tabindex="0"></pre><input id="stdin" hidden placeholder="标准输入 · 运行前填写">
+  </section>
+</section>
+<div class="split x" id="rightSplit"></div>
+<section id="right">
+  <section id="render">
+    <div class="bar"><span class="viewTitle"><i data-lucide="monitor"></i>渲染视图</span><span class="flex"></span>
+      <div id="switch"><button id="target">目标示意</button><button id="result">运行结果</button></div>
+      <button id="grab" title="下载当前图像"><i data-lucide="download"></i></button>
+      <button id="detach" title="独立预览窗口"><i data-lucide="external-link"></i></button>
+      <button id="full" title="放大渲染区"><i data-lucide="maximize"></i></button>
+    </div>
+    <div id="stage" tabindex="0">
+      <canvas id="diagram" hidden></canvas><canvas id="gl" hidden></canvas><img id="screen" hidden alt="渲染画面">
+      <div id="empty" hidden></div><span id="dims"></span>
+      <div id="controls" hidden></div>
+    </div>
+    <div id="hint" hidden></div>
+  </section>
+  <div class="split y" id="taskSplit"></div>
+  <section id="brief">
+    <div class="bar" id="goalTabs"></div>
+    <div id="goals"></div>
+  </section>
+</section>
+</main>
+<footer><span id="network"><em></em>浏览器本地存储</span><span id="buildType"></span><span class="flex"></span><span id="saved"></span><span id="position"></span><span>UTF-8</span><button id="fontInfo"></button></footer>
+<dialog id="dialog"><div class="bar"><strong id="dialogTitle"></strong><span class="flex"></span><button id="cancel"><i data-lucide="x"></i></button></div><div id="dialogBody"></div></dialog>
+<input hidden type="file" multiple webkitdirectory id="importDir">
+<input hidden type="file" multiple accept=".cpp,.cc,.cxx,.h,.hpp,.txt,.frag,.glsl" id="importFile">
+<div id="toast" role="status" hidden></div>
+</body></html>

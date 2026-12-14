@@ -1,0 +1,1 @@
+{"CMakeLists.txt":"cmake_minimum_required(VERSION 3.15)\nproject(FinalProject LANGUAGES CXX)\nset(CMAKE_CXX_STANDARD 17)\nadd_executable(FinalProject main.cpp)\n","main.cpp":"// 自选项目工作区。先在 README.md 记录选题、目标和验证办法。\nint main() {\n    return 0;\n}\n","README.md":"# 期末项目\n\n## 选题与目标\n\n## 实现与参考资料\n\n## 运行方法、结果与视频\n"}

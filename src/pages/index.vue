@@ -16,8 +16,20 @@
     <div id="tools" class="directory">
       <section v-for="group in toolGroups" :key="group.title" class="tool-group">
         <h2 class="group-title">{{ t(group.title) }}</h2>
-        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 }">
+        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 && !(language.code === 'zh' && group.title === 'imageGroup') }">
           <ToolCard v-for="kind in group.tools" :key="kind" :kind="kind" />
+          <a v-if="language.code === 'zh' && group.title === 'imageGroup'" class="cg-card" href="/zh/cg/">
+            <svg width="72" height="69" viewBox="0 0 72 69" aria-hidden="true">
+              <rect x="3" y="3" width="66" height="63" rx="7" stroke="#24231f" stroke-width="1.5" fill="#ebe6ff" />
+              <path d="M14 51 36 15 58 51Z" fill="#a99bff" stroke="#24231f" stroke-width="2" />
+              <path d="M36 15V39L14 51M36 39 58 51" stroke="#24231f" stroke-width="1.5" fill="none"/>
+              <g fill="#94ebd2" stroke="#24231f" stroke-width="1.6">
+                <circle cx="14" cy="51" r="4"/><circle cx="36" cy="15" r="4"/><circle cx="58" cy="51" r="4"/>
+              </g>
+            </svg>
+            <div><h3>像素工坊 · 图形学</h3><p>在线编译 C++ 作业，实时预览 GLSL，学习 GAMES101。</p></div>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
     </div>
@@ -36,7 +48,7 @@ import { toolGroups } from '../i18n/routes'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
 
 const site = useSiteConfig()
-const { t } = useSiteLanguage()
+const { t, language } = useSiteLanguage()
 </script>
 
 <style scoped>
@@ -132,6 +144,16 @@ const { t } = useSiteLanguage()
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 14px;
+}
+.cg-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 13px; min-height: 105px; padding: 14px; border: 1px solid #d9d9d3; border-radius: 10px; background: white; color: #1b1b1b; }
+.cg-card:hover { border-color: #272722; box-shadow: 0 2px 0 #272722; }
+.cg-card h3 { font-size: 17px; font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
+.cg-card p { margin-top: 5px; color: #575751; font-size: 13px; line-height: 1.5; }
+.cg-card span { align-self: start; color: #474740; font-size: 17px; line-height: 1; }
+@media (min-width:681px) and (max-width:950px) {
+  .cg-card { grid-template-columns: 1fr auto; align-content: start; }
+  .cg-card div { grid-row: 2; grid-column: 1/-1; }
+  .cg-card svg { height: 48px; width: auto; }
 }
 @media (min-width: 681px) {
   .tool-grid--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }

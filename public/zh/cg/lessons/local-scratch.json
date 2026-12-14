@@ -1,0 +1,1 @@
+{"main.cpp":"#include \"lab.hpp\"\n\nint main(){\n    lab::Canvas image;\n    image.grid();\n    image.dot({320,240},80,lab::mint);\n    return image.save();\n}\n"}

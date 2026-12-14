@@ -1,0 +1,173 @@
+{
+  "games101-official": {
+    "a0": {
+      "page": 1
+    },
+    "a1": {
+      "page": 1
+    },
+    "a2": {
+      "page": 1
+    },
+    "a3": {
+      "page": 1
+    },
+    "a4": {
+      "page": 1
+    },
+    "a5": {
+      "page": 1
+    },
+    "a6": {
+      "page": 1
+    },
+    "a7": {
+      "page": 1
+    },
+    "a8": {
+      "page": 1
+    },
+    "final": {
+      "page": 1
+    }
+  },
+  "games101": {
+    "vectors": {
+      "page": 1
+    },
+    "transform": {
+      "page": 1
+    },
+    "triangle": {
+      "page": 1
+    },
+    "shading": {
+      "page": 1
+    },
+    "bezier": {
+      "page": 1
+    },
+    "ray": {
+      "page": 1
+    },
+    "bvh": {
+      "page": 1
+    },
+    "path": {
+      "page": 1
+    },
+    "spring": {
+      "page": 1
+    }
+  },
+  "rtweekend": {
+    "sky": {
+      "guideLectures": [
+        1,
+        13,
+        19
+      ],
+      "page": 11
+    },
+    "normal": {
+      "guideLectures": [
+        2,
+        13
+      ],
+      "page": 19
+    },
+    "sampling": {
+      "guideLectures": [
+        6,
+        16
+      ],
+      "page": 39
+    },
+    "diffuse": {
+      "guideLectures": [
+        7,
+        15,
+        16
+      ],
+      "page": 44
+    },
+    "metal": {
+      "guideLectures": [
+        13,
+        17
+      ],
+      "page": 58
+    },
+    "glass": {
+      "guideLectures": [
+        13,
+        17
+      ],
+      "page": 67
+    },
+    "weekend": {
+      "guideLectures": [
+        13,
+        16,
+        17,
+        19
+      ],
+      "page": 82
+    }
+  },
+  "learnopengl": {
+    "triangle": {
+      "guideLectures": [
+        5,
+        8
+      ],
+      "page": 26
+    },
+    "uniform": {
+      "guideLectures": [
+        3,
+        8
+      ],
+      "page": 45
+    },
+    "texture": {
+      "guideLectures": [
+        8,
+        9,
+        10
+      ],
+      "page": 54
+    },
+    "camera": {
+      "guideLectures": [
+        3,
+        4,
+        19
+      ],
+      "page": 95
+    },
+    "lighting": {
+      "guideLectures": [
+        7,
+        8,
+        17
+      ],
+      "page": 115
+    },
+    "instances": {
+      "guideLectures": [
+        3,
+        5,
+        8
+      ],
+      "page": 254
+    },
+    "post": {
+      "guideLectures": [
+        6,
+        20
+      ],
+      "page": 207
+    }
+  }
+}

@@ -1,0 +1,1215 @@
+[
+  {
+    "id": "games101-official",
+    "title": "GAMES101 · 课程作业",
+    "initial": "a1",
+    "homepage": "https://sites.cs.ucsb.edu/~lingqi/teaching/games101.html",
+    "lessons": [
+      {
+        "id": "a0",
+        "title": "Assignment 0 · 环境与齐次变换",
+        "navTitle": "00   环境与齐次变换",
+        "group": "环境准备",
+        "projectDir": "projects/A0",
+        "file": "projects/A0/main.cpp",
+        "projectFocus": "main.cpp",
+        "task": "参考原题配置或熟悉虚拟机环境。使用 Eigen 齐次坐标求 P(2,1) 绕原点逆时针旋转 45°、再平移 (1,2) 的坐标。",
+        "expect": "在控制台输出变换后的点。原题的虚拟机和 CMake 部分需在本地完成。本题不计分。",
+        "concept": "点的齐次分量为 1。采用列向量时，右边的矩阵先作用。原题第 1–7 页介绍虚拟机、编译和 Eigen。",
+        "tasks": [
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "main",
+            "anchor": "// TODO:",
+            "detail": "在原 Eigen 示例之后补齐旋转、平移与矩阵乘法，打印坐标。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "CMakeLists.txt",
+            "symbol": "Transformation",
+            "anchor": "add_executable",
+            "detail": "原生工程通过 CMake 声明这个目标。浏览器版直接编译 main.cpp。"
+          }
+        ],
+        "rubric": [
+          "环境与工具预习，原题不设分值。"
+        ],
+        "submission": "按原题第 8 页打包程序。",
+        "modes": [
+          {
+            "name": "控制台",
+            "args": [],
+            "image": "",
+            "artifact": "",
+            "live": false
+          }
+        ],
+        "lectures": [
+          1
+        ],
+        "pages": "8",
+        "refs": [
+          "vectors",
+          "transforms",
+          "eigen",
+          "cmake"
+        ],
+        "slides": [
+          2,
+          3
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw0"
+      },
+      {
+        "id": "a1",
+        "title": "Assignment 1 · 旋转与投影",
+        "navTitle": "01   旋转与投影",
+        "group": "图形管线",
+        "projectDir": "projects/A1",
+        "file": "projects/A1/main.cpp",
+        "projectFocus": "main.cpp",
+        "task": "在 main.cpp 实现绕 Z 轴的模型矩阵和透视投影矩阵。保留原三角形的三个顶点，使用框架给出的视图矩阵。",
+        "expect": "0° 时看到完整线框三角形。切换 20° 检查旋转方向，或选择交互模式，按 A / D 旋转、Esc 退出。",
+        "concept": "光栅化器接收模型、视图和投影矩阵。顶点经 P·V·M 变换、透视除法和视口变换后被连成线框。",
+        "tasks": [
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "get_model_matrix",
+            "anchor": "Eigen::Matrix4f get_model_matrix",
+            "detail": "由角度生成绕 Z 轴旋转的 4×4 齐次矩阵。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "get_projection_matrix",
+            "anchor": "Eigen::Matrix4f get_projection_matrix",
+            "detail": "根据垂直视场角、宽高比、近远裁剪面生成透视投影矩阵。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "main.cpp",
+            "symbol": "get_view_matrix",
+            "anchor": "Eigen::Matrix4f get_view_matrix",
+            "detail": "框架已计算相机平移。沿用它并检查返回值如何传入光栅化器。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "main.cpp",
+            "symbol": "main / MVP 管线",
+            "anchor": "rst::rasterizer r(",
+            "detail": "检查固定顶点 (2,0,−2)、(0,2,−2)、(−2,0,−2) 以及三个 setter 和 draw 调用。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "rasterizer.hpp",
+            "symbol": "set_model / set_view / set_projection",
+            "anchor": "void set_model",
+            "detail": "检查光栅化器的矩阵接口与帧缓冲。"
+          },
+          {
+            "kind": "提高",
+            "file": "main.cpp",
+            "symbol": "get_rotation",
+            "anchor": "Eigen::Matrix4f get_rotation",
+            "detail": "构造绕经过原点的任意轴的旋转矩阵。起始代码预留独立函数，默认管线仍使用基本题。"
+          }
+        ],
+        "rubric": [
+          "模型矩阵 5 分，透视投影矩阵 5 分。",
+          "框架运行并显示正确的线框 10 分，A/D 或命令行旋转正确 10 分。",
+          "提高题：任意轴旋转 5 分。"
+        ],
+        "submission": "包含全部程序文件、CMakeLists.txt 和 README.md。README 说明提高题完成情况，按原题命名压缩包。",
+        "modes": [
+          {
+            "name": "单帧 · 0°",
+            "args": [
+              "-r",
+              "0",
+              "rotation-0.png"
+            ],
+            "image": "rotation-0.png",
+            "artifact": "rotation-0.png",
+            "live": false
+          },
+          {
+            "name": "单帧 · 20°",
+            "args": [
+              "-r",
+              "20",
+              "rotation-20.png"
+            ],
+            "image": "rotation-20.png",
+            "artifact": "rotation-20.png",
+            "live": false
+          },
+          {
+            "name": "交互 · A / D",
+            "args": [],
+            "image": "frame.png",
+            "artifact": "rotation-interactive.png",
+            "live": true
+          }
+        ],
+        "lectures": [
+          2
+        ],
+        "pages": "2–6",
+        "refs": [
+          "transforms",
+          "depth",
+          "eigen",
+          "opencv"
+        ],
+        "slides": [
+          3,
+          4,
+          5
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw1",
+        "preview": "diagram"
+      },
+      {
+        "id": "a2",
+        "title": "Assignment 2 · 三角形与深度缓冲",
+        "navTitle": "02   三角形与深度缓冲",
+        "group": "光栅化",
+        "projectDir": "projects/A2",
+        "file": "projects/A2/main.cpp",
+        "projectFocus": "rasterizer.cpp",
+        "task": "沿用作业 1 的投影矩阵，完成像素中心覆盖测试、三角形包围盒扫描和深度测试。保留原场景的两个三角形。",
+        "expect": "两个实心三角形的重叠区域由较近者遮挡。提高题比较普通采样与 2×2 超采样边缘。",
+        "concept": "逐像素扫描包围盒，用重心插值取得深度并与深度缓冲比较，只有更近的样本才写入颜色。",
+        "tasks": [
+          {
+            "kind": "沿用前次实现",
+            "file": "main.cpp",
+            "symbol": "get_projection_matrix",
+            "anchor": "Eigen::Matrix4f get_projection_matrix",
+            "detail": "把自己在作业 1 完成的投影带入本项目。模型矩阵按题面使用单位矩阵。"
+          },
+          {
+            "kind": "必做",
+            "file": "rasterizer.cpp",
+            "symbol": "insideTriangle",
+            "anchor": "static bool insideTriangle",
+            "detail": "用像素中心判断是否落在三角形内。原题允许调整函数签名。"
+          },
+          {
+            "kind": "必做",
+            "file": "rasterizer.cpp",
+            "symbol": "rasterize_triangle",
+            "anchor": "void rst::rasterizer::rasterize_triangle",
+            "detail": "遍历二维包围盒，使用插值深度更新颜色和深度缓冲。"
+          },
+          {
+            "kind": "提高",
+            "file": "rasterizer.cpp",
+            "symbol": "2×2 超采样",
+            "anchor": "void rst::rasterizer::rasterize_triangle",
+            "detail": "每像素保留四份独立的样本颜色和深度，再合成最终颜色。"
+          }
+        ],
+        "rubric": [
+          "提交与可运行性 5 分，光栅化 20 分，内部测试 10 分，Z-buffer 10 分。",
+          "提高题：2×2 超采样 5 分。"
+        ],
+        "submission": "提交完整源码、CMakeLists.txt、结果图及 README.md；完成提高题时附上前后对比。",
+        "modes": [
+          {
+            "name": "渲染",
+            "args": [
+              "triangles.png"
+            ],
+            "image": "triangles.png",
+            "artifact": "triangles.png",
+            "live": false
+          }
+        ],
+        "lectures": [
+          3
+        ],
+        "pages": "2–4",
+        "refs": [
+          "barycentric",
+          "depth",
+          "transforms",
+          "opencv"
+        ],
+        "slides": [
+          5,
+          6,
+          7
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw2"
+      },
+      {
+        "id": "a3",
+        "title": "Assignment 3 · 管线与着色",
+        "navTitle": "03   管线与着色",
+        "group": "着色与纹理",
+        "projectDir": "projects/A3",
+        "file": "projects/A3/main.cpp",
+        "projectFocus": "rasterizer.cpp",
+        "task": "沿用投影和光栅化代码，插值颜色、法线、UV 和观察空间位置，完成 Blinn–Phong、纹理、凹凸及位移着色。",
+        "expect": "分别选择 normal、phong、texture、bump、displacement 输出模型图，并对照题面示例。",
+        "concept": "顶点数据在片元处插值，形成 fragment_shader_payload。着色函数再决定像素颜色。原模型、颜色纹理和高度图位于 models/spot。",
+        "tasks": [
+          {
+            "kind": "沿用前次实现",
+            "file": "main.cpp",
+            "symbol": "get_projection_matrix",
+            "anchor": "Eigen::Matrix4f get_projection_matrix",
+            "detail": "复用自己的作业 1 投影。"
+          },
+          {
+            "kind": "必做",
+            "file": "rasterizer.cpp",
+            "symbol": "rasterize_triangle",
+            "anchor": "void rst::rasterizer::rasterize_triangle",
+            "detail": "带入作业 2 的覆盖和深度测试，插值四类属性，填充 payload 并调用片元着色函数。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "phong_fragment_shader",
+            "anchor": "Eigen::Vector3f phong_fragment_shader",
+            "detail": "为每个光源计算环境、漫反射和高光分量。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "texture_fragment_shader",
+            "anchor": "Eigen::Vector3f texture_fragment_shader",
+            "detail": "用 UV 采样作为漫反射颜色，接入同样的光照计算。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "bump_fragment_shader",
+            "anchor": "Eigen::Vector3f bump_fragment_shader",
+            "detail": "从高度图及 TBN 得到扰动后的单位法线。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "displacement_fragment_shader",
+            "anchor": "Eigen::Vector3f displacement_fragment_shader",
+            "detail": "同时改变着色位置和法线，再计算光照。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "main.cpp",
+            "symbol": "normal_fragment_shader",
+            "anchor": "Eigen::Vector3f normal_fragment_shader",
+            "detail": "通过法线着色先检验插值管线。"
+          },
+          {
+            "kind": "提高",
+            "file": "main.cpp",
+            "symbol": "加载其他 OBJ",
+            "anchor": "Loader.LoadFile",
+            "detail": "添加包含顶点法线的模型，并保存其渲染图。"
+          },
+          {
+            "kind": "提高",
+            "file": "Texture.hpp",
+            "symbol": "新增 getColorBilinear",
+            "anchor": "Eigen::Vector3f getColor(",
+            "detail": "实现双线性采样，接入片元着色器并比较两种过滤结果。"
+          }
+        ],
+        "rubric": [
+          "提交和运行 5 分，插值 10 分，Blinn–Phong 20 分，纹理映射 5 分，凹凸和位移共 10 分。",
+          "提高题：其他模型 3 分，双线性采样 5 分。按更正版题面整理目录。"
+        ],
+        "submission": "保留全部源码和 CMakeLists.txt，将各模式图放入 images，README.md 对应说明各得分点；提高题需提交模型或对比图。",
+        "modes": [
+          {
+            "name": "normal",
+            "args": [
+              "normal.png",
+              "normal"
+            ],
+            "image": "normal.png",
+            "artifact": "normal.png",
+            "live": false
+          },
+          {
+            "name": "phong",
+            "args": [
+              "phong.png",
+              "phong"
+            ],
+            "image": "phong.png",
+            "artifact": "phong.png",
+            "live": false
+          },
+          {
+            "name": "texture",
+            "args": [
+              "texture.png",
+              "texture"
+            ],
+            "image": "texture.png",
+            "artifact": "texture.png",
+            "live": false
+          },
+          {
+            "name": "bump",
+            "args": [
+              "bump.png",
+              "bump"
+            ],
+            "image": "bump.png",
+            "artifact": "bump.png",
+            "live": false
+          },
+          {
+            "name": "displacement",
+            "args": [
+              "displacement.png",
+              "displacement"
+            ],
+            "image": "displacement.png",
+            "artifact": "displacement.png",
+            "live": false
+          }
+        ],
+        "lectures": [
+          4
+        ],
+        "pages": "2–8",
+        "refs": [
+          "barycentric",
+          "brdf",
+          "eigen",
+          "opencv"
+        ],
+        "slides": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "url": "https://games-cn.org/forums/topic/%e4%bd%9c%e4%b8%9a3%e6%9b%b4%e6%ad%a3%e5%85%ac%e5%91%8a/",
+        "models": [
+          "models/spot/hmap.jpg",
+          "models/spot/spot_texture.png",
+          "models/spot/spot_triangulated_good.obj"
+        ]
+      },
+      {
+        "id": "a4",
+        "title": "Assignment 4 · Bézier 曲线",
+        "navTitle": "04   Bézier 曲线",
+        "group": "几何",
+        "projectDir": "projects/A4",
+        "file": "projects/A4/main.cpp",
+        "projectFocus": "main.cpp",
+        "task": "在渲染画布点击四个控制点，完成 recursive_bezier 和 bezier，用 de Casteljau 递归绘制三次曲线。",
+        "expect": "启用自己的绘制调用后，绿色递归曲线与红色多项式曲线重合为黄色。提高题对相邻像素做距离加权。",
+        "concept": "线性插值不断缩短控制点序列，最后只剩曲线上的一点。更正公告指定坐标参数和返回类型使用 cv::Point2f。",
+        "tasks": [
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "recursive_bezier",
+            "anchor": "cv::Point2f recursive_bezier",
+            "detail": "递归插值相邻控制点，返回参数 t 对应的位置。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "bezier",
+            "anchor": "void bezier(",
+            "detail": "遍历 t∈[0,1]，调用递归函数并写入绿色通道。"
+          },
+          {
+            "kind": "必做",
+            "file": "main.cpp",
+            "symbol": "main 中的绘制调用",
+            "anchor": "//   bezier(",
+            "detail": "完成函数后启用自己的调用，与原有红色曲线对照。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "main.cpp",
+            "symbol": "naive_bezier",
+            "anchor": "void naive_bezier",
+            "detail": "原框架提供的三次多项式绘制供比对。"
+          },
+          {
+            "kind": "提高",
+            "file": "main.cpp",
+            "symbol": "曲线反走样",
+            "anchor": "void bezier(",
+            "detail": "根据曲线点到周围像素中心的距离分配颜色。"
+          }
+        ],
+        "rubric": [
+          "提交与运行 5 分，de Casteljau 曲线 20 分，反走样奖励 5 分。",
+          "目录、图片或 README 不符合要求按原题扣 2 分。"
+        ],
+        "submission": "保留程序与 CMakeLists.txt，结果放入 images，README.md 写明实现与加分项。点击四次后按键结束，将保留结果图。",
+        "modes": [
+          {
+            "name": "交互 · 点击四点",
+            "args": [],
+            "image": "my_bezier_curve.png",
+            "artifact": "bezier.png",
+            "live": true,
+            "liveImage": "frame.png",
+            "optionalImage": true
+          }
+        ],
+        "lectures": [
+          5
+        ],
+        "pages": "2–5",
+        "refs": [
+          "bezier",
+          "vectors",
+          "opencv"
+        ],
+        "slides": [
+          11,
+          6
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw4"
+      },
+      {
+        "id": "a5",
+        "title": "Assignment 5 · 光线与三角形相交",
+        "navTitle": "05   光线与三角形相交",
+        "group": "光线追踪",
+        "projectDir": "projects/A5",
+        "file": "projects/A5/main.cpp",
+        "projectFocus": "Renderer.cpp",
+        "task": "生成穿过像素中心的归一化主光线，完成 Möller–Trumbore 光线与三角形求交。",
+        "expect": "生成的图像同时显示两个球体和由三角形构成的棋盘地面。",
+        "concept": "主光线由相机发出。求交返回距离和重心坐标，框架据此选择最近表面并着色。",
+        "tasks": [
+          {
+            "kind": "必做",
+            "file": "Renderer.cpp",
+            "symbol": "Renderer::Render",
+            "anchor": "void Renderer::Render",
+            "detail": "考虑宽高比与视场角，计算像素射线方向后归一化，交给 castRay。"
+          },
+          {
+            "kind": "必做",
+            "file": "Triangle.hpp",
+            "symbol": "rayTriangleIntersect",
+            "anchor": "bool rayTriangleIntersect",
+            "detail": "实现 Möller–Trumbore，计算 t、u、v 并判断是否命中三角形。"
+          }
+        ],
+        "rubric": [
+          "提交与运行 5 分，主光线 10 分，光线与三角形相交 15 分。",
+          "提交格式问题按原题扣 2 分。"
+        ],
+        "submission": "保留源码和 CMakeLists.txt，在 images 中保存渲染结果，README.md 说明函数实现。",
+        "modes": [
+          {
+            "name": "渲染场景",
+            "args": [],
+            "image": "binary.ppm",
+            "artifact": "binary.ppm",
+            "live": false
+          }
+        ],
+        "lectures": [
+          6
+        ],
+        "pages": "2–5",
+        "refs": [
+          "intersections",
+          "vectors"
+        ],
+        "slides": [
+          13
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw5"
+      },
+      {
+        "id": "a6",
+        "title": "Assignment 6 · 加速结构",
+        "navTitle": "06   加速结构",
+        "group": "光线追踪",
+        "projectDir": "projects/A6",
+        "file": "projects/A6/main.cpp",
+        "projectFocus": "Bounds3.hpp",
+        "task": "把作业 5 的射线生成和三角形命中信息移植到新框架，实现包围盒求交与 BVH 遍历。",
+        "expect": "用 BVH 渲染原始 bunny 网格。提高题实现 SAH 分割，对比图像与运行耗时。",
+        "concept": "光线先测试节点的包围盒，只进入有可能命中的子树。遍历结果应与直接寻找最近交点一致。",
+        "tasks": [
+          {
+            "kind": "沿用前次实现",
+            "file": "Renderer.cpp",
+            "symbol": "Renderer::Render",
+            "anchor": "void Renderer::Render",
+            "detail": "使用作业 5 的主光线逻辑，适配 Ray 和新的 castRay 调用。"
+          },
+          {
+            "kind": "沿用前次实现",
+            "file": "Triangle.hpp",
+            "symbol": "Triangle::getIntersection",
+            "anchor": "inline Intersection Triangle::getIntersection",
+            "detail": "将三角形相交测试的结果写入 Intersection，包括距离、交点和材质。"
+          },
+          {
+            "kind": "必做",
+            "file": "Bounds3.hpp",
+            "symbol": "Bounds3::IntersectP",
+            "anchor": "inline bool Bounds3::IntersectP",
+            "detail": "求光线在三个坐标轴上的进入、离开区间，处理方向符号并判断包围盒命中。"
+          },
+          {
+            "kind": "必做",
+            "file": "BVH.cpp",
+            "symbol": "BVHAccel::getIntersection",
+            "anchor": "Intersection BVHAccel::getIntersection",
+            "detail": "利用包围盒剪枝，递归遍历子树，在叶节点测试物体并返回最近命中。"
+          },
+          {
+            "kind": "提高",
+            "file": "BVH.cpp",
+            "symbol": "BVHAccel::recursiveBuild",
+            "anchor": "BVHAccel::recursiveBuild",
+            "detail": "加入表面积启发式划分，并与原先的 BVH 构建方法计时比较。"
+          }
+        ],
+        "rubric": [
+          "提交与运行 5 分，包围盒求交 20 分，BVH 遍历 15 分；SAH 提高题 20 分。",
+          "缺少指定文件、图像或有多余构建文件等情形按原题扣 5 分。"
+        ],
+        "submission": "按原题保留完整源码、CMakeLists.txt、images 和 README.md；SAH 需记录方法、对比耗时及成图。",
+        "modes": [
+          {
+            "name": "渲染 bunny",
+            "args": [],
+            "image": "binary.ppm",
+            "artifact": "binary.ppm",
+            "live": false
+          }
+        ],
+        "lectures": [
+          7
+        ],
+        "pages": "2–5",
+        "refs": [
+          "bvh",
+          "intersections"
+        ],
+        "slides": [
+          13,
+          14
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw6/",
+        "models": [
+          "models/bunny/bunny.obj"
+        ]
+      },
+      {
+        "id": "a7",
+        "title": "Assignment 7 · 路径追踪",
+        "navTitle": "07   路径追踪",
+        "group": "全局光照",
+        "projectDir": "projects/A7",
+        "file": "projects/A7/main.cpp",
+        "projectFocus": "Scene.cpp",
+        "task": "迁移三角形、包围盒和 BVH 求交。在 Cornell Box 中实现直接光采样、可见性、间接光和 Russian Roulette。",
+        "expect": "可直接看见面光源，彩色墙壁产生间接照明。提交图至少 512×512，且每像素至少 8 个样本。",
+        "concept": "光源采样估计直接光，材质采样继续追踪间接光路。两部分各自使用相应的概率密度，注意自遮挡与发光表面的处理。",
+        "tasks": [
+          {
+            "kind": "沿用前次实现",
+            "file": "Triangle.hpp",
+            "symbol": "Triangle::getIntersection",
+            "anchor": "inline Intersection Triangle::getIntersection",
+            "detail": "将三角形相交测试的结果写入 Intersection，包括距离、交点和材质。"
+          },
+          {
+            "kind": "沿用前次实现",
+            "file": "Bounds3.hpp",
+            "symbol": "Bounds3::IntersectP",
+            "anchor": "inline bool Bounds3::IntersectP",
+            "detail": "求光线在三个坐标轴上的进入、离开区间，处理方向符号并判断包围盒命中。"
+          },
+          {
+            "kind": "沿用前次实现",
+            "file": "BVH.cpp",
+            "symbol": "BVHAccel::getIntersection",
+            "anchor": "Intersection BVHAccel::getIntersection",
+            "detail": "利用包围盒剪枝，递归遍历子树，在叶节点测试物体并返回最近命中。"
+          },
+          {
+            "kind": "必做",
+            "file": "Scene.cpp",
+            "symbol": "Scene::castRay",
+            "anchor": "Vector3f Scene::castRay",
+            "detail": "实现递归路径追踪，处理首个命中的光源、遮挡、PDF 与 Russian Roulette。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "Scene.cpp",
+            "symbol": "Scene::sampleLight",
+            "anchor": "void Scene::sampleLight",
+            "detail": "对面光源采样，取得位置、法线、发光值和面积概率密度。"
+          },
+          {
+            "kind": "框架已给",
+            "file": "Scene.cpp",
+            "symbol": "Scene::intersect",
+            "anchor": "Intersection Scene::intersect",
+            "detail": "取得最近交点。"
+          },
+          {
+            "kind": "提高",
+            "file": "Renderer.cpp",
+            "symbol": "多线程光线生成",
+            "anchor": "void Renderer::Render",
+            "detail": "并行生成并追踪主光线，避免随机状态和帧缓冲写入冲突。"
+          },
+          {
+            "kind": "提高",
+            "file": "Material.hpp",
+            "symbol": "sample / eval / pdf",
+            "anchor": "Vector3f Material::sample",
+            "detail": "保持接口并实现微表面材质，用成图展示材质特点。"
+          }
+        ],
+        "rubric": [
+          "提交与运行 5 分，正确的路径追踪及指定规格的结果 45 分。",
+          "多线程和微表面材质各 10 分；提交资料不完整等情形按原题扣 5 分。"
+        ],
+        "submission": "提交源码、CMakeLists.txt、images、README.md；记录分辨率、SPP、渲染耗时和扩展实现。",
+        "modes": [
+          {
+            "name": "渲染 Cornell Box",
+            "args": [],
+            "image": "binary.ppm",
+            "artifact": "binary.ppm",
+            "live": false
+          }
+        ],
+        "lectures": [
+          8
+        ],
+        "pages": "2–8",
+        "refs": [
+          "sampling",
+          "brdf",
+          "intersections",
+          "bvh"
+        ],
+        "slides": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw7/",
+        "models": [
+          "models/bunny/bunny.obj",
+          "models/cornellbox/floor.obj",
+          "models/cornellbox/left.obj",
+          "models/cornellbox/light.obj",
+          "models/cornellbox/right.obj",
+          "models/cornellbox/shortbox.obj",
+          "models/cornellbox/tallbox.obj"
+        ]
+      },
+      {
+        "id": "a8",
+        "title": "Assignment 8 · 质点弹簧系统",
+        "navTitle": "08   质点弹簧系统",
+        "group": "动画与模拟",
+        "projectDir": "projects/A8",
+        "file": "src/application.cpp",
+        "projectFocus": "src/rope.cpp",
+        "task": "构造质点和相邻弹簧，固定指定节点。实现显式欧拉、半隐式欧拉、显式 Verlet 和阻尼。",
+        "expect": "比较两条绳及不同子步数；增加节点观察稳定性。提交时启用带阻尼的半隐式欧拉和显式 Verlet，保留并注释显式欧拉版本。",
+        "concept": "欧拉法从力更新速度与位置，更新次序影响稳定性。Verlet 通过位置历史与长度约束推进。原题给出的 Verlet 阻尼系数是 0.00005。",
+        "tasks": [
+          {
+            "kind": "必做",
+            "file": "src/rope.cpp",
+            "symbol": "Rope::Rope",
+            "anchor": "Rope::Rope(",
+            "detail": "从 start 到 end 构造 num_nodes 个质点和相邻弹簧，按 pinned_nodes 固定节点。"
+          },
+          {
+            "kind": "必做",
+            "file": "src/rope.cpp",
+            "symbol": "Rope::simulateEuler",
+            "anchor": "void Rope::simulateEuler",
+            "detail": "累计胡克力和重力，分别实现显式与半隐式欧拉，加入阻尼并清空力。"
+          },
+          {
+            "kind": "必做",
+            "file": "src/rope.cpp",
+            "symbol": "Rope::simulateVerlet",
+            "anchor": "void Rope::simulateVerlet",
+            "detail": "利用上一帧位置做显式 Verlet 更新，处理长度约束与固定端。按原题设置阻尼系数 0.00005。"
+          },
+          {
+            "kind": "必做",
+            "file": "src/application.cpp",
+            "symbol": "Application::init",
+            "anchor": "void Application::init",
+            "detail": "从初始 3 个节点增加到如 16 个，比较两条绳并试验不同子步数。"
+          }
+        ],
+        "rubric": [
+          "提交与运行 5 分，构造绳 5 分，半隐式欧拉 5 分，显式欧拉 5 分，显式 Verlet 10 分，阻尼 5 分。",
+          "目录、截图或 README 不合要求按原题扣 2 分。"
+        ],
+        "submission": "保存完整源码和 CMakeLists.txt、images 中的结果图及 README.md。删除临时构建目录，提交时保留原题指定的积分器组合。",
+        "modes": [
+          {
+            "name": "交互 · 64 子步",
+            "args": [],
+            "image": "frame.ppm",
+            "artifact": "rope-64.png",
+            "live": true
+          },
+          {
+            "name": "交互 · 32 子步",
+            "args": [
+              "-s",
+              "32"
+            ],
+            "image": "frame.ppm",
+            "artifact": "rope-32.png",
+            "live": true
+          }
+        ],
+        "lectures": [
+          9
+        ],
+        "pages": "2–7",
+        "refs": [
+          "springs",
+          "vectors"
+        ],
+        "slides": [
+          21,
+          22
+        ],
+        "url": "https://games-cn.org/forums/topic/graphics-intro-hw8/"
+      },
+      {
+        "id": "final",
+        "title": "Final Project · 期末自选项目",
+        "navTitle": "期末   期末自选项目",
+        "group": "综合项目",
+        "projectDir": "projects/Final",
+        "file": "projects/Final/main.cpp",
+        "projectFocus": "README.md",
+        "task": "从官方选题参考中选题，或拟定有明确图形学目标的自选方向，在 README 中记录题目、实现范围与验证方式。",
+        "expect": "按选题展示效果并整理代码、演示视频和文档；具体方向的目标与难度说明见原题。",
+        "concept": "原题列出作业拓展、渲染、动画与其他方向，允许自主选题。这里提供一个空的 C++ 工程供起步。",
+        "tasks": [
+          {
+            "kind": "必做",
+            "file": "README.md",
+            "symbol": "选题与目标",
+            "anchor": "## 选题与目标",
+            "detail": "对照课程组的选题说明 定义自己的范围与交付物。"
+          },
+          {
+            "kind": "本地入口",
+            "file": "main.cpp",
+            "symbol": "main",
+            "anchor": "int main",
+            "detail": "在自己的项目中逐步实现选题。"
+          }
+        ],
+        "rubric": [
+          "各选题的预期完成度随难度而异。以选定题目的原文为准。"
+        ],
+        "submission": "整理项目源码、视频与书面文档。题面中的日期、SmartChair 和选题审批说明属于 2020 年开课记录。",
+        "modes": [
+          {
+            "name": "运行项目",
+            "args": [],
+            "image": "frame.png",
+            "artifact": "frame.png",
+            "live": false,
+            "optionalImage": true
+          }
+        ],
+        "lectures": [
+          10
+        ],
+        "pages": "2 起",
+        "refs": [
+          "sampling",
+          "brdf",
+          "transforms",
+          "cmake"
+        ],
+        "slides": [
+          1
+        ],
+        "url": "https://games-cn.org/forums/topic/games101-final-project/"
+      }
+    ]
+  },
+  {
+    "id": "games101",
+    "title": "GAMES101 · 扩展练习",
+    "initial": "triangle",
+    "homepage": "https://sites.cs.ucsb.edu/~lingqi/teaching/games101.html",
+    "lessons": [
+      {
+        "id": "vectors",
+        "title": "向量与坐标系",
+        "group": "线性代数",
+        "file": "starters/vectors.cpp",
+        "lectures": [
+          2,
+          3
+        ],
+        "concept": "向量相加可以用首尾相接或平行四边形表示。这里用 Eigen 计算向量，用屏幕中心附近的一点作为原点，绘图时翻转 y 轴。",
+        "task": "绘制从 u 终点出发的 v，再从原点绘制合向量。",
+        "expect": "紫色箭头表示 u + v，它的终点应与从 u 的终点再走 v 重合。",
+        "projectDir": "projects/vectors",
+        "projectFocus": "src/vectors.cpp"
+      },
+      {
+        "id": "transform",
+        "title": "旋转与透视投影",
+        "group": "变换",
+        "file": "starters/transform.cpp",
+        "lectures": [
+          3,
+          4,
+          5
+        ],
+        "concept": "局部顶点先绕 Y 轴旋转，再沿相机视线平移。透视投影按深度缩放坐标，使近处的边显得更长。",
+        "task": "将正交线框改为透视投影，并验证相机距离对图像尺寸的影响。",
+        "expect": "改变 angle 会改变可见棱的倾斜方向。增大相机距离后，线框在画面中缩小。",
+        "projectDir": "projects/transform",
+        "projectFocus": "src/transforms.cpp"
+      },
+      {
+        "id": "triangle",
+        "title": "三角形光栅化",
+        "group": "光栅化",
+        "file": "starters/triangle.cpp",
+        "lectures": [
+          5,
+          6,
+          7,
+          9
+        ],
+        "concept": "重心坐标给出了像素相对三个顶点的权重。三个权重之和为 1，且都非负时，采样点落在三角形内。用同一组权重混合顶点颜色，就能得到连续渐变。",
+        "task": "用 u、v、w 插值三个顶点的颜色。再把顶点 a 的 x 从 320 改为 220，观察形状与颜色。",
+        "expect": "三角形内部出现连续的三色渐变。将 a.x 改为 220 后，顶部向左移动 100 像素，底边保持原位。",
+        "projectDir": "projects/triangle",
+        "projectFocus": "src/rasterizer.cpp"
+      },
+      {
+        "id": "shading",
+        "title": "法线与局部光照",
+        "group": "着色",
+        "file": "starters/shading.cpp",
+        "lectures": [
+          7,
+          8,
+          9
+        ],
+        "concept": "Blinn–Phong 模型将环境光、漫反射和镜面反射相加。半程向量位于光照方向与观察方向之间，镜面指数决定高光的集中程度。",
+        "task": "组合三项光照，移动光源，比较镜面指数 8 和 48 的高光范围。",
+        "expect": "光源移向右侧时，高光也会右移。较低的镜面指数会让高光变宽。",
+        "projectDir": "projects/shading",
+        "projectFocus": "src/lighting.cpp"
+      },
+      {
+        "id": "bezier",
+        "title": "贝塞尔曲线",
+        "group": "几何",
+        "file": "starters/bezier.cpp",
+        "lectures": [
+          11
+        ],
+        "concept": "de Casteljau 算法反复在相邻控制点之间线性插值。四个控制点经过三轮插值，得到三次贝塞尔曲线上参数 t 对应的点。",
+        "task": "用 de Casteljau 算法实现三次贝塞尔曲线，检查端点和控制边方向。",
+        "expect": "曲线经过首尾控制点，首端切线沿第一条控制边。较少的分段会出现明显折角。",
+        "projectDir": "projects/bezier",
+        "projectFocus": "src/bezier.cpp"
+      },
+      {
+        "id": "ray",
+        "title": "光线与球体求交",
+        "group": "光线追踪",
+        "file": "starters/ray.cpp",
+        "lectures": [
+          13,
+          19
+        ],
+        "concept": "针孔相机为每个像素生成一条射线。把射线方程代入球面方程得到二次方程，最近的正根对应第一处可见表面。",
+        "task": "把单位法线映射到 RGB，检查球心移动后轮廓和颜色的变化。",
+        "expect": "球体离相机越远，屏幕上的圆形轮廓越小。球面颜色随法线方向连续变化。",
+        "projectDir": "projects/ray",
+        "projectFocus": "src/intersection.cpp"
+      },
+      {
+        "id": "bvh",
+        "title": "包围盒层次结构",
+        "group": "空间加速",
+        "file": "starters/bvh.cpp",
+        "lectures": [
+          13,
+          14
+        ],
+        "concept": "BVH 将图元分组，每个节点保存全部子图元的包围盒。这个二维切片用正交射线查询圆盘，只有采样点穿过节点包围盒时才访问其子树。",
+        "task": "补全 BVH 遍历，让右子树的圆盘也能显示。比较不同叶容量的图元测试次数。",
+        "expect": "叶节点容纳更多圆盘时，树的层数会减少。相同像素仍应命中相同的圆盘。",
+        "projectDir": "projects/bvh",
+        "projectFocus": "src/bvh.cpp"
+      },
+      {
+        "id": "path",
+        "title": "蒙特卡洛路径追踪",
+        "group": "全局光照",
+        "file": "starters/path.cpp",
+        "lectures": [
+          15,
+          16,
+          17
+        ],
+        "concept": "从相机发出射线，每次击中漫反射表面后，按余弦加权的半球分布采样下一段路径。环境光的贡献乘以沿途各表面的反照率，多条路径取平均得到像素亮度。",
+        "task": "补全漫反射路径的递归贡献，对比 2 和 48 个采样下的阴影噪声。",
+        "expect": "样本数越多，间接照明越平滑。固定随机种子可重复对比同一组参数。",
+        "projectDir": "projects/path",
+        "projectFocus": "src/integrator.cpp"
+      },
+      {
+        "id": "spring",
+        "title": "质点弹簧系统",
+        "group": "动画与模拟",
+        "file": "starters/spring.cpp",
+        "lectures": [
+          21,
+          22
+        ],
+        "concept": "胡克定律把弹簧伸长量转换为恢复力。程序用半隐式欧拉积分先更新速度，再更新位置。浅色轨迹记录同一根绳索在多个时刻的形状。",
+        "task": "实现胡克定律，使质点链在重力下保持连接，比较不同阻尼的轨迹。",
+        "expect": "左端点固定，后续质点在重力作用下下垂并振荡。加大阻尼会让振荡更快衰减。",
+        "projectDir": "projects/spring",
+        "projectFocus": "src/simulation.cpp"
+      }
+    ]
+  },
+  {
+    "id": "rtweekend",
+    "title": "Ray Tracing in One Weekend",
+    "initial": "sky",
+    "homepage": "https://raytracing.github.io/books/RayTracingInOneWeekend.html",
+    "lessons": [
+      {
+        "id": "sky",
+        "title": "相机射线与天空",
+        "group": "图像与射线",
+        "concept": "归一化射线的 y 分量控制背景的插值权重。每个像素从相机发出一条射线。",
+        "task": "计算天空渐变，改变天顶颜色和相机朝向。",
+        "expect": "调色改变渐变端点，改变观察方向会移动地平线。",
+        "file": "starters/sky.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "normal",
+        "title": "球面求交与法线",
+        "group": "几何",
+        "concept": "将光线代入球面方程，取最近的正根得到可见点。单位法线从 [-1,1] 映射到颜色。",
+        "task": "用相交点的单位法线给球面着色，再改变半径检查轮廓。",
+        "expect": "轮廓随参数移动，球面上连续变化的颜色揭示法线方向。",
+        "file": "starters/normal.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "sampling",
+        "title": "像素采样与抗锯齿",
+        "group": "采样",
+        "concept": "每条样本射线穿过像素内不同位置，将线性颜色平均后再做伽马近似校正。",
+        "task": "分别渲染 1 与 16 样本，并说明平均线性颜色后再进行伽马校正的原因。",
+        "expect": "增加样本会平滑轮廓，也会增加射线求交次数。",
+        "file": "starters/sampling.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "diffuse",
+        "title": "漫反射与多次弹射",
+        "group": "材质",
+        "concept": "每次命中产生一条余弦加权的漫反射射线，路径吞吐量乘以材质反照率。",
+        "task": "实现漫反射方向采样，比较反弹上限与接触阴影。",
+        "expect": "反弹次数太少时表面会变暗；较多样本会让接触阴影更平滑。",
+        "file": "starters/diffuse.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "metal",
+        "title": "金属镜面与粗糙度",
+        "group": "材质",
+        "concept": "理想金属沿镜面方向反射。向反射方向加入小扰动，可以控制倒影的模糊程度。",
+        "task": "为金属材质计算反射方向与粗糙度扰动，检查散射方向在表面外侧。",
+        "expect": "粗糙度增大时，地面和天空之间的反射边界会变宽。",
+        "file": "starters/metal.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "glass",
+        "title": "玻璃折射与全反射",
+        "group": "材质",
+        "concept": "折射率的比值取决于射线是进入还是离开玻璃。全内反射或菲涅耳反射决定是否改走反射方向。",
+        "task": "用斯涅尔定律补全透射分支，并比较折射率 1 和 1.5。",
+        "expect": "折射率趋近 1 时透射路径更接近直线。",
+        "file": "starters/glass.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "weekend",
+        "title": "薄透镜与周末场景",
+        "group": "综合实验",
+        "concept": "在薄透镜的圆盘上采样射线原点，指向同一焦平面。漫反射、金属和玻璃共用一套求交与路径追踪逻辑。",
+        "task": "为多材质场景配置薄透镜，分别对焦前景玻璃球和后排小球。",
+        "expect": "关闭光圈后前后景都清晰；改变焦距会移动最清晰的深度层。",
+        "file": "starters/weekend.cpp",
+        "lectures": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "learnopengl",
+    "title": "LearnOpenGL",
+    "initial": "triangle",
+    "homepage": "https://learnopengl.com/",
+    "lessons": [
+      {
+        "id": "triangle",
+        "title": "顶点缓冲与三角形",
+        "group": "顶点输入",
+        "concept": "VAO 记录顶点布局，VBO 保存交错排列的位置与颜色。顶点着色器输出裁剪位置，片元着色器接收插值后的颜色。",
+        "task": "补全片元着色器的顶点颜色传递，并移动顶部顶点。",
+        "expect": "三顶点的颜色在三角形内部连续过渡。",
+        "url": "https://learnopengl.com/Getting-started/Hello-Triangle",
+        "file": "starters/triangle.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "uniform",
+        "title": "Uniform 与程序化图案",
+        "group": "着色器",
+        "concept": "同一次绘制中 uniform 对所有片元相同，UV 随片元位置变化。正弦函数与 smoothstep 产生软边条带。",
+        "task": "根据 UV 到中心点的距离写出环形条纹，并用 frequency 控制密度。",
+        "expect": "提高 frequency 后环间距变小，中心始终位于画面中央。",
+        "url": "https://learnopengl.com/Getting-started/Shaders",
+        "file": "starters/uniform.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "texture",
+        "title": "纹理、UV 与采样器",
+        "group": "纹理",
+        "concept": "纹理对象存储离散像素，采样器把 UV 对应到像素值。超出 [0,1] 的坐标可沿轴重复。",
+        "task": "用 texture 读取棋盘纹理，改变 UV 的重复次数与纹理过滤方式。",
+        "expect": "象限中的四种颜色重复出现，线性过滤使边界变柔和。",
+        "url": "https://learnopengl.com/Getting-started/Textures",
+        "file": "starters/texture.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "camera",
+        "title": "坐标系、相机与深度",
+        "group": "变换",
+        "concept": "位置按模型、观察、投影顺序变换到裁剪空间。深度测试决定遮挡关系。",
+        "task": "补全顶点着色器的变换链，修改相机位置与第二个立方体的平移量。",
+        "expect": "近处立方体遮挡远处立方体；移动相机会改变投影和可见面。",
+        "url": "https://learnopengl.com/Getting-started/Coordinate-Systems",
+        "file": "starters/camera.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "lighting",
+        "title": "逐片元光照",
+        "group": "局部光照",
+        "concept": "点积衡量面向光源的程度。半程向量与表面法线接近时产生高光，所有方向在世界坐标中计算。",
+        "task": "补全漫反射余弦项，使已有的 Blinn–Phong 高光在受光面生效，再移动 lightPos。",
+        "expect": "朝向点光源的面更亮，高光随光源和观察方向移动。",
+        "url": "https://learnopengl.com/Lighting/Basic-Lighting",
+        "file": "starters/lighting.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "instances",
+        "title": "实例化绘制",
+        "group": "批量绘制",
+        "concept": "一次绘制提交多份同一几何体，顶点着色器使用 gl_InstanceID 选择位置与颜色。",
+        "task": "根据实例序号计算行列，让 60 个实例排成 10 列、6 行。",
+        "expect": "屏幕中出现整齐的色块阵列；修改实例数量会改变覆盖的格子。",
+        "url": "https://learnopengl.com/Advanced-OpenGL/Instancing",
+        "file": "starters/instances.cpp",
+        "lectures": [
+          1
+        ]
+      },
+      {
+        "id": "post",
+        "title": "帧缓冲与后处理",
+        "group": "离屏渲染",
+        "concept": "第一遍把颜色写入 FBO 的纹理附件，第二遍在全屏四边形上采样该纹理，对图像右半边进行后处理。",
+        "task": "给右半边添加灰度后处理并保留左半边彩色，比较两个 pass。",
+        "expect": "左边保留青紫渐变，右边显示相同纹理的灰度版本。",
+        "url": "https://learnopengl.com/Advanced-OpenGL/Framebuffers",
+        "file": "starters/post.cpp",
+        "lectures": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "local",
+    "title": "浏览器项目",
+    "initial": "scratch",
+    "lessons": [
+      {
+        "id": "scratch",
+        "title": "自由编程",
+        "file": "main.cpp",
+        "task": "在这里编写 C++17 程序。所有 .cpp、.cc 和 .cxx 文件会共同编译。",
+        "expect": "用标准输出查看数值，或调用 lab::Canvas::save() 显示图像。"
+      }
+    ]
+  }
+]

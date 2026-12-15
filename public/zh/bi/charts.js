@@ -15,8 +15,8 @@ window.addEventListener('resize', () => {
     100,
   )
 })
-function chartData(c, s) {
-  const groups = summarize(s.rows, c),
+function chartData(c, s, empty = 0) {
+  const groups = summarize(s.rows, c, empty),
     labels = groups.map((g) => g.name)
   const colors = [
     c.color,
@@ -40,6 +40,7 @@ function chartData(c, s) {
         metric(
           g.items.filter((r) => (String(r[c.series] ?? '') || '(空)') === k),
           c,
+          empty,
         ),
       ),
     }))
@@ -56,6 +57,7 @@ function chartData(c, s) {
                   .includes(String(r[c.series] ?? '') || '(空)'),
             ),
             c,
+            empty,
           ),
         ),
       })
@@ -65,7 +67,10 @@ function chartData(c, s) {
       [c.x]: iso(Date.parse(dateStr(r[c.x])) + s.span),
     }))
     const older = new Map(
-      summarize(shifted, { ...c, limit: 10000 }).map((g) => [g.name, g.value]),
+      summarize(shifted, { ...c, limit: 10000 }, empty).map((g) => [
+        g.name,
+        g.value,
+      ]),
     )
     series[0].name = '本期'
     series.push({
@@ -76,6 +81,16 @@ function chartData(c, s) {
     })
   }
   return { groups, labels, colors, series }
+}
+function axisTooltip(items, series, format) {
+  const lines = []
+  for (const item of items) {
+    const entry = series[item.seriesIndex]
+    const value = entry?.values[item.dataIndex]
+    if (!Number.isFinite(value)) continue
+    lines.push(`${item.marker || ''}${entry.name}  ${fmt(value, format)}`)
+  }
+  return lines.length ? [items[0].axisValueLabel, ...lines].join('\n') : ''
 }
 function drawTable(el, c, rows) {
   let raw = c.type === 'raw',
@@ -123,12 +138,12 @@ function draw(el, c, s, interactive = false) {
       compare: false,
     }
   }
-  const d = chartData(c, s),
-    { groups, labels, colors, series } = d
   const pie = ['donut', 'pie'].includes(c.type),
     funnel = c.type === 'funnel',
     h = c.type === 'hbar',
     scatter = c.type === 'scatter'
+  const d = chartData(c, s, pie || funnel ? 0 : null),
+    { groups, labels, colors, series } = d
   const line = ['line', 'area'].includes(c.type)
   const click = (i) => {
     if (interactive && !spark && !scatter && !c.grain && groups[i])
@@ -140,6 +155,10 @@ function draw(el, c, s, interactive = false) {
       series[0].values.some((v) => v < 0))
   ) {
     el.innerHTML = '<div class="empty">请使用非负且合计大于零的指标</div>'
+    return
+  }
+  if (!scatter && series.every((u) => u.values.every((v) => v == null))) {
+    el.innerHTML = '<div class="empty">暂无符合条件的数值</div>'
     return
   }
   if (pie) {
@@ -213,6 +232,10 @@ function draw(el, c, s, interactive = false) {
       borderWidth: 0,
       padding: 12,
       textStyle: { color: '#fff', fontSize: 13 },
+      formatter:
+        pie || scatter || funnel
+          ? undefined
+          : (items) => axisTooltip(items, series, c.format),
       valueFormatter: (v) =>
         typeof v === 'number' ? fmt(v, c.format) : String(v),
     },
@@ -341,6 +364,10 @@ function fallback(el, c, d, spark, click, short, tick) {
         y = (i + 0.5) * t,
         bh = Math.min(t * 0.52, 14),
         sx = Math.min(W * 0.3, 80)
+      if (v == null) {
+        svg.push(txt(sx - 14, y + 4, g.name.slice(0, 6), 'end', '#566077'))
+        return
+      }
       const w =
         (Math.abs(v) / Math.max(1, Math.abs(max), Math.abs(min))) *
         (W - sx - 82)
@@ -423,22 +450,35 @@ function fallback(el, c, d, spark, click, short, tick) {
     } else
       series.forEach((u, j) => {
         if (line) {
-          let path = ''
+          const segments = []
+          let segment
           u.values.forEach((v, i) => {
             if (v == null) return
             let p = x(i),
               q = y(v),
               prev = u.values[i - 1]
-            if (prev == null) path += `M${p},${q}`
-            else {
+            if (prev == null) {
+              segment = { start: i, end: i, path: `M${p},${q}` }
+              segments.push(segment)
+            } else {
               let dx = (p - x(i - 1)) * 0.4
-              path += `C${x(i - 1) + dx},${y(prev)} ${p - dx},${q} ${p},${q}`
+              segment.path += `C${x(i - 1) + dx},${y(prev)} ${p - dx},${q} ${p},${q}`
+              segment.end = i
             }
           })
-          if (c.type === 'area' && !u.dashed)
+          if (!segments.length) return
+          const path = segments.map((part) => part.path).join(' ')
+          if (c.type === 'area' && !u.dashed) {
+            const area = segments
+              .map(
+                (part) =>
+                  `${part.path}L${x(part.end)} ${bot}L${x(part.start)} ${bot}Z`,
+              )
+              .join(' ')
             svg.push(
-              `<defs><linearGradient id="g${id}${j}" x2="0" y2="1"><stop stop-color="${u.color}" stop-opacity=".30"/><stop offset="1" stop-color="${u.color}" stop-opacity=".01"/></linearGradient></defs><path d="${path}L${x(n - 1)} ${bot}L${x(0)} ${bot}Z" fill="url(#g${id}${j})"/>`,
+              `<defs><linearGradient id="g${id}${j}" x2="0" y2="1"><stop stop-color="${u.color}" stop-opacity=".30"/><stop offset="1" stop-color="${u.color}" stop-opacity=".01"/></linearGradient></defs><path d="${area}" fill="url(#g${id}${j})"/>`,
             )
+          }
           svg.push(
             `<path d="${path}" fill="none" stroke="${u.color}" stroke-width="${spark ? 2 : u.dashed ? 2.2 : 3}" stroke-linecap="round" ${u.dashed ? 'stroke-dasharray="6 6"' : ''}/>`,
           )
@@ -454,8 +494,9 @@ function fallback(el, c, d, spark, click, short, tick) {
             cnt = stack ? 1 : series.length,
             w = Math.min(52, ((b - a) / n) * 0.69) / cnt
           u.values.forEach((v, i) => {
+            if (v == null) return
             const base = stack
-              ? series.slice(0, j).reduce((a, t) => a + t.values[i], 0)
+              ? series.slice(0, j).reduce((a, t) => a + (t.values[i] ?? 0), 0)
               : 0
             svg.push(
               rounded(

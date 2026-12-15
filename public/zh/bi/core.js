@@ -209,11 +209,13 @@ function dateStr(v) {
     ? iso(d)
     : ''
 }
-function metric(rows, c) {
-  if (c.agg === 'count') return rows.length
+function metric(rows, c, empty = 0) {
+  if (c.agg === 'count') return rows.length || empty
   if (c.agg === 'unique')
-    return new Set(rows.map((r) => r[c.y]).filter((v) => v != null && v !== ''))
-      .size
+    return (
+      new Set(rows.map((r) => r[c.y]).filter((v) => v != null && v !== ''))
+        .size || empty
+    )
   let s = 0,
     n = 0,
     max = -Infinity,
@@ -227,7 +229,7 @@ function metric(rows, c) {
       min = Math.min(v, min)
     }
   }
-  if (!n) return 0
+  if (!n) return empty
   return c.agg === 'avg'
     ? s / n
     : c.agg === 'max'
@@ -256,7 +258,7 @@ function groupKey(v, grain) {
     return iso(Date.parse(d) - ((new Date(d).getUTCDay() + 6) % 7) * 86400000)
   return d
 }
-function summarize(rows, c) {
+function summarize(rows, c, empty = 0) {
   const m = new Map()
   for (const r of rows) {
     const k = groupKey(r[c.x], c.grain)
@@ -265,7 +267,7 @@ function summarize(rows, c) {
   }
   const a = Array.from(m, ([name, items]) => ({
     name,
-    value: metric(items, c),
+    value: metric(items, c, empty),
     items,
   }))
   if (c.sort === 'desc') a.sort((a, b) => b.value - a.value)

@@ -369,19 +369,19 @@ async function act(el) {
       )
       break
     case 'focus': {
-      let c = chartBy(selected)
+      const { chart: c, scope: data } = boardData(chartBy(selected))
       modal(
         c.title,
         `<div class="plot ${c.type}" id="focus" style="--tone:${c.color}"></div>`,
         '',
         'wide',
       )
-      draw($('#focus'), c, boardData(c))
+      draw($('#focus'), c, data)
       break
     }
     case 'chartCSV': {
-      let c = chartBy(selected),
-        rows = boardData(c).rows
+      const { chart: c, scope: data } = boardData(chartBy(selected))
+      let rows = data.rows
       if (c.type === 'kpi') rows = [{ [c.title]: metric(rows, c) }]
       else if (c.type === 'scatter' || c.type === 'raw')
         rows = rows.map((r) =>
@@ -393,7 +393,7 @@ async function act(el) {
           ),
         )
       else {
-        let d = chartData(c, boardData(c))
+        const d = chartData(c, data)
         if (d.error) return toast(d.error)
         rows = d.groups.map((g, j) =>
           Object.fromEntries([

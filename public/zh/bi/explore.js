@@ -191,7 +191,7 @@ function preview() {
   el.style.setProperty('--tone', draft.color)
   el.innerHTML = ''
   $('#previewTitle').textContent = draft.title
-  const filtered = dateScope(b, draft, null)
+  const filtered = dateScope(b, draft)
   $('#previewRows').textContent = numFmt.format(filtered.rows.length) + ' 行'
   $('#previewTable').innerHTML = sample(filtered.rows.slice(0, 50), b.cols)
   draw(el, draft, filtered)
@@ -407,13 +407,24 @@ function showBoard(id, edit = false) {
   boardView()
 }
 function boardData(c) {
-  let d = dataset(dsBy(c.ds))
+  const d = dataset(dsBy(c.ds))
   d.filters = Object.fromEntries(
     Object.entries(current.filters).filter(([k]) =>
       d.cols.some((a) => a.name === k),
     ),
   )
-  return dateScope(d, c, current.range)
+  const chart = {
+    ...c,
+    filterVal: d.cols.some(
+      (column) => column.name === c.filterKey && column.type === 'date',
+    )
+      ? ''
+      : c.filterVal,
+    dateRange: current.range,
+    axisStart: '',
+    axisEnd: '',
+  }
+  return { chart, scope: dateScope(d, chart) }
 }
 function boardView() {
   disposePlots(main)
@@ -425,8 +436,8 @@ function boardView() {
  ${!o.items.length ? `<div class="first blankCanvas">${emptyGraphic()}<h2>${editing ? '将图表拖放到这里' : '此看板尚未添加图表'}</h2><p>${editing ? '也可以点击右侧图表，将它添加到看板。' : '进入编辑模式，从图表库中选择图表。'}</p>${editing ? '' : btn('boardEdit', 'pencil', '编辑看板', 'primary')}</div>` : ''}</div>
  ${editing ? `<aside class="sideCharts"><div class="sheetHead"><h3>图表</h3>${btn('newFromBoard', 'plus', '', 'bare', '新建图表')}</div><input id="findChart" placeholder="搜索图表"><div id="library"></div></aside>` : ''}</div>`
   o.items.forEach((m, i) => {
-    const c = chartBy(m.id)
-    draw($('#plot' + i), c, boardData(c), !editing)
+    const data = boardData(chartBy(m.id))
+    draw($('#plot' + i), data.chart, data.scope, !editing)
   })
   if (editing) {
     $('#boardTitle').oninput = (e) => (current.name = e.target.value)
@@ -690,7 +701,7 @@ function chartFilterUI() {
   const r =
     draft.dateRange ||
     (oldDay ? { date: key, start: oldDay, end: oldDay } : null)
-  host.innerHTML = `<div class="timeFilter"><span>时间区间${r ? ' · ' + esc(r.date) : ''}</span><button type="button" class="rangeTrigger" aria-label="选择日期区间">${icon('calendar-days')}${esc(rangeLabel(r))}</button></div>`
+  host.innerHTML = `<div class="timeFilter"><span>时间区间${r ? ' · ' + esc(r.date) : ''}</span><button type="button" class="rangeTrigger" aria-label="选择日期区间">${icon('calendar-days')}${esc(rangeLabel(r))}</button><p class="note">此区间用于图表编辑预览，看板使用顶部的时间筛选。</p></div>`
   host.querySelector('button').onclick = () =>
     datePicker(
       [b],
@@ -705,30 +716,18 @@ function chartFilterUI() {
       dated,
     )
 }
-function dateScope(d, c, boardRange) {
-  const applicable = (r) =>
-    r && d.cols.some((k) => k.name === r.date && k.type === 'date')
-  const local = applicable(c.dateRange) ? c.dateRange : null
-  const dashboard = applicable(boardRange) ? boardRange : null
-  const active = dashboard || local
-  let rows = filterChart(c, d.rows)
-  if (local && dashboard)
-    rows = rows.filter((r) => {
-      const day = dateStr(r[local.date])
-      return day >= local.start && day <= local.end
-    })
-  const result = scope({ ...d, rows, ...active })
-  if (hasTimeAxis(c)) {
-    const ranges = [local, dashboard].filter((period) => period?.date === c.x)
-    if (ranges.length) {
-      result.axisRange = {
-        start: ranges
-          .map((period) => period.start)
-          .sort()
-          .at(-1),
-        end: ranges.map((period) => period.end).sort()[0],
-      }
-    }
+function dateScope(d, c) {
+  const range = c.dateRange
+  const active =
+    range &&
+    d.cols.some(
+      (column) => column.name === range.date && column.type === 'date',
+    )
+      ? range
+      : null
+  const result = scope({ ...d, rows: filterChart(c, d.rows), ...active })
+  if (active && active.date === c.x && hasTimeAxis(c)) {
+    result.axisRange = { start: active.start, end: active.end }
   }
   return result
 }

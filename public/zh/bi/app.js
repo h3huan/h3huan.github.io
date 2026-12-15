@@ -28,7 +28,7 @@ async function act(el) {
       popup(
         el,
         btn('go:db', 'database', '数据库连接') +
-          btn('help', 'circle-help', '使用帮助'),
+          '<a class="menu-link" href="/zh/">返回主站</a>',
       )
       break
     case 'new':

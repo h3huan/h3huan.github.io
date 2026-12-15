@@ -16,13 +16,9 @@ main, .navwrap { max-width: 1440px; padding-inline: clamp(14px, 3vw, 42px); }
 main { padding-bottom: 28px; }
 #top { position: sticky; z-index: 5; top: 0; }
 .navwrap { min-height: 56px; height: auto; gap: clamp(12px, 2.5vw, 34px); }
-.brand-group { display: flex; align-items: center; gap: 10px; flex: none; }
-.home-link { color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; letter-spacing: -.065em; }
-.home-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .navwrap .brand {
-  border-left: 1px solid var(--edge);
-  border-radius: 0;
-  padding-inline: 10px 0;
+  flex: none;
+  justify-self: start;
   font-size: 18px;
   letter-spacing: -.04em;
   line-height: 1.4;
@@ -33,6 +29,16 @@ main { padding-bottom: 28px; }
 .navwrap nav .current::after { display: none; }
 .right { gap: 6px; }
 .right .quick { height: 32px; padding-inline: 9px; }
+.menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.menu-link:hover { background: var(--light); }
 
 button, input, select, textarea { border-color: var(--edge); }
 button { height: 34px; padding-inline: 10px; gap: 6px; }
@@ -115,9 +121,7 @@ th, .objects th, .filters .bare, .fields svg { color: var(--muted); }
   .navwrap nav { grid-column: 1 / -1; grid-row: 2; padding-bottom: 5px; }
   .navwrap nav button { height: 32px; padding: 0 8px; }
   .right { grid-column: 2; grid-row: 1; }
-  .brand-group { gap: 6px; }
-  .navwrap .brand { padding-inline-start: 6px; }
-  .navwrap .brand, .home-link { font-size: 16px; }
+  .navwrap .brand { font-size: 16px; }
   .boardHead { align-items: flex-start; flex-wrap: wrap; gap: 7px; }
   .searchbox { min-width: min(128px, 100%); }
   .filters select { width: 90px; }

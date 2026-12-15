@@ -215,10 +215,7 @@ function header(active) {
     'SQL 菜单',
   )
   topbar.innerHTML = `<div class="navwrap">
-  <div class="brand-group">
-   <a class="home-link" href="/zh/" aria-label="返回 petitool 首页">petitool</a>
-   <button class="brand bare" data-do="go:boards" aria-label="petitBI 看板">petitBI</button>
-  </div>
+  <button class="brand bare" data-do="go:boards" aria-label="petitBI 看板">petitBI</button>
   <nav aria-label="petitBI 工作区">${tabs}${sqlTab}</nav>
   <div class="right">
    ${btn('newMenu', 'plus', '新建', 'quick', '新建')}

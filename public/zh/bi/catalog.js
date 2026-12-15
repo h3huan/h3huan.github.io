@@ -58,7 +58,6 @@ const input = (id, title, value = '', type = 'text') =>
   `<label>${title}<input type="${type}" id="${id}" value="${esc(value)}"></label>`
 const sel = (id, title, opts) =>
   `<label>${title}<select id="${id}">${opts}</select></label>`
-const logo = `<svg aria-hidden="true" viewBox="0 0 36 36" width="36" height="36" fill="none"><path d="M3 26 15 5q3-5 6 0l3.6 6.2L13 31H6q-6 0-3-5Z" fill="#15AABF"/><path d="m16 31 10.3-17.5L33 25.7Q36 31 30 31Z" fill="#61D2E2"/><path d="m16 31 5.2-8.6L26 31Z" fill="#007F96"/></svg>`
 let toastTimer
 function toast(v) {
   $('#toast').textContent = v
@@ -203,7 +202,7 @@ async function persist(message) {
   }
 }
 function header(active) {
-  topbar.innerHTML = `<div class="navwrap"><button class="brand bare" data-do="go:boards" aria-label="petitBI 看板">${logo}<span>petit<strong>BI</strong></span></button><nav>${['boards', 'charts', 'data'].map((k) => btn('go:' + k, '', pages[k], k === active ? 'current' : '')).join('')}${btn('sqlMenu', '', 'SQL ' + icon('chevron-down', 14), ['sql', 'queries'].includes(active) ? 'current' : '', 'SQL 菜单')}</nav><div class="right">${btn('newMenu', 'plus', icon('chevron-down', 14), 'quick', '新建')}${btn('help', 'circle-help', '', 'bare', '帮助')}<span class="vline"></span>${btn('settings', 'settings', '设置 ' + icon('chevron-down', 14), 'bare settings', '设置')}</div></div>`
+  topbar.innerHTML = `<div class="navwrap"><button class="brand bare" data-do="go:boards" aria-label="petitBI 看板"><span>petit<strong>BI</strong></span></button><nav>${['boards', 'charts', 'data'].map((k) => btn('go:' + k, '', pages[k], k === active ? 'current' : '')).join('')}${btn('sqlMenu', '', 'SQL ' + icon('chevron-down', 14), ['sql', 'queries'].includes(active) ? 'current' : '', 'SQL 菜单')}</nav><div class="right">${btn('newMenu', 'plus', icon('chevron-down', 14), 'quick', '新建')}${btn('help', 'circle-help', '', 'bare', '帮助')}<span class="vline"></span>${btn('settings', 'settings', '设置 ' + icon('chevron-down', 14), 'bare settings', '设置')}</div></div>`
 }
 function resetPage(active) {
   disposePlots(main)

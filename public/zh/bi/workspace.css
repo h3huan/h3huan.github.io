@@ -56,9 +56,6 @@ main {
 .brand strong {
   font-size: 20px;
 }
-.brand svg {
-  width: 32px;
-}
 nav {
   gap: 25px;
 }
@@ -590,9 +587,6 @@ summary {
   .navwrap .brand strong {
     font-size: 16px;
     margin: 0;
-  }
-  .brand svg {
-    width: 27px;
   }
   nav {
     height: 100%;

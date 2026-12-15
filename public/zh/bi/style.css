@@ -1168,9 +1168,6 @@ aside small {
   .brand {
     justify-content: flex-start;
   }
-  .brand svg {
-    width: 30px;
-  }
   .right {
     gap: 8px;
   }

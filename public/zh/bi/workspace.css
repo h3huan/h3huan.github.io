@@ -1,0 +1,1168 @@
+[hidden] {
+  display: none !important;
+}
+:root {
+  --p: #0b93aa;
+  --accent: #08798e;
+  --tint: #e7f7fa;
+  --ink: #253449;
+  --edge: #e1e7eb;
+  --light: #f6f8fa;
+  --muted: #728293;
+}
+body {
+  color: var(--ink);
+  background: #f6f8fa;
+}
+button,
+input,
+select,
+textarea {
+  border-radius: 6px;
+}
+button:hover {
+  background: #effafd;
+  border-color: #80c8d5;
+}
+.bare:hover,
+.square.bare:hover,
+#menu button:hover,
+aside button:hover {
+  background: #edf9fb;
+}
+.primary {
+  box-shadow: none;
+}
+.primary:hover {
+  background: #057d94;
+}
+.tinted,
+.chosen {
+  border-color: #92d3dd;
+}
+.navwrap,
+main {
+  max-width: none;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+.navwrap {
+  height: 58px;
+  gap: 44px;
+}
+.brand {
+  font-size: 19px;
+}
+.brand strong {
+  font-size: 20px;
+}
+.brand svg {
+  width: 32px;
+}
+nav {
+  gap: 25px;
+}
+nav button {
+  font-size: 14px;
+}
+.quick {
+  border: 0;
+  background: var(--p);
+  color: white;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+}
+.quick:hover {
+  background: #08768b;
+  color: white;
+}
+.right {
+  gap: 17px;
+}
+.settings {
+  font-size: 14px;
+}
+.listTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 25px 0 20px;
+}
+h1 {
+  font-size: 24px;
+  font-weight: 650;
+}
+.listing,
+.panel,
+aside,
+.card {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  box-shadow: 0 1px 2px #19374505;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 19px;
+  flex-wrap: wrap;
+}
+.filters select,
+.dashTitle select,
+.cardtop select {
+  margin: 0;
+  width: 140px;
+  height: 36px;
+}
+.cardtop select {
+  width: 82px;
+  height: 30px;
+}
+.searchbox {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: min(30vw, 340px);
+}
+.searchbox svg {
+  position: absolute;
+  left: 11px;
+  color: #788898;
+}
+.searchbox input {
+  margin: 0;
+  height: 36px;
+  padding-left: 36px;
+}
+.filters .totals {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.filters .bare {
+  color: #647688;
+}
+.objects th,
+.objects td {
+  padding: 13px 20px;
+  border-color: #e9eef0;
+}
+.objects th {
+  color: #526476;
+  border-radius: 0;
+  background: #f6f8fa;
+  border-top: 1px solid var(--edge);
+  font-weight: 600;
+}
+.objects th button {
+  font-size: 13px;
+  font-weight: 600;
+}
+.objects th button svg {
+  color: #82909e;
+}
+.objects td:has(.gold),
+.objects th:empty {
+  width: 28px;
+}
+.objects td .link {
+  font-size: 14px;
+  font-weight: 550;
+  max-width: 330px;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.objects td:has(+ td:nth-child(2)) .bare {
+  width: auto;
+}
+.objects th:last-child,
+.objects td:last-child {
+  text-align: right;
+}
+.rowActions {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}
+.objects tr:hover td {
+  background: #f7fbfd;
+}
+.gold {
+  color: #eca622 !important;
+}
+.gold svg {
+  fill: #ffd268;
+}
+.who {
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  color: #168ba0;
+  background: #e3f6fa;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.tag,
+.chip {
+  background: #e9f6fa;
+  color: #217b90;
+}
+.green {
+  background: #e4f8ef;
+  color: #238266;
+}
+.first {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: clamp(355px, 54vh, 600px);
+  padding: 36px 12px;
+}
+.first h2 {
+  margin: 14px 0 9px;
+  font-size: 18px;
+}
+.first p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0 0 21px;
+}
+.first > svg {
+  width: 174px;
+  height: 120px;
+}
+.modal {
+  border-radius: 10px;
+}
+.modalhead {
+  padding: 15px 22px;
+}
+#drop {
+  background: #f4fbfc;
+  border-color: #8ed2d9;
+}
+.typegrid {
+  margin-top: 18px;
+  gap: 12px;
+}
+.typegrid button {
+  height: 92px;
+  gap: 9px;
+  font-size: 14px;
+}
+.typegrid button .ico {
+  width: 30px;
+  height: 30px;
+}
+.previewTable {
+  margin-top: 18px;
+}
+.lab,
+.explore,
+.builder {
+  display: grid;
+  gap: 15px;
+  align-items: start;
+}
+.lab {
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+.lab .sheetHead {
+  margin: 10px 0;
+}
+.lab .panel {
+  padding: 12px 20px;
+}
+.lab aside,
+.explore aside,
+.sideCharts {
+  padding: 16px;
+}
+.lab aside .link {
+  padding: 0;
+}
+.lab aside hr,
+.explore hr,
+.lab .panel hr {
+  margin: 16px 0;
+}
+.lab aside button,
+.fields button {
+  padding: 10px 4px;
+}
+.lab #labTables {
+  margin-top: 8px;
+  color: #617084;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.lab textarea {
+  margin: 20px 0 12px;
+  background: #f7f9fb;
+}
+.explore {
+  grid-template-columns: 215px minmax(280px, 330px) minmax(0, 1fr);
+}
+.explore .panel {
+  padding: 16px;
+}
+.explore small {
+  color: var(--muted);
+  margin-left: 5px;
+}
+.nameInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.nameInput input {
+  margin: 0;
+  font-size: 20px;
+  min-width: 260px;
+  width: min(470px, 48vw);
+  font-weight: 600;
+  border: 1px solid transparent;
+  background: none;
+  padding: 0 8px;
+}
+.nameInput input:focus,
+.nameInput input:hover {
+  border-color: #b9d5dc;
+  background: white;
+}
+.fields {
+  margin-top: 10px;
+  overflow: auto;
+  max-height: 57vh;
+}
+.fields button {
+  cursor: grab;
+}
+.fields svg {
+  color: #7891a2;
+}
+.controls .pair {
+  display: block;
+}
+.controls label {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.controls input,
+.controls select {
+  margin-top: 4px;
+  height: 34px;
+}
+.controls input[type='checkbox'] {
+  height: 16px;
+}
+.controls > .primary {
+  width: 100%;
+  margin-top: 15px;
+}
+.controls {
+  max-height: calc(100vh - 165px);
+  overflow: auto;
+}
+.controls details {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+}
+.controls summary,
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 5px 0;
+}
+.output .plot {
+  margin: 18px 0 30px;
+  min-height: 280px;
+}
+.output .plot.kpi {
+  min-height: 80px;
+}
+.output .gridScroll {
+  max-height: 260px;
+}
+.output .plot .gridScroll {
+  max-height: 100%;
+}
+.output h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.output > .gridScroll {
+  margin-top: 10px;
+}
+.builder {
+  grid-template-columns: minmax(0, 1fr) 260px;
+}
+.builder .canvas {
+  min-height: 65vh;
+  border: 1.5px dashed #b3ced7;
+  background: #edf3f6;
+  border-radius: 8px;
+  padding: 14px;
+}
+.builder .sideCharts {
+  position: sticky;
+  top: 10px;
+}
+.sideCharts .sheetHead button {
+  width: 28px;
+}
+.sideCharts input {
+  margin: 12px 0;
+}
+.sideCharts #library {
+  max-height: 65vh;
+  overflow: auto;
+}
+.sideCharts #library button {
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  cursor: grab;
+}
+.sideCharts #library button[disabled] {
+  cursor: default;
+}
+.sideCharts #library button svg:last-child {
+  margin-left: auto;
+}
+.sideCharts #library button svg:first-child {
+  color: var(--p);
+}
+.editing .card {
+  border-color: #8cc8d1;
+}
+.editing .card h3 {
+  font-size: 14px;
+}
+.blankCanvas {
+  background: white;
+  border-radius: 7px;
+}
+.builder .blankCanvas {
+  background: none;
+}
+.sideCharts .empty {
+  padding: 25px 0;
+}
+.pair select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.modalbody details > summary {
+  margin-bottom: 10px;
+}
+.controls .checks label {
+  margin: 4px;
+}
+.modalbody select,
+.lab select {
+  margin-top: 6px;
+}
+#menu {
+  border-radius: 7px;
+}
+.dashTitle .flex {
+  min-width: 0;
+}
+.nameInput h1 {
+  overflow-wrap: anywhere;
+}
+.plot.kpi .spark {
+  max-width: 45%;
+}
+@media (max-width: 1100px) {
+  .explore {
+    grid-template-columns: 185px 258px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .builder {
+    grid-template-columns: minmax(0, 1fr) 215px;
+  }
+  .builder .card {
+    grid-column: span 12;
+  }
+  .navwrap {
+    gap: 24px;
+  }
+  .navwrap,
+  main {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .filters {
+    gap: 12px;
+  }
+  .objects td,
+  .objects th {
+    padding: 12px;
+  }
+  .object th {
+    min-width: 110px;
+  }
+}
+@media (max-width: 900px) {
+  .explore {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .explore aside {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+  }
+  .explore aside label {
+    margin: 0;
+    min-width: 130px;
+  }
+  .explore aside select {
+    margin: 0;
+  }
+  .explore aside h3 {
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .explore aside hr {
+    display: none;
+  }
+  .fields {
+    display: flex;
+    overflow: auto;
+    margin: 0;
+  }
+  .fields button {
+    min-width: max-content;
+    width: auto;
+    gap: 4px;
+  }
+  .navwrap {
+    gap: 18px;
+  }
+  nav {
+    gap: 14px;
+  }
+  .controls {
+    max-height: none;
+  }
+  .right {
+    gap: 9px;
+  }
+  .filters .totals {
+    display: none;
+  }
+  .lab {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .navwrap .vline {
+    display: none;
+  }
+  .first {
+    min-height: 400px;
+  }
+}
+@media (max-width: 760px) {
+  .navwrap {
+    display: flex;
+    height: 55px;
+    padding: 0 13px;
+    gap: 12px;
+  }
+  .navwrap .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .navwrap .brand strong {
+    font-size: 16px;
+    margin: 0;
+  }
+  .brand svg {
+    width: 27px;
+  }
+  nav {
+    height: 100%;
+    gap: 13px;
+    margin: 0;
+  }
+  .navwrap button {
+    font-size: 14px;
+  }
+  .right {
+    gap: 9px;
+  }
+  .quick {
+    padding: 0 7px;
+  }
+  .navwrap .settings {
+    gap: 4px;
+  }
+  .settings > .ico:first-child {
+    display: none;
+  }
+  .listTitle {
+    margin: 20px 0 16px;
+  }
+  .listTitle h1 {
+    font-size: 21px;
+  }
+  .listTitle .flex {
+    gap: 7px;
+  }
+  .listTitle .flex button {
+    font-size: 13px;
+    padding: 0 10px;
+    height: 34px;
+  }
+  .objects th,
+  .objects td {
+    padding: 10px 12px;
+  }
+  .filters {
+    padding: 12px;
+    gap: 11px;
+  }
+  .filters select {
+    width: 108px;
+  }
+  .searchbox {
+    flex: 1;
+  }
+  .listing .gridScroll {
+    max-width: 100%;
+  }
+  .builder,
+  .lab,
+  .explore {
+    display: flex;
+    flex-direction: column;
+  }
+  .builder > *,
+  .lab > *,
+  .explore > * {
+    width: 100%;
+  }
+  .builder .sideCharts {
+    order: -1;
+    position: static;
+  }
+  .builder .canvas {
+    min-height: 330px;
+  }
+  .sideCharts #library {
+    max-height: 160px;
+  }
+  .builder .first {
+    min-height: 285px;
+  }
+  .controls .pair {
+    display: grid;
+  }
+  .sideCharts #library button {
+    padding: 6px;
+  }
+  .explore aside {
+    flex-wrap: wrap;
+  }
+  .fields {
+    width: 100%;
+  }
+  .typegrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .first {
+    min-height: 360px;
+  }
+  .filters .totals {
+    display: inline;
+  }
+  .dashboard .card {
+    grid-column: span 12;
+  }
+}
+@media (max-width: 560px) {
+  .navwrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    height: auto;
+    gap: 6px;
+    padding-top: 10px;
+  }
+  .navwrap nav {
+    height: 40px;
+    grid-row: 2;
+  }
+  .filters .totals {
+    display: none;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .filters .bare {
+    font-size: 13px;
+  }
+  .filters select {
+    width: 98px;
+    font-size: 13px;
+  }
+  .searchbox input {
+    font-size: 13px;
+  }
+  .first p {
+    max-width: 265px;
+  }
+  .nameInput input {
+    min-width: 185px;
+  }
+  .typegrid {
+    gap: 6px;
+  }
+  .typegrid button {
+    font-size: 13px;
+    height: 76px;
+  }
+  .typegrid button .ico {
+    width: 23px;
+    height: 23px;
+  }
+  main {
+    padding: 0 12px 25px;
+  }
+  .listTitle .flex {
+    flex-wrap: wrap;
+  }
+  .objects th,
+  .objects td {
+    padding: 10px;
+  }
+  .dashTitle select {
+    width: 105px;
+  }
+}
+@media print {
+  .dashTitle button,
+  .dashTitle .flex,
+  .listTitle .tag {
+    display: none;
+  }
+}
+.lab aside,
+.explore aside,
+.sideCharts {
+  display: block;
+  overflow: auto;
+}
+.fields button,
+.lab aside button,
+.sideCharts button {
+  min-width: 0;
+  width: 100%;
+}
+.sideCharts button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.explore aside h3 small {
+  display: inline;
+}
+.controls .primary {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0 0 6px white;
+}
+.objects td:first-child .link.bare {
+  width: auto;
+}
+.first p {
+  padding: 0 8px;
+}
+.plot.kpi .spark {
+  min-height: 35px;
+}
+@media (max-width: 900px) {
+  .explore aside {
+    display: flex;
+  }
+  .fields button {
+    min-width: max-content;
+  }
+}
+.headerChoice {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.headerChoice label {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.headerChoice button {
+  padding: 0 12px;
+  height: 39px;
+  font-size: 13px;
+}
+.headerHint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 6px;
+  background: #ecf8fa;
+  color: #186579;
+  font-size: 14px;
+  padding: 9px 12px;
+}
+.headerHint strong {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  details:has(.headerChoice) .pair {
+    display: block;
+  }
+  .headerChoice input {
+    width: 100%;
+  }
+}
+.timeFilter {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 18px;
+  min-width: 0;
+}
+.timeFilter > span {
+  font-size: 14px;
+  color: #58647b;
+}
+.rangeTrigger {
+  width: 100%;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 14px;
+  color: #18697c;
+}
+.controls .rangeTrigger {
+  font-size: 13px;
+  padding: 0 7px;
+  gap: 5px;
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+  text-align: left;
+}
+.rangeTrigger svg {
+  color: var(--p);
+}
+.dateDialog {
+  border: 1px solid #e0e8ec;
+  box-shadow: 0 22px 64px #152d4938;
+  border-radius: 13px;
+  padding: 0;
+  color: var(--ink);
+  width: min(680px, calc(100vw - 32px));
+  max-height: 92vh;
+  overflow: auto;
+  font-family: inherit;
+}
+.dateDialog::backdrop {
+  background: #14254250;
+}
+.dateDialog .modalhead {
+  padding: 14px 22px;
+}
+.dateDialog .modalhead h2 {
+  font-size: 17px;
+}
+.dateDialog .modalfoot {
+  padding: 13px 22px;
+}
+.dateBody {
+  padding: 16px 22px 8px;
+}
+.dateField,
+.quickDates,
+.rangeValue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dateField {
+  justify-content: space-between;
+}
+.dateField select {
+  max-width: 260px;
+  height: 36px;
+  margin: 0;
+}
+.dateField strong {
+  font-size: 14px;
+}
+.quickDates {
+  margin-top: 14px;
+  gap: 8px;
+}
+.quickDates button {
+  font-size: 13px;
+  height: 32px;
+  padding: 0 12px;
+}
+.dateDialog button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.rangeValue {
+  margin: 17px 0 12px;
+  font-size: 14px;
+}
+.rangeValue span {
+  background: #f5f8fa;
+  color: #35515f;
+  border-radius: 6px;
+  padding: 7px 14px;
+  min-width: 120px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rangeValue span.active {
+  color: #087c90;
+  background: #e5f7fa;
+}
+.rangeValue b,
+.rangeValue small {
+  font-weight: 400;
+  color: #728293;
+}
+.rangeValue small {
+  font-size: 13px;
+  margin-left: auto;
+}
+.dateMonths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  gap: 26px;
+}
+.dateMonths > .square {
+  position: absolute;
+  top: 3px;
+}
+.dateMonths > .square:first-child {
+  left: 2px;
+}
+.dateMonths > .square:last-child {
+  right: 2px;
+}
+.calendarMonth h3 {
+  font-size: 15px;
+  line-height: 34px;
+  text-align: center;
+}
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px 0;
+  margin: 4px 0;
+  align-items: center;
+  text-align: center;
+}
+.dayGrid span {
+  font-size: 12px;
+  color: #728293;
+  line-height: 27px;
+}
+.dayGrid button {
+  border: none;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  height: 32px;
+  font-size: 14px;
+}
+.dayGrid button.inside {
+  background: #e2f5f8;
+  border-radius: 0;
+  color: #136a79;
+}
+.dayGrid button.edge {
+  color: #fff;
+  background: var(--p);
+  font-weight: 600;
+}
+.dayGrid button:not(:disabled):hover {
+  background: #0b8297;
+  color: white;
+}
+.dayGrid button:disabled {
+  background: transparent;
+  color: #8c98a6;
+}
+.dateDialog .note {
+  font-size: 12px;
+}
+.dateDialog .modalfoot .link {
+  margin-right: auto;
+}
+#previewTable .gridScroll {
+  max-height: 260px;
+  margin-top: 12px;
+}
+#labTables button {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  .dateDialog {
+    width: min(420px, calc(100vw - 20px));
+  }
+  .dateBody {
+    padding: 12px 15px 6px;
+  }
+  .dateField {
+    gap: 3px;
+  }
+  .dateField select {
+    max-width: 100%;
+  }
+  .dateField .note {
+    margin: 3px 0;
+  }
+  .dateMonths {
+    grid-template-columns: 1fr;
+  }
+  .quickDates {
+    margin-top: 9px;
+    gap: 5px;
+  }
+  .quickDates button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .rangeValue {
+    gap: 5px;
+    margin: 12px 0 6px;
+  }
+  .rangeValue span {
+    padding: 7px 5px;
+    min-width: 98px;
+    font-size: 13px;
+  }
+  .rangeValue small {
+    font-size: 12px;
+  }
+  .dateDialog .modalfoot {
+    padding: 11px 15px;
+  }
+  .dayGrid button {
+    height: 33px;
+  }
+}
+
+.dateDialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dateDialog .modalhead,
+.dateDialog .modalfoot {
+  flex: none;
+}
+.dateDialog .dateBody {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.dateDialog.oneMonth {
+  width: min(452px, calc(100vw - 22px));
+}
+.oneMonth .dateMonths {
+  grid-template-columns: 1fr;
+}
+.oneMonth .quickDates {
+  gap: 6px;
+}
+.oneMonth .quickDates button {
+  padding-inline: 9px;
+}
+.oneMonth .dateField select {
+  width: auto;
+  flex: 1;
+  min-width: 90px;
+}
+.oneMonth .dateField {
+  gap: 4px;
+}
+.oneMonth .dateField .note {
+  margin: 2px 0;
+}
+.oneMonth .dateMonths > .square:disabled {
+  visibility: hidden;
+}
+.dateDialog .dateField strong {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 700px) {
+  .dateDialog {
+    max-height: 96vh;
+  }
+  .dateDialog .modalhead,
+  .dateDialog .modalfoot {
+    padding-block: 8px;
+  }
+  .dateBody {
+    padding-block: 9px 3px;
+  }
+  .quickDates {
+    margin-top: 8px;
+  }
+  .rangeValue {
+    margin: 9px 0 5px;
+  }
+  .dayGrid {
+    gap: 2px 0;
+    margin: 0;
+  }
+  .dayGrid button {
+    height: 29px;
+  }
+  .dayGrid span {
+    line-height: 22px;
+  }
+  .dateDialog .note {
+    margin: 6px 0;
+  }
+  .dateDialog .dateField select {
+    height: 33px;
+  }
+}
+@media (max-width: 450px) {
+  .dateDialog.oneMonth .quickDates button {
+    padding-inline: 6px;
+  }
+  .rangeValue {
+    flex-wrap: wrap;
+  }
+  .dateDialog .modalfoot {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .dateDialog .modalfoot button {
+    padding-inline: 8px;
+  }
+}

@@ -85,8 +85,8 @@ export default defineNuxtConfig({
       },
     },
     prerender: {
-      // The browser IDE has its own static entry in public/zh/cg.
-      ignore: [/^\/zh\/cg(?:\/|$)/],
+      // These workspaces publish their own static HTML from public/zh.
+      ignore: [/^\/zh\/(?:cg|bi)(?:\/|$)/],
       routes: ['/sitemap.xml', '/robots.txt', ...calculatorRedirects.keys(), ...pageIds.flatMap(id => [pagePaths[id], ...languages.map(l => pagePath(id, l.code))])],
       crawlLinks: true,
     },
@@ -96,7 +96,7 @@ export default defineNuxtConfig({
     autoLastmod: true,
     xsl: false,
     excludeAppSources: true,
-    urls: [...cgPages, ...pageIds.flatMap(id => languages.map(language => ({
+    urls: ['/zh/bi/', ...cgPages, ...pageIds.flatMap(id => languages.map(language => ({
       loc: pagePath(id, language.code),
       alternatives: alternates(id),
     })))],

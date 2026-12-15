@@ -1,0 +1,134 @@
+:root {
+  --ink: #1b1b1b;
+  --muted: #575752;
+  --edge: #d9d9d3;
+  --light: #f5f5f2;
+  --tint: #eeeee9;
+  --p: #1b1b1b;
+  --accent: #383833;
+  --gap: 12px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body { color: var(--ink); background: #fff; font-size: 14px; }
+
+main, .navwrap { max-width: 1440px; padding-inline: clamp(14px, 3vw, 42px); }
+main { padding-bottom: 28px; }
+#top { position: sticky; z-index: 5; top: 0; }
+.navwrap { min-height: 56px; height: auto; gap: clamp(12px, 2.5vw, 34px); }
+.brand-group { display: flex; align-items: center; gap: 10px; flex: none; }
+.home-link { color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; letter-spacing: -.065em; }
+.home-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.navwrap .brand {
+  border-left: 1px solid var(--edge);
+  border-radius: 0;
+  padding-inline: 10px 0;
+  font-size: 18px;
+  letter-spacing: -.04em;
+  line-height: 1.4;
+}
+.navwrap nav { height: auto; gap: 3px; margin: 0; }
+.navwrap nav button { height: 34px; padding: 0 9px; color: var(--muted); font-size: 14px; }
+.navwrap nav .current, .navwrap nav button:hover { background: var(--light); color: var(--ink); }
+.navwrap nav .current::after { display: none; }
+.right { gap: 6px; }
+.right .quick { height: 32px; padding-inline: 9px; }
+
+button, input, select, textarea { border-color: var(--edge); }
+button { height: 34px; padding-inline: 10px; gap: 6px; }
+button:hover, .bare:hover, .square.bare:hover, #menu button:hover, aside button:hover {
+  background: var(--light);
+  border-color: #aaa9a2;
+  color: var(--ink);
+}
+.primary, .quick { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: none; }
+.primary:hover, .quick:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tinted, .chosen { border-color: var(--edge); }
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.square { width: 34px; padding: 0; }
+.square.bare { color: var(--muted); }
+input:not([type="checkbox"]), select { min-width: 0; }
+.listing, .panel, aside, .card, .sheet, .blank { box-shadow: none; }
+.listTitle { margin: 17px 0 11px; gap: 9px; }
+h1 { font-size: clamp(22px, 2.25vw, 30px); letter-spacing: -.035em; }
+.filters { padding: 9px 12px; gap: 8px; border-bottom: 1px solid var(--edge); }
+.filters select, .searchbox input { height: 33px; }
+.searchbox input { padding-left: 31px; }
+.searchbox svg { color: var(--muted); left: 9px; }
+.objects td, .objects th { padding: 7px 11px; border-color: var(--edge); }
+.objects th { border-top: 0; background: var(--light); }
+th, .objects th, .filters .bare, .fields svg { color: var(--muted); }
+.objects tr:hover td, tbody tr:hover td { background: #fafaf8; }
+.first { min-height: 0; padding: 28px 12px; }
+.first h2 { margin: 0 0 5px; }
+.first p { margin: 0 0 13px; }
+
+.lab, .explore, .builder { gap: 10px; }
+.lab aside, .explore aside, .sideCharts, .explore .panel, .lab .panel { padding: 11px; }
+.lab textarea { margin: 9px 0; background: #fafaf8; }
+.controls { max-height: calc(100vh - 126px); }
+.controls .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.controls label { margin-block: 6px; }
+.controls details { padding-block: 6px; }
+.controls > .primary { box-shadow: 0 0 0 5px #fff; }
+.output .plot { margin: 8px 0 14px; min-height: 220px; }
+.output .plot.kpi { min-height: 64px; }
+.builder .canvas { background: var(--light); border-color: var(--edge); min-height: 55vh; padding: 10px; }
+.builder .sideCharts { top: 66px; }
+.editing .card { border-color: #aaa9a2; }
+.card, .card.kpi { padding: 12px; }
+.cardtop { margin-bottom: 8px; }
+.boardHead { margin: 14px 0 12px; }
+.chips:not(:empty), .editinfo { margin-bottom: 9px; }
+.tag, .chip, .editinfo, .headerHint, .rangeValue span { background: var(--light); color: var(--muted); }
+.tag.green { background: #e4f2e9; color: #24613a; }
+.editinfo { border-color: var(--edge); }
+.rangeTrigger, .timeFilter > span { color: var(--muted); }
+.dayGrid button.inside, .rangeValue span.active { background: var(--tint); color: var(--ink); }
+.dayGrid button.edge, .dayGrid button:not(:disabled):hover { background: var(--ink); color: #fff; }
+
+.modal, .dateDialog { border: 1px solid var(--edge); box-shadow: 0 12px 38px #25252225; }
+.modalhead, .modalfoot { padding: 10px 14px; }
+.modalbody { padding: 12px 14px; }
+#drop { background: var(--light); border-color: var(--edge); min-height: 110px; padding: 16px; color: var(--ink); }
+#drop:hover { border-color: var(--ink); }
+.typegrid { margin-top: 8px; gap: 7px; }
+.typegrid button { height: 64px; }
+.typegrid button .ico { width: 22px; height: 22px; }
+
+@media (min-width: 901px) {
+  .lab { grid-template-columns: 200px minmax(0, 1fr); }
+  .explore { grid-template-columns: clamp(145px, 15vw, 196px) clamp(216px, 23vw, 282px) minmax(0, 1fr); }
+  .builder { grid-template-columns: minmax(0, 1fr) 210px; }
+}
+
+@media (max-width: 900px) {
+  .controls { max-height: none; }
+}
+
+@media (max-width: 680px) {
+  #top { position: static; }
+  .navwrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding-top: 6px; }
+  .navwrap nav { grid-column: 1 / -1; grid-row: 2; padding-bottom: 5px; }
+  .navwrap nav button { height: 32px; padding: 0 8px; }
+  .right { grid-column: 2; grid-row: 1; }
+  .brand-group { gap: 6px; }
+  .navwrap .brand { padding-inline-start: 6px; }
+  .navwrap .brand, .home-link { font-size: 16px; }
+  .boardHead { align-items: flex-start; flex-wrap: wrap; gap: 7px; }
+  .searchbox { min-width: min(128px, 100%); }
+  .filters select { width: 90px; }
+  .listTitle .flex { gap: 5px; }
+  .listTitle .flex button { height: 32px; padding-inline: 7px; gap: 4px; font-size: 12px; }
+  .listTitle .flex .ico { width: 14px; height: 14px; }
+  .nameInput { flex: 1 1 100%; }
+  .nameInput input { min-width: 0; width: 100%; }
+  .output .plot { min-height: 195px; }
+}
+
+@media print {
+  #top { display: none; }
+}

@@ -16,9 +16,9 @@
     <div id="tools" class="directory">
       <section v-for="group in toolGroups" :key="group.title" class="tool-group">
         <h2 class="group-title">{{ t(group.title) }}</h2>
-        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 && !(language.code === 'zh' && group.title === 'imageGroup') }">
+        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 && !(language.code === 'zh' && group.title !== 'textGroup') }">
           <ToolCard v-for="kind in group.tools" :key="kind" :kind="kind" />
-          <a v-if="language.code === 'zh' && group.title === 'imageGroup'" class="cg-card" href="/zh/cg/">
+          <a v-if="language.code === 'zh' && group.title === 'imageGroup'" class="feature-card" href="/zh/cg/">
             <svg width="72" height="69" viewBox="0 0 72 69" aria-hidden="true">
               <rect x="3" y="3" width="66" height="63" rx="7" stroke="#24231f" stroke-width="1.5" fill="#ebe6ff" />
               <path d="M14 51 36 15 58 51Z" fill="#a99bff" stroke="#24231f" stroke-width="2" />
@@ -27,7 +27,12 @@
                 <circle cx="14" cy="51" r="4"/><circle cx="36" cy="15" r="4"/><circle cx="58" cy="51" r="4"/>
               </g>
             </svg>
-            <div><h3>像素工坊 · 图形学</h3><p>在线编译 C++ 作业，实时预览 GLSL，学习 GAMES101。</p></div>
+            <div class="feature-copy"><h3>像素工坊 · 图形学</h3><p>在线编译 C++ 作业，实时预览 GLSL，学习 GAMES101。</p></div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a v-if="language.code === 'zh' && group.title === 'calcGroup'" class="feature-card bi-card" href="/zh/bi/">
+            <ToolArtwork kind="budget" />
+            <div class="feature-copy"><h3>petitBI</h3><p>导入 Excel 或 CSV，制作交互图表和数据看板。</p></div>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -145,15 +150,17 @@ const { t, language } = useSiteLanguage()
   gap: 12px;
   margin-top: 14px;
 }
-.cg-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 13px; min-height: 105px; padding: 14px; border: 1px solid #d9d9d3; border-radius: 10px; background: white; color: #1b1b1b; }
-.cg-card:hover { border-color: #272722; box-shadow: 0 2px 0 #272722; }
-.cg-card h3 { font-size: 17px; font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
-.cg-card p { margin-top: 5px; color: #575751; font-size: 13px; line-height: 1.5; }
-.cg-card span { align-self: start; color: #474740; font-size: 17px; line-height: 1; }
+.feature-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 13px; min-height: 105px; padding: 14px; border: 1px solid #d9d9d3; border-radius: 10px; background: white; color: #1b1b1b; }
+.feature-card:hover { border-color: #272722; box-shadow: 0 2px 0 #272722; }
+.feature-card h3 { font-size: 17px; font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
+.feature-card p { margin-top: 5px; color: #575751; font-size: 13px; line-height: 1.5; }
+.feature-card > span { align-self: start; color: #474740; font-size: 17px; line-height: 1; }
+.bi-card > .tool-print { width: 69px; height: 65px; background-color: #dce2ff; color: #373963; }
+.bi-card :deep(.bars-print) { scale: .46; }
 @media (min-width:681px) and (max-width:950px) {
-  .cg-card { grid-template-columns: 1fr auto; align-content: start; }
-  .cg-card div { grid-row: 2; grid-column: 1/-1; }
-  .cg-card svg { height: 48px; width: auto; }
+  .feature-card { grid-template-columns: 1fr auto; align-content: start; }
+  .feature-card > .feature-copy { grid-row: 2; grid-column: 1/-1; }
+  .feature-card > :is(svg, .tool-print) { height: 48px; width: 52px; }
 }
 @media (min-width: 681px) {
   .tool-grid--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }

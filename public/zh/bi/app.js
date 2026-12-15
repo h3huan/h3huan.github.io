@@ -388,6 +388,7 @@ async function act(el) {
         )
       else {
         let d = chartData(c, boardData(c))
+        if (d.error) return toast(d.error)
         rows = d.groups.map((g, j) =>
           Object.fromEntries([
             [c.x, g.name],

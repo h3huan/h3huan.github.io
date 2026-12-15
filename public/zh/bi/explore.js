@@ -38,11 +38,20 @@ function changeType(t) {
         b.cols.find((c) => c.type === 'string' && c.name !== draft.x)?.name ||
         ''
   }
+  setTimeAxisField()
   if (!sourceChart) {
     draft.title = (t === 'raw' ? '' : draft.y || '记录数') + types[t]
     $('#chartTitle').value = draft.title
   }
   bindings()
+}
+function setTimeAxisField() {
+  draft.timeAxis =
+    timeAxisCharts.includes(draft.type) &&
+    b.cols.some((column) => column.name === draft.x && column.type === 'date')
+  draft.grain = draft.timeAxis ? 'day' : ''
+  draft.axisStart = ''
+  draft.axisEnd = ''
 }
 function bindings() {
   const c = draft,
@@ -51,6 +60,8 @@ function bindings() {
     dateCols = b.cols.filter((x) => x.type === 'date')
   const series = ['stack', 'line', 'area', 'bar'].includes(t),
     time = b.cols.find((k) => k.name === c.x)?.type === 'date'
+  const canUseTimeAxis = time && timeAxisCharts.includes(t)
+  const continuous = canUseTimeAxis && hasTimeAxis(c)
   $$('.typegrid button').forEach((el) =>
     el.classList.toggle('chosen', el.dataset.do === 'type:' + t),
   )
@@ -64,7 +75,15 @@ function bindings() {
   ${sel('agg', '聚合方式', opt(numCols.length ? aggs : { count: aggs.count, unique: aggs.unique }, c.agg))}</div><div class="pair">
   ${c.agg === 'count' ? '' : sel('y', '指标 / Y 轴', fields(c.y, null, c.agg === 'unique' ? b.cols : numCols))}
   ${sel('format', '数值格式', opt({ number: '数值', money: '人民币 ¥', percent: '百分比' }, c.format))}</div>`
-    if (t !== 'kpi')
+    if (canUseTimeAxis) {
+      const modes = { records: '按有记录的时段', calendar: '连续时间轴' }
+      const units = continuous ? grains : { '': '原值', ...grains }
+      html += `<div class="pair">${sel('timeMode', '时间轴', opt(modes, continuous ? 'calendar' : 'records'))}${sel('grain', '时间单位', opt(units, c.grain))}</div>`
+      if (continuous) {
+        html += `<div class="pair">${input('axisStart', '时间轴起始日', c.axisStart || '', 'date')}${input('axisEnd', '时间轴结束日', c.axisEnd || '', 'date')}</div><p class="note">留空时按日期筛选或数据范围生成。没有记录的时段会留空。</p>`
+      }
+    }
+    if (t !== 'kpi' && !continuous)
       html += `<div class="pair">${sel('sort', '排序', opt({ desc: '指标降序', asc: '指标升序', x: '维度升序', none: '原始顺序' }, c.sort))}${input('limit', '最多显示项数', c.limit, 'number')}</div>`
     if (series)
       html += `<div class="pair">${sel(
@@ -75,7 +94,7 @@ function bindings() {
           '不分组',
           b.cols.filter((k) => k.name !== c.x),
         ),
-      )}${time ? sel('grain', '时间粒度', opt({ '': '原值', ...grains }, c.grain)) : ''}</div>`
+      )}</div>`
     if (
       series &&
       time &&
@@ -100,6 +119,9 @@ function bindings() {
  ${!['table', 'raw'].includes(t) ? `<label>主色<input type="color" id="color" value="${c.color}"></label>` : ''}</div>`
   $('#binding').innerHTML = html
   $('#binding').onchange = (e) => {
+    const id = e.target.id
+    const oldX = c.x
+    const oldGrain = c.grain
     if (e.target.id === 'y' && $('#format')) {
       const col = b.cols.find((a) => a.name === e.target.value)
       if (col?.percent) $('#format').value = 'percent'
@@ -107,7 +129,13 @@ function bindings() {
         $('#format').value = 'number'
     }
     syncDraft()
-    if (['x', 'agg', 'series'].includes(e.target.id)) bindings()
+    if (id === 'x' && c.x !== oldX) setTimeAxisField()
+    if (id === 'timeMode') {
+      c.timeAxis = e.target.value === 'calendar'
+      if (c.timeAxis && !c.grain) c.grain = 'day'
+    }
+    if (id === 'grain' && !oldGrain && c.grain) c.timeAxis = true
+    if (['x', 'agg', 'series', 'timeMode', 'grain'].includes(id)) bindings()
     else preview()
   }
   syncDraft()
@@ -123,6 +151,8 @@ function syncDraft() {
     'format',
     'series',
     'grain',
+    'axisStart',
+    'axisEnd',
     'color',
     'limit',
     'width',
@@ -130,8 +160,13 @@ function syncDraft() {
     const el = $('#binding #' + k)
     if (el) c[k] = ['limit', 'width'].includes(k) ? +el.value : el.value
   }
-  if (!$('#grain') || !b.cols.find((v) => v.name === c.x && v.type === 'date'))
+  if (
+    !$('#grain') ||
+    !b.cols.find((v) => v.name === c.x && v.type === 'date')
+  ) {
     c.grain = ''
+    c.timeAxis = false
+  }
   if (!$('#series') || c.x === c.series) c.series = ''
   c.compare = !!$('#compare')?.checked && !c.series && b.date === c.x
   if (c.agg === 'count' && c.type !== 'scatter') c.y = ''
@@ -290,6 +325,13 @@ function filterChart(c, rows) {
 }
 function saveAs() {
   filterUpdate()
+  if (
+    hasTimeAxis(draft) &&
+    draft.axisStart &&
+    draft.axisEnd &&
+    draft.axisStart > draft.axisEnd
+  )
+    return toast('时间轴结束日应在起始日之后或当天')
   if (draft.type === 'raw' && !draft.columns.length)
     return toast('至少选择一个展示列')
   if (draft.type === 'stack' && !draft.series) return toast('请选择系列分组')
@@ -675,7 +717,20 @@ function dateScope(d, c, boardRange) {
       const day = dateStr(r[local.date])
       return day >= local.start && day <= local.end
     })
-  return scope({ ...d, rows, ...active })
+  const result = scope({ ...d, rows, ...active })
+  if (hasTimeAxis(c)) {
+    const ranges = [local, dashboard].filter((period) => period?.date === c.x)
+    if (ranges.length) {
+      result.axisRange = {
+        start: ranges
+          .map((period) => period.start)
+          .sort()
+          .at(-1),
+        end: ranges.map((period) => period.end).sort()[0],
+      }
+    }
+  }
+  return result
 }
 let boardFilterRange = null
 function filterModal() {

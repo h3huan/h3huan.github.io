@@ -16,8 +16,11 @@ window.addEventListener('resize', () => {
   )
 })
 function chartData(c, s, empty = 0) {
-  const groups = summarize(s.rows, c, empty),
+  const time = hasTimeAxis(c) ? summarizeTime(s.rows, c, s.axisRange) : null
+  const groups = time ? time.groups : summarize(s.rows, c, empty),
     labels = groups.map((g) => g.name)
+  const rows = time ? time.rows : s.rows
+  if (time) empty = null
   const colors = [
     c.color,
     ...palette.filter((p) => p.toLowerCase() !== c.color.toLowerCase()),
@@ -29,9 +32,9 @@ function chartData(c, s, empty = 0) {
       color: c.color,
     },
   ]
-  if (c.series) {
+  if (c.series && rows.length) {
     let keys = [
-      ...new Set(s.rows.map((r) => String(r[c.series] ?? '') || '(空)')),
+      ...new Set(rows.map((r) => String(r[c.series] ?? '') || '(空)')),
     ]
     series = keys.slice(0, 12).map((k, i) => ({
       name: k,
@@ -62,10 +65,12 @@ function chartData(c, s, empty = 0) {
         ),
       })
   } else if (c.compare && s.prev.length && s.span) {
-    const shifted = s.prev.map((r) => ({
-      [c.y]: r[c.y],
-      [c.x]: iso(Date.parse(dateStr(r[c.x])) + s.span),
-    }))
+    const shifted = s.prev.flatMap((r) => {
+      const value = calendarTime(r[c.x])
+      if (!Number.isFinite(value)) return []
+      const day = new Date(value + s.span)
+      return [{ [c.y]: r[c.y], [c.x]: c.grain ? day.toISOString() : iso(day) }]
+    })
     const older = new Map(
       summarize(shifted, { ...c, limit: 10000 }, empty).map((g) => [
         g.name,
@@ -80,7 +85,7 @@ function chartData(c, s, empty = 0) {
       values: labels.map((k) => older.get(k) ?? null),
     })
   }
-  return { groups, labels, colors, series }
+  return { groups, labels, colors, series, error: time?.error }
 }
 function axisTooltip(items, series, format) {
   const lines = []
@@ -113,7 +118,8 @@ function drawTable(el, c, rows) {
   el.innerHTML = `<div class="gridScroll"><table class="${raw ? '' : 'ranking'}"><thead><tr><th>${raw ? '序号' : '排名'}</th>${cols.map((k) => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${data.map((r, i) => `<tr><td><span class="rank">${i + 1}</span></td>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${raw && rows.length > 300 ? '<div class="note">预览前 300 行，导出 CSV 可查看所有行</div>' : ''}</div>`
 }
 function draw(el, c, s, interactive = false) {
-  if (!s.rows.length) {
+  const continuous = hasTimeAxis(c)
+  if (!s.rows.length && !continuous) {
     el.innerHTML = '<div class="empty">暂无符合条件的数据</div>'
     return
   }
@@ -144,6 +150,10 @@ function draw(el, c, s, interactive = false) {
     scatter = c.type === 'scatter'
   const d = chartData(c, s, pie || funnel ? 0 : null),
     { groups, labels, colors, series } = d
+  if (d.error || !groups.length) {
+    el.innerHTML = `<div class="empty">${esc(d.error || '没有可用于生成时间轴的日期')}</div>`
+    return
+  }
   const line = ['line', 'area'].includes(c.type)
   const click = (i) => {
     if (interactive && !spark && !scatter && !c.grain && groups[i])
@@ -157,7 +167,11 @@ function draw(el, c, s, interactive = false) {
     el.innerHTML = '<div class="empty">请使用非负且合计大于零的指标</div>'
     return
   }
-  if (!scatter && series.every((u) => u.values.every((v) => v == null))) {
+  if (
+    !continuous &&
+    !scatter &&
+    series.every((u) => u.values.every((v) => v == null))
+  ) {
     el.innerHTML = '<div class="empty">暂无符合条件的数值</div>'
     return
   }
@@ -184,7 +198,11 @@ function draw(el, c, s, interactive = false) {
       return
     }
   }
-  const short = (k) => String(k).replace(/^\d{4}-(\d\d)-(\d\d)$/, '$1/$2')
+  const clock = continuous && ['minute', 'hour'].includes(c.grain)
+  const short = (k) =>
+    clock
+      ? String(k).slice(5)
+      : String(k).replace(/^\d{4}-(\d\d)-(\d\d)$/, '$1/$2')
   const tick = (v) => (c.format === 'percent' ? fmt(v, 'percent') : compact(v))
   if (!window.echarts) {
     fallback(el, c, d, spark, click, short, tick)
@@ -207,7 +225,7 @@ function draw(el, c, s, interactive = false) {
       formatter: short,
       margin: 13,
       hideOverlap: true,
-      width: h ? 95 : 78,
+      width: clock ? 100 : h ? 95 : 78,
       overflow: 'truncate',
     },
   }
@@ -338,8 +356,10 @@ function fallback(el, c, d, spark, click, short, tick) {
     : c.type === 'stack'
       ? sums
       : series.flatMap((u) => u.values).filter((x) => x != null)
-  const max = vals.reduce((a, b) => Math.max(a, b), -Infinity),
-    min = vals.reduce((a, b) => Math.min(a, b), Infinity)
+  const max = vals.length
+      ? vals.reduce((a, b) => Math.max(a, b), -Infinity)
+      : 0,
+    min = vals.length ? vals.reduce((a, b) => Math.min(a, b), Infinity) : 0
   if (pie) {
     let r = Math.min(W, H) * 0.435,
       ir = c.type === 'pie' ? 0 : r * 0.69,
@@ -432,7 +452,7 @@ function fallback(el, c, d, spark, click, short, tick) {
       if (!points) {
         let skip = Math.max(1, Math.ceil(n / Math.max(2, (b - a) / 66)))
         labels.forEach((l, i) => {
-          if (i % skip === 0) svg.push(txt(x(i), H - 6, short(l).slice(0, 8)))
+          if (i % skip === 0) svg.push(txt(x(i), H - 6, short(l).slice(0, 13)))
         })
       }
     }

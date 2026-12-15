@@ -312,8 +312,17 @@ function sheetRows(book, sheet, header) {
     Object.fromEntries(
       keys.map((k, i) => {
         let v = row[i] ?? null
-        if (v instanceof Date)
-          v = iso(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()))
+        if (v instanceof Date) {
+          const day = iso(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()))
+          const clock = [v.getHours(), v.getMinutes(), v.getSeconds()]
+          const ms = v.getMilliseconds()
+          if (clock.some(Boolean) || ms) {
+            const time = clock
+              .map((part) => String(part).padStart(2, '0'))
+              .join(':')
+            v = day + ' ' + time + (ms ? '.' + String(ms).padStart(3, '0') : '')
+          } else v = day
+        }
         return [k, v]
       }),
     ),
@@ -400,6 +409,9 @@ function validateTemplate(model) {
         width: [3, 4, 5, 6, 7, 8, 9, 12].includes(a.width) ? a.width : 6,
         format: ['money', 'percent'].includes(a.format) ? a.format : 'number',
         grain: Object.hasOwn(grains, a.grain) ? a.grain : '',
+        timeAxis: hasTimeAxis(a),
+        axisStart: dateStr(a.axisStart),
+        axisEnd: dateStr(a.axisEnd),
         sort: ['x', 'asc', 'desc', 'none'].includes(a.sort) ? a.sort : 'desc',
         limit: Math.max(1, Math.min(2000, parseInt(a.limit) || 10)),
         dateRange:

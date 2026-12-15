@@ -31,7 +31,25 @@ const aggs = {
   min: '最小值',
   max: '最大值',
 }
-const grains = { day: '日', week: '周', month: '月', year: '年' }
+const grains = {
+  minute: '分钟',
+  hour: '小时',
+  day: '日',
+  week: '周',
+  month: '月',
+  quarter: '季度',
+  year: '年',
+}
+const timeAxisCharts = ['bar', 'stack', 'hbar', 'line', 'area']
+const timeUnitMs = { minute: 60000, hour: 3600000, day: 86400000 }
+const timeAxisMaxPeriods = 2000
+function hasTimeAxis(c) {
+  return (
+    c.timeAxis === true &&
+    timeAxisCharts.includes(c.type) &&
+    Object.hasOwn(grains, c.grain)
+  )
+}
 const numFmt = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function esc(v) {
   return String(v ?? '').replace(
@@ -201,13 +219,35 @@ function iso(d) {
 function dateStr(v) {
   let m = String(v ?? '')
     .trim()
-    .match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})(?:日|[T ].*)?$/)
+    .match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?(?:[T ].*)?$/)
   if (!m) return ''
   let d = Date.UTC(+m[1], +m[2] - 1, +m[3]),
     dt = new Date(d)
   return dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3]
     ? iso(d)
     : ''
+}
+function calendarTime(value) {
+  const day = dateStr(value)
+  if (!day) return NaN
+  const text = String(value).trim()
+  const clock = text.match(
+    /[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:\s*(?:Z|[+-]\d{2}:?\d{2}))?$/i,
+  )
+  if (!clock) return /[T ]/.test(text) ? NaN : Date.parse(day)
+  const hour = Number(clock[1])
+  const minute = Number(clock[2])
+  const second = Number(clock[3] || 0)
+  if (hour > 23 || minute > 59 || second > 59) return NaN
+  // Use the clock as written in the table so grouping agrees with date filters.
+  const fraction = Number((clock[4] || '').padEnd(3, '0').slice(0, 3))
+  return (
+    Date.parse(day) +
+    hour * timeUnitMs.hour +
+    minute * timeUnitMs.minute +
+    second * 1000 +
+    fraction
+  )
 }
 function metric(rows, c, empty = 0) {
   if (c.agg === 'count') return rows.length || empty
@@ -249,14 +289,99 @@ function compact(v) {
       ? numFmt.format(v / 10000) + '万'
       : numFmt.format(v)
 }
+function timePeriodStart(value, grain) {
+  const unit = timeUnitMs[grain]
+  if (unit) return Math.floor(value / unit) * unit
+  const date = new Date(value)
+  if (grain === 'week') {
+    const day = Math.floor(value / timeUnitMs.day) * timeUnitMs.day
+    return day - ((date.getUTCDay() + 6) % 7) * timeUnitMs.day
+  }
+  const month = date.getUTCMonth()
+  const firstMonth =
+    grain === 'year' ? 0 : grain === 'quarter' ? month - (month % 3) : month
+  return Date.UTC(date.getUTCFullYear(), firstMonth, 1)
+}
+function nextTimePeriod(value, grain) {
+  if (timeUnitMs[grain]) return value + timeUnitMs[grain]
+  if (grain === 'week') return value + 7 * timeUnitMs.day
+  const date = new Date(value)
+  const step = grain === 'year' ? 12 : grain === 'quarter' ? 3 : 1
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + step, 1)
+}
+function timePeriodLabel(value, grain) {
+  const date = new Date(value)
+  const day = iso(value)
+  if (grain === 'minute' || grain === 'hour')
+    return day + ' ' + date.toISOString().slice(11, 16)
+  if (grain === 'quarter')
+    return day.slice(0, 4) + ' Q' + (Math.floor(date.getUTCMonth() / 3) + 1)
+  if (grain === 'month') return day.slice(0, 7)
+  if (grain === 'year') return day.slice(0, 4)
+  return day
+}
 function groupKey(v, grain) {
-  const d = grain && dateStr(v)
-  if (!d) return String(v ?? '') || '(空)'
-  if (grain === 'month') return d.slice(0, 7)
-  if (grain === 'year') return d.slice(0, 4)
-  if (grain === 'week')
-    return iso(Date.parse(d) - ((new Date(d).getUTCDay() + 6) % 7) * 86400000)
-  return d
+  if (Object.hasOwn(grains, grain)) {
+    const value =
+      grain === 'hour' || grain === 'minute'
+        ? calendarTime(v)
+        : Date.parse(dateStr(v))
+    if (Number.isFinite(value))
+      return timePeriodLabel(timePeriodStart(value, grain), grain)
+  }
+  return String(v ?? '') || '(空)'
+}
+function summarizeTime(rows, c, axisRange) {
+  const grain = c.grain
+  const starts = [dateStr(c.axisStart), axisRange?.start]
+    .filter(Boolean)
+    .map(Date.parse)
+  const ends = [dateStr(c.axisEnd), axisRange?.end]
+    .filter(Boolean)
+    .map(Date.parse)
+  const lower = Math.max(-Infinity, ...starts)
+  const upper = Math.min(Infinity, ...ends) + timeUnitMs.day
+  if (lower >= upper)
+    return {
+      groups: [],
+      rows: [],
+      error: '时间轴范围没有交集，请调整起止日期。',
+    }
+  const buckets = new Map()
+  const matched = []
+  let first = Infinity
+  let last = -Infinity
+  for (const row of rows) {
+    const time = calendarTime(row[c.x])
+    if (!Number.isFinite(time) || time < lower || time >= upper) continue
+    const bucket = timePeriodStart(time, grain)
+    if (!buckets.has(bucket)) buckets.set(bucket, [])
+    buckets.get(bucket).push(row)
+    matched.push(row)
+    first = Math.min(first, bucket)
+    last = Math.max(last, bucket)
+  }
+  const start = Number.isFinite(lower) ? timePeriodStart(lower, grain) : first
+  const end = Number.isFinite(upper) ? timePeriodStart(upper - 1, grain) : last
+  const groups = []
+  if (!Number.isFinite(start) || !Number.isFinite(end))
+    return { groups, rows: matched }
+  for (let time = start; time <= end; time = nextTimePeriod(time, grain)) {
+    if (groups.length === timeAxisMaxPeriods) {
+      return {
+        groups: [],
+        rows: [],
+        error: '时间轴超过 2,000 个时段。请缩短日期范围或选择更大的时间单位。',
+      }
+    }
+    const items = buckets.get(time) || []
+    groups.push({
+      name: timePeriodLabel(time, grain),
+      value: metric(items, c, null),
+      items,
+    })
+  }
+  return { groups, rows: matched }
 }
 function summarize(rows, c, empty = 0) {
   const m = new Map()
@@ -322,6 +447,9 @@ function config(type, x, y, title, extras = {}) {
     sort: 'desc',
     limit: 10,
     grain: '',
+    timeAxis: false,
+    axisStart: '',
+    axisEnd: '',
     series: '',
     compare: false,
     columns: [],

@@ -186,7 +186,6 @@ nav,
   gap: 7px;
 }
 .brand strong {
-  margin-left: -3px;
   color: var(--p);
   font-family: Arial;
   font-size: 22px;

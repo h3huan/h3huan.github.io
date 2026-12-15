@@ -11,10 +11,13 @@ async function act(el) {
     case 'newMenu':
       popup(
         el,
-        btn('upload', 'upload', '导入文件') +
-          btn('new:boards', 'layout-dashboard', '新建看板') +
+        btn('new:boards', 'layout-dashboard', '新建看板') +
           btn('new:charts', 'chart-column', '新建图表') +
-          btn('new:data', 'database', '新建数据集'),
+          btn('new:data', 'database', '新建数据集') +
+          '<hr>' +
+          btn('upload', 'upload', '上传文件到数据库') +
+          btn('new:db', 'plug', '连接数据库') +
+          btn('go:sql', 'square-terminal', 'SQL Lab'),
       )
       break
     case 'sqlMenu':
@@ -28,7 +31,7 @@ async function act(el) {
       popup(
         el,
         btn('go:db', 'database', '数据库连接') +
-          '<a class="menu-link" href="/zh/">返回主站</a>',
+          btn('help', 'circle-help', '使用帮助'),
       )
       break
     case 'new':
@@ -402,11 +405,7 @@ async function act(el) {
     case 'help':
       modal(
         '使用帮助',
-        `<div class="guide">
-          <h3>导入数据</h3><p>从「数据集」导入 Excel、CSV 或 TSV，也可以把 SQL Lab 的查询结果保存成数据集。</p>
-          <h3>制作看板</h3><p>为图表选择维度、指标和筛选范围，保存后加入看板。</p>
-          <p class="note">本地数据、图表和看板保存在当前浏览器。看板的发布状态是本地标记。远程查询需要自有网关，访问令牌仅在当前会话保留。</p>
-        </div>`,
+        `<div class="guide"><h3>准备数据集</h3><p>在「数据集」上传文件到数据库，选择表名和 Schema。已有表可直接注册，SQL Lab 查询可以保存为虚拟数据集。</p><h3>探索并保存图表</h3><p>在「图表」选择数据集和可视化类型，把列拖到维度、指标或系列上，更新后保存。图表可以在多个看板中复用。</p><h3>新建看板</h3><p>在「看板」新建空白看板，拖入图表，调整顺序与宽度，再保存。点击分类图形可跨图表筛选同名列。</p><p class="note">本地数据和工作区保存在本浏览器。发布状态仅用于标记，不会公开或分享数据。远程查询使用快照，点击刷新重新查询。令牌需要在新会话重新填写。<br>绘图引擎 · ${window.echarts ? 'Apache ECharts ' + echarts.version : '离线 SVG'}</p></div>`,
       )
       break
   }

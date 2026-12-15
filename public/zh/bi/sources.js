@@ -181,8 +181,8 @@ function selectTable(db, t) {
 }
 function upload() {
   modal(
-    '导入文件',
-    `<button id="drop" data-do="pick">${icon('file-up', 24)}<strong>选择文件或拖放到此处</strong><span>XLSX、CSV 或 TSV · 最大 30 MB</span></button><p class="note">默认在当前浏览器保存数据。选择自有数据库时才会将数据发送到该网关。</p>`,
+    '上传文件到数据库',
+    `<button id="drop" data-do="pick">${icon('file-up', 36)}<strong>选择文件或拖放到此处</strong><span>XLSX、CSV 或 TSV · 最大 30 MB</span></button><p class="note">上传后可以将数据表注册为数据集。只有开启文件上传的数据库可供选择。</p>`,
   )
   const drop = $('#drop')
   drop.ondragover = (e) => {
@@ -203,7 +203,7 @@ async function readFile(f) {
     const bytes = await f.arrayBuffer()
     importing = { name: f.name, bytes, book: readBook(bytes, f.name) }
     modal(
-      '导入文件',
+      '上传文件到数据库',
       `<div class="pair">${sel('upDB', '数据库', dbOptions('local', true))}<div id="schemaBox">${input('upSchema', 'Schema', 'main')}</div></div>
   <div class="pair">${input('tableName', '表名', f.name.replace(/\.[^.]+$/, ''))}${sel('exists', '表已存在时', opt({ fail: '终止上传', append: '追加数据', replace: '替换表数据' }))}</div>
   <details open><summary>文件设置 · ${esc(f.name)}</summary><div class="pair">${
@@ -229,7 +229,7 @@ async function readFile(f) {
         )
   }<div class="headerChoice">${input('headerRow', '表头所在行', 1, 'number')}<button type="button" id="detectHeader" class="tinted">自动识别</button></div></div></details>
   <label class="inline"><input id="register" type="checkbox" checked>同时注册为数据集</label><div id="importPreview"></div>`,
-      foot('import', '导入'),
+      foot('import', '上传'),
       'wide',
     )
     $('#upSchema').readOnly = true

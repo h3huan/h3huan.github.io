@@ -608,6 +608,12 @@ summary {
   .quick {
     padding: 0 7px;
   }
+  .navwrap .settings {
+    gap: 4px;
+  }
+  .settings > .ico:first-child {
+    display: none;
+  }
   .listTitle {
     margin: 20px 0 16px;
   }

@@ -58,6 +58,7 @@ const input = (id, title, value = '', type = 'text') =>
   `<label>${title}<input type="${type}" id="${id}" value="${esc(value)}"></label>`
 const sel = (id, title, opts) =>
   `<label>${title}<select id="${id}">${opts}</select></label>`
+const logo = `<svg aria-hidden="true" viewBox="0 0 36 36" width="36" height="36" fill="none"><path d="M3 26 15 5q3-5 6 0l3.6 6.2L13 31H6q-6 0-3-5Z" fill="#15AABF"/><path d="m16 31 10.3-17.5L33 25.7Q36 31 30 31Z" fill="#61D2E2"/><path d="m16 31 5.2-8.6L26 31Z" fill="#007F96"/></svg>`
 let toastTimer
 function toast(v) {
   $('#toast').textContent = v
@@ -202,27 +203,7 @@ async function persist(message) {
   }
 }
 function header(active) {
-  const tabs = ['boards', 'charts', 'data']
-    .map((key) =>
-      btn('go:' + key, '', pages[key], key === active ? 'current' : ''),
-    )
-    .join('')
-  const sqlTab = btn(
-    'sqlMenu',
-    '',
-    'SQL ' + icon('chevron-down', 14),
-    ['sql', 'queries'].includes(active) ? 'current' : '',
-    'SQL 菜单',
-  )
-  topbar.innerHTML = `<div class="navwrap">
-  <button class="brand bare" data-do="go:boards" aria-label="petitBI 看板">petitBI</button>
-  <nav aria-label="petitBI 工作区">${tabs}${sqlTab}</nav>
-  <div class="right">
-   ${btn('newMenu', 'plus', '新建', 'quick', '新建')}
-   ${btn('help', 'circle-help', '', 'bare', '帮助')}
-   ${btn('settings', 'settings', '', 'bare settings', '设置')}
-  </div>
- </div>`
+  topbar.innerHTML = `<div class="navwrap"><button class="brand bare" data-do="go:boards" aria-label="petitBI 看板">${logo}<span>petit<strong>BI</strong></span></button><nav>${['boards', 'charts', 'data'].map((k) => btn('go:' + k, '', pages[k], k === active ? 'current' : '')).join('')}${btn('sqlMenu', '', 'SQL ' + icon('chevron-down', 14), ['sql', 'queries'].includes(active) ? 'current' : '', 'SQL 菜单')}</nav><div class="right">${btn('newMenu', 'plus', icon('chevron-down', 14), 'quick', '新建')}${btn('help', 'circle-help', '', 'bare', '帮助')}<span class="vline"></span>${btn('settings', 'settings', '设置 ' + icon('chevron-down', 14), 'bare settings', '设置')}</div></div>`
 }
 function resetPage(active) {
   disposePlots(main)
@@ -231,10 +212,7 @@ function resetPage(active) {
   header(active)
   main.className = ''
   window.scrollTo(0, 0)
-  document.title =
-    active === 'boards'
-      ? 'petitBI · 在线数据看板 | petitool'
-      : (pages[active] || '工作区') + ' · petitBI'
+  document.title = (pages[active] || '工作区') + ' · petitBI'
 }
 function go(key) {
   view = key
@@ -248,9 +226,9 @@ function go(key) {
   if (key === 'sql') return lab()
   const additional = {
     data:
-      btn('upload', 'upload', '导入文件') + btn('join', 'git-merge', '关联表'),
+      btn('upload', 'upload', '上传文件') + btn('join', 'git-merge', '关联表'),
     charts: btn('template', 'file-input', '导入图表'),
-    db: btn('upload', 'upload', '导入文件'),
+    db: btn('upload', 'upload', '上传文件到数据库'),
     boards: '',
     queries: '',
   }
@@ -270,7 +248,7 @@ function go(key) {
           ? { draft: '草稿', published: '已发布' }
           : null
   main.innerHTML = `<div class="listTitle"><h1>${pages[key]}</h1><div class="flex">${additional[key]}${btn('new:' + key, 'plus', { boards: '新建看板', charts: '新建图表', data: '新建数据集', queries: '新建查询', db: '连接数据库' }[key], 'primary')}</div></div>
- <section class="listing"><div class="filters"><div class="searchbox">${icon('search', 17)}<input id="q" aria-label="${help[key]}" placeholder="${help[key]}" autocomplete="off"></div>${filters ? `<select id="kind" aria-label="筛选">${opt({ '': key === 'boards' ? '全部状态' : '全部类型', ...filters })}</select>` : ''}${['charts', 'boards'].includes(key) ? btn('starred', 'star', '收藏', 'bare') : ''}<span class="totals" id="total"></span>${btn('refreshList', 'refresh-cw', '', 'bare', '刷新列表')}</div><div id="list"></div></section>`
+ <section class="listing"><div class="filters"><div class="searchbox">${icon('search', 17)}<input id="q" placeholder="${help[key]}" autocomplete="off"></div>${filters ? `<select id="kind">${opt({ '': key === 'boards' ? '全部状态' : '全部类型', ...filters })}</select>` : ''}${['charts', 'boards'].includes(key) ? btn('starred', 'star', '收藏', 'bare') : ''}<span class="totals" id="total"></span>${btn('refreshList', 'refresh-cw', '', 'bare', '刷新列表')}</div><div id="list"></div></section>`
   $('#q').oninput = (e) => {
     query = e.target.value
     list()
@@ -310,7 +288,7 @@ function list() {
   const star = ['boards', 'charts'].includes(view)
   const header = (t, k) =>
     `<th>${btn('sort:' + k, '', t + icon(sortKey === k ? (ascending ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down', 14), 'bare', t)}</th>`
-  const table = `<div class="gridScroll"><table class="objects"><thead><tr>${star ? '<th></th>' : ''}${header(name, 'name')}${cols.map((t) => `<th>${t}</th>`).join('')}${header('最后修改', 'updated')}<th>操作</th></tr></thead><tbody>${rows
+  const table = `<div class="gridScroll"><table class="objects"><thead><tr>${star ? '<th></th>' : ''}${header(name, 'name')}${cols.map((t) => `<th>${t}</th>`).join('')}<th>所有者</th>${header('最后修改', 'updated')}<th>操作</th></tr></thead><tbody>${rows
     .map((x) => {
       let id = x.id,
         db = dbBy(x.db),
@@ -365,11 +343,15 @@ function list() {
         cells = [esc(db?.name)]
         actions = pencil(id)
       }
-      return `<tr>${star ? `<td>${btn('star:' + id, 'star', '', 'bare ' + (x.star ? 'gold' : ''), '切换收藏')}</td>` : ''}<td>${btn('open:' + id, '', esc(x.name || x.title), 'bare link')}</td>${cells.map((v) => `<td>${v}</td>`).join('')}<td>${textTime(x.updated)}</td><td><div class="rowActions">${actions}${id === 'local' ? '' : trash(id)}</div></td></tr>`
+      return `<tr>${star ? `<td>${btn('star:' + id, 'star', '', 'bare ' + (x.star ? 'gold' : ''), '切换收藏')}</td>` : ''}<td>${btn('open:' + id, '', esc(x.name || x.title), 'bare link')}</td>${cells.map((v) => `<td>${v}</td>`).join('')}<td><span class="who">我</span></td><td>${textTime(x.updated)}</td><td><div class="rowActions">${actions}${id === 'local' ? '' : trash(id)}</div></td></tr>`
     })
     .join('')}</tbody></table></div>`
   const blanks = {
-    boards: ['还没有看板', '导入数据并制作图表，或新建空白看板。', '新建看板'],
+    boards: [
+      '还没有看板',
+      '新建空白看板，从图表库拖入已保存的图表。',
+      '新建看板',
+    ],
     charts: [
       '还没有图表',
       '选择数据集和图表类型，在探索页配置维度与指标。',
@@ -377,8 +359,8 @@ function list() {
     ],
     data: [
       '还没有数据集',
-      '导入 Excel、CSV 或 TSV，也可以选择自有数据库中的表。',
-      '导入文件',
+      '从数据库选择一张表，或先上传 Excel、CSV 文件。',
+      '上传文件',
     ],
     queries: [
       '还没有保存的查询',
@@ -387,16 +369,13 @@ function list() {
     ],
   }
   const [heading, hint, action] = blanks[view] || []
-  const showImport = ['boards', 'charts'].includes(view) && !model.data.length
-  const start =
-    showImport || view === 'data'
-      ? btn('upload', 'upload', '导入文件', 'primary')
-      : btn('new:' + view, 'plus', action, 'primary')
-  $('#list').innerHTML = rows.length
-    ? table
-    : all.length
-      ? '<div class="empty">没有匹配的结果</div>'
-      : `<div class="first"><h2>${heading}</h2><p>${hint}</p>${start}</div>`
+  $('#list').innerHTML =
+    table +
+    (rows.length
+      ? ''
+      : all.length
+        ? '<div class="empty">没有匹配的结果</div>'
+        : `<div class="first">${emptyGraphic()}<h2>${heading}</h2><p>${hint}</p>${btn(view === 'data' ? 'upload' : 'new:' + view, view === 'data' ? 'upload' : 'plus', action, 'primary')}</div>`)
 }
 function emptyGraphic() {
   return `<svg width="192" height="132" viewBox="0 0 192 132" fill="none" aria-hidden="true"><ellipse cx="97" cy="115" rx="79" ry="9" fill="#eaf4f8"/><path d="M22 38h-9m4-4v9m151 40h13m-7-6v13M157 14v8m-4-4h8" stroke="#68c9d9" stroke-width="2.4" stroke-linecap="round"/><circle cx="105" cy="63" r="59" fill="#e2f6fa"/><rect x="29" y="23" width="136" height="89" rx="7" fill="white" stroke="#90bcca" stroke-width="2"/><path d="M30 36h134" stroke="#b3cfda" stroke-width="2"/><path d="M38 30h1m5 0h1m5 0h1" stroke="#7dafc2" stroke-width="3" stroke-linecap="round"/><rect x="39" y="44" width="66" height="58" rx="4" fill="#edf6fa"/><path d="M46 89 59 73l11 5 14-18 14 5v30H46Z" fill="#b1e8ee"/><path d="M46 89 59 73l11 5 14-18 14 5" stroke="#09a5ba" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="134" cy="60" r="13" stroke="#ace7ee" stroke-width="8"/><path d="M134 47a13 13 0 0 1 11 20" stroke="#1998b5" stroke-width="8"/><path d="M117 86h35m-35 10h23" stroke="#c5dae3" stroke-width="5" stroke-linecap="round"/></svg>`

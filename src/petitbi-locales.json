@@ -1,0 +1,9 @@
+{
+  "zh": {"tag":"zh-Hans","title":"在线数据看板","description":"在浏览器中导入 Excel、CSV 或 TSV，查询数据并制作交互图表和看板。"},
+  "en": {"tag":"en","title":"Online BI Dashboard","description":"Import Excel, CSV, or TSV files, query your data, and build interactive charts and dashboards in your browser."},
+  "ja": {"tag":"ja","title":"オンライン BI ダッシュボード","description":"ブラウザーで Excel、CSV、TSV を読み込み、データを分析してインタラクティブなグラフやダッシュボードを作成できます。"},
+  "ko": {"tag":"ko","title":"온라인 BI 대시보드","description":"브라우저에서 Excel, CSV 또는 TSV 파일을 가져오고 데이터를 쿼리하여 대화형 차트와 대시보드를 만드세요."},
+  "fr": {"tag":"fr","title":"Tableau de bord BI en ligne","description":"Importez des fichiers Excel, CSV ou TSV, interrogez vos données et créez des graphiques et tableaux de bord interactifs dans votre navigateur."},
+  "ru": {"tag":"ru","title":"Онлайн-инструмент BI","description":"Импортируйте файлы Excel, CSV или TSV, выполняйте запросы и создавайте интерактивные диаграммы и дашборды в браузере."},
+  "es": {"tag":"es","title":"Panel de BI en línea","description":"Importa archivos Excel, CSV o TSV, consulta tus datos y crea gráficos y paneles interactivos en el navegador."}
+}

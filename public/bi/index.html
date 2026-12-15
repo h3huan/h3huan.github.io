@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>petitBI · Online BI Dashboard</title>
+  <link rel="canonical" href="https://petitool.com/en/bi/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://petitool.com/zh/bi/">
+  <link rel="alternate" hreflang="en" href="https://petitool.com/en/bi/">
+  <link rel="alternate" hreflang="ja" href="https://petitool.com/ja/bi/">
+  <link rel="alternate" hreflang="ko" href="https://petitool.com/ko/bi/">
+  <link rel="alternate" hreflang="fr" href="https://petitool.com/fr/bi/">
+  <link rel="alternate" hreflang="ru" href="https://petitool.com/ru/bi/">
+  <link rel="alternate" hreflang="es" href="https://petitool.com/es/bi/">
+  <link rel="alternate" hreflang="x-default" href="https://petitool.com/bi/">
+  <script>
+    const supported = ["zh","en","ja","ko","fr","ru","es"]
+    let preference
+    try { preference = localStorage.getItem('petitool-language') } catch {}
+    const lang = [preference, ...(navigator.languages || []), navigator.language]
+      .map(value => value?.toLowerCase().split(/[-_]/)[0])
+      .find(value => supported.includes(value)) || 'en'
+    location.replace('/' + lang + '/bi/' + location.search + location.hash)
+  </script>
+</head><body><a href="/en/bi/">Open petitBI</a></body></html>

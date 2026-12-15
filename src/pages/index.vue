@@ -16,7 +16,7 @@
     <div id="tools" class="directory">
       <section v-for="group in toolGroups" :key="group.title" class="tool-group">
         <h2 class="group-title">{{ t(group.title) }}</h2>
-        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 && !(language.code === 'zh' && group.title !== 'textGroup') }">
+        <div class="tool-grid" :class="{ 'tool-grid--pairs': group.tools.length % 2 === 0 && group.title !== 'calcGroup' && !(language.code === 'zh' && group.title === 'imageGroup') }">
           <ToolCard v-for="kind in group.tools" :key="kind" :kind="kind" />
           <a v-if="language.code === 'zh' && group.title === 'imageGroup'" class="feature-card" href="/zh/cg/">
             <svg width="72" height="69" viewBox="0 0 72 69" aria-hidden="true">
@@ -30,9 +30,9 @@
             <div class="feature-copy"><h3>像素工坊 · 图形学</h3><p>在线编译 C++ 作业，实时预览 GLSL，学习 GAMES101。</p></div>
             <span aria-hidden="true">↗</span>
           </a>
-          <a v-if="language.code === 'zh' && group.title === 'calcGroup'" class="feature-card bi-card" href="/zh/bi/">
+          <a v-if="group.title === 'calcGroup'" class="feature-card bi-card" :href="biPath(language.code)">
             <ToolArtwork kind="budget" />
-            <div class="feature-copy"><h3>petitBI</h3><p>导入 Excel 或 CSV，制作交互图表和数据看板。</p></div>
+            <div class="feature-copy"><h3>petitBI</h3><p>{{ biLocales[language.code].description }}</p></div>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -49,8 +49,9 @@
 </template>
 
 <script setup lang="ts">
-import { toolGroups } from '../i18n/routes'
+import { biPath, toolGroups } from '../i18n/routes'
 import { useSiteLanguage } from '../i18n/useSiteLanguage'
+import biLocales from '../petitbi-locales.json'
 
 const site = useSiteConfig()
 const { t, language } = useSiteLanguage()

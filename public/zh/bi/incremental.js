@@ -10,9 +10,11 @@ function mergeIncrement(base, incoming, keys) {
   const inputColumns = Object.keys(incoming[0])
   const unknown = inputColumns.filter((column) => !columns.includes(column))
   if (unknown.length)
-    throw Error('文件包含目标数据集没有的列，请核对表头。' + unknown.join('、'))
+    throw Error(
+      biText('文件包含目标数据集没有的列，请核对表头。') + unknown.join('、'),
+    )
   if (!keys.length || keys.some((key) => !inputColumns.includes(key)))
-    throw Error('请选择文件和数据集共有的匹配键')
+    throw Error(biText('请选择文件和数据集共有的匹配键'))
 
   const keyFor = (row) => {
     const parts = keys.map((key) => String(row[key] ?? '').trim())
@@ -22,7 +24,9 @@ function mergeIncrement(base, incoming, keys) {
   for (const [index, row] of incoming.entries()) {
     const key = keyFor(row)
     if (key === null)
-      throw Error(`上传数据第 ${index + 1} 条的匹配键为空，请补齐后重试`)
+      throw Error(
+        biText('上传数据第 {0} 条的匹配键为空，请补齐后重试', index + 1),
+      )
     changes.set(key, row)
   }
 
@@ -61,13 +65,22 @@ function mergeIncrement(base, incoming, keys) {
 
 function incrementalSummary({ replaced, added, merged, repeated }) {
   const notes = [
-    `覆盖 ${numFmt.format(replaced)} 条，新增 ${numFmt.format(added)} 条`,
+    biText(
+      '覆盖 {0} 条，新增 {1} 条',
+      numFmt.format(replaced),
+      numFmt.format(added),
+    ),
   ]
   if (merged)
-    notes.push(`合并原表中被匹配到的 ${numFmt.format(merged)} 条重复记录`)
+    notes.push(
+      biText('合并原表中被匹配到的 {0} 条重复记录', numFmt.format(merged)),
+    )
   if (repeated)
-    notes.push(`文件有 ${numFmt.format(repeated)} 条重复记录，同键取最后一条`)
-  return notes.join('。') + '。'
+    notes.push(
+      biText('文件有 {0} 条重复记录，同键取最后一条', numFmt.format(repeated)),
+    )
+  const period = biLanguage === 'zh' ? '。' : '.'
+  return notes.join(period + ' ') + period
 }
 
 function previewIncrement() {
@@ -80,9 +93,9 @@ function previewIncrement() {
   )
   importing.keys = importing.keys.filter((key) => candidates.includes(key))
   host.innerHTML = `<fieldset class="incrementKeys">
-  <legend>匹配键</legend>
+  <legend>${esc(biText('匹配键'))}</legend>
   <div class="checks">${candidates.map((key) => `<label><input type="checkbox" name="matchKey" value="${esc(key)}" ${importing.keys.includes(key) ? 'checked' : ''}>${esc(key)}</label>`).join('')}</div>
-  <p class="note">可选择一列或多列。文件里有的列会覆盖同键记录，缺少的列保留原值。</p>
+  <p class="note">${esc(biText('可选择一列或多列。文件里有的列会覆盖同键记录，缺少的列保留原值。'))}</p>
   <p id="incrementSummary" class="note" role="status"></p>
   </fieldset>`
   const showSummary = () => {
@@ -93,11 +106,13 @@ function previewIncrement() {
     action.disabled = true
     summary.classList.remove('danger')
     if (!table || !candidates.length) {
-      summary.textContent = '文件与目标数据集没有可匹配的列，请检查表头。'
+      summary.textContent = biText(
+        '文件与目标数据集没有可匹配的列，请检查表头。',
+      )
       return
     }
     if (!importing.keys.length) {
-      summary.textContent = '请选择匹配键以查看预计更新数量。'
+      summary.textContent = biText('请选择匹配键以查看预计更新数量。')
       return
     }
     try {
@@ -117,13 +132,14 @@ function previewIncrement() {
 async function applyIncrement() {
   const { datasetId, rows, keys } = importing
   const dialog = $('.modal')
-  if (!storageOK) throw Error('浏览器存储暂时不可用，请先恢复工作区保存')
+  if (!storageOK)
+    throw Error(biText('浏览器存储暂时不可用，请先恢复工作区保存'))
   let saved
   try {
     saved = await storage('updateCatalog', (catalog) => {
       const target = catalog?.data.find((ds) => ds.id === datasetId)
       const table = incrementalTable(target, catalog)
-      if (!table) throw Error('目标数据集已不存在，请刷新列表')
+      if (!table) throw Error(biText('目标数据集已不存在，请刷新列表'))
       const result = mergeIncrement(table.rows, rows, keys)
       table.rows = result.rows
       const cols = infer(table.rows)
@@ -135,8 +151,8 @@ async function applyIncrement() {
     })
   } catch (err) {
     if (err?.name === 'QuotaExceededError')
-      throw Error('浏览器存储空间不足，增量更新未保存')
-    throw err || Error('增量更新未保存，请重试')
+      throw Error(biText('浏览器存储空间不足，增量更新未保存'))
+    throw err || Error(biText('增量更新未保存，请重试'))
   }
   model = saved.catalog
   if (dialog.isConnected) go('data')

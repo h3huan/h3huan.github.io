@@ -11,12 +11,12 @@ async function act(el) {
     case 'newMenu':
       popup(
         el,
-        btn('new:boards', 'layout-dashboard', '新建看板') +
-          btn('new:charts', 'chart-column', '新建图表') +
-          btn('new:data', 'database', '新建数据集') +
+        btn('new:boards', 'layout-dashboard', biText('新建看板')) +
+          btn('new:charts', 'chart-column', biText('新建图表')) +
+          btn('new:data', 'database', biText('新建数据集')) +
           '<hr>' +
-          btn('upload', 'upload', '上传文件到数据库') +
-          btn('new:db', 'plug', '连接数据库') +
+          btn('upload', 'upload', biText('上传文件到数据库')) +
+          btn('new:db', 'plug', biText('连接数据库')) +
           btn('go:sql', 'square-terminal', 'SQL Lab'),
       )
       break
@@ -24,14 +24,14 @@ async function act(el) {
       popup(
         el,
         btn('go:sql', 'square-terminal', 'SQL Lab') +
-          btn('go:queries', 'bookmark', '已保存的查询'),
+          btn('go:queries', 'bookmark', biText('已保存的查询')),
       )
       break
     case 'settings':
       popup(
         el,
-        btn('go:db', 'database', '数据库连接') +
-          btn('help', 'circle-help', '使用帮助'),
+        btn('go:db', 'database', biText('数据库连接')) +
+          btn('help', 'circle-help', biText('使用帮助')),
       )
       break
     case 'new':
@@ -80,15 +80,20 @@ async function act(el) {
       const item = model[view].find((x) => x.id === id),
         physical = view === 'data' && localPhysical(item)
       const note = physical
-        ? '本地表名会同步到 SQL Lab、已保存的查询和引用该表的虚拟数据集。'
+        ? biText(
+            '本地表名会同步到 SQL Lab、已保存的查询和引用该表的虚拟数据集。',
+          )
         : view === 'data' && item.type === 'physical'
-          ? '仅更改数据集的显示名称，远程数据库表名保持不变。'
+          ? biText('仅更改数据集的显示名称，远程数据库表名保持不变。')
           : ''
       modal(
-        physical ? '重命名本地表' : '重命名',
-        input('rename', physical ? '数据集和表名' : '名称', item.name) +
-          (note ? '<p class="note">' + note + '</p>' : ''),
-        foot('renamed', '保存'),
+        physical ? biText('重命名本地表') : biText('重命名'),
+        input(
+          'rename',
+          physical ? biText('数据集和表名') : biText('名称'),
+          item.name,
+        ) + (note ? '<p class="note">' + note + '</p>' : ''),
+        foot('renamed', biText('保存')),
       )
       break
     }
@@ -96,7 +101,7 @@ async function act(el) {
       renameObject(view, selected, $('#rename').value)
       closeModal()
       list()
-      await persist('已保存')
+      await persist(biText('已保存'))
       break
     }
     case 'delete':
@@ -133,12 +138,12 @@ async function act(el) {
         { sql: 'SELECT 1 AS connection_test', limit: 1 },
         token,
       )
-      if (a === 'testDB') return toast('连接成功')
-      if (!obj.name) return toast('请输入连接名称')
+      if (a === 'testDB') return toast(biText('连接成功'))
+      if (!obj.name) return toast(biText('请输入连接名称'))
       tokens.set(obj.id, token)
       model.db = [modified(obj), ...model.db.filter((x) => x.id !== obj.id)]
       lastDb = obj.id
-      persist('已保存连接')
+      persist(biText('已保存连接'))
       go('db')
       break
     }
@@ -152,7 +157,7 @@ async function act(el) {
       let left = dataset(dsBy($('#left').value)),
         right = dataset(dsBy($('#right').value)),
         name = $('#joined').value.trim()
-      if (!name) return toast('请填写名称')
+      if (!name) return toast(biText('请填写名称'))
       let result = joinRows(
         left.rows,
         right.rows,
@@ -166,13 +171,13 @@ async function act(el) {
         name,
         rows: result.rows,
       })
-      persist('已匹配 ' + result.matches + ' 行')
+      persist(biText('已匹配 {0} 行', result.matches))
       go('data')
       break
     }
     case 'refreshData':
       await refreshDataset(dsBy(id))
-      persist('数据已刷新')
+      persist(biText('数据已刷新'))
       list()
       break
     case 'csvDS':
@@ -193,17 +198,21 @@ async function act(el) {
       break
     case 'saveQuery':
     case 'sqlDS':
-      if (!sqlText.trim()) return toast('请先输入 SQL')
+      if (!sqlText.trim()) return toast(biText('请先输入 SQL'))
       modal(
-        a === 'saveQuery' ? '保存查询' : '保存为虚拟数据集',
-        input('sqlName', '名称', a === 'saveQuery' ? '新查询' : '查询结果'),
-        foot(a === 'saveQuery' ? 'saveSQL' : 'saveResult', '保存'),
+        a === 'saveQuery' ? biText('保存查询') : biText('保存为虚拟数据集'),
+        input(
+          'sqlName',
+          biText('名称'),
+          a === 'saveQuery' ? biText('新查询') : biText('查询结果'),
+        ),
+        foot(a === 'saveQuery' ? 'saveSQL' : 'saveResult', biText('保存')),
       )
       break
     case 'saveSQL':
     case 'saveResult': {
       const name = $('#sqlName').value.trim()
-      if (!name) return toast('请填写名称')
+      if (!name) return toast(biText('请填写名称'))
       if (a === 'saveSQL') {
         model.queries.unshift(
           modified({ id: uid(), name, db: lastDb, sql: sqlText }),
@@ -213,7 +222,7 @@ async function act(el) {
         addDataset({ ...labResult, type: 'virtual', name, schema: '—' })
         go('data')
       }
-      persist('已保存')
+      persist(biText('已保存'))
       break
     }
     case 'fromDS':
@@ -240,7 +249,7 @@ async function act(el) {
     }
     case 'updateChart':
       filterUpdate()
-      toast('已更新预览')
+      toast(biText('已更新预览'))
       break
     case 'saveAs':
       saveAs()
@@ -261,13 +270,14 @@ async function act(el) {
     }
     case 'map': {
       const m = new Map(template.keys.map((k, j) => [k, $('#map' + j).value]))
-      if ([...m.values()].some((v) => !v)) return toast('请匹配所有字段')
+      if ([...m.values()].some((v) => !v))
+        return toast(biText('请匹配所有字段'))
       model.charts.unshift(
         ...rebind(template.charts, m).map((c) =>
           modified({ ...c, ds: $('#target').value }),
         ),
       )
-      persist('已导入图表')
+      persist(biText('已导入图表'))
       go('charts')
       break
     }
@@ -296,15 +306,15 @@ async function act(el) {
       if (current.name.trim()) {
         saveBoard()
         newChart()
-      } else if (current.items.length) toast('请先给当前看板命名')
+      } else if (current.items.length) toast(biText('请先给当前看板命名'))
       else newChart()
       break
     }
     case 'dashMenu':
       popup(
         el,
-        btn('full', 'maximize', '切换全屏') +
-          btn('print', 'printer', '打印 / 保存 PDF'),
+        btn('full', 'maximize', biText('切换全屏')) +
+          btn('print', 'printer', biText('打印 / 保存 PDF')),
       )
       break
     case 'print':
@@ -321,7 +331,7 @@ async function act(el) {
       for (const d of sources) await refreshDataset(d)
       if (sources.length) await persist()
       boardView()
-      toast('看板已刷新')
+      toast(biText('看板已刷新'))
       break
     }
     case 'filter':
@@ -362,10 +372,10 @@ async function act(el) {
       selected = id
       popup(
         el,
-        btn('editChart:' + id, 'pencil', '编辑图表') +
-          btn('focus', 'expand', '放大查看') +
-          btn('exportChart:' + id, 'file-output', '导出图表模板') +
-          btn('chartCSV', 'download', '导出图表数据'),
+        btn('editChart:' + id, 'pencil', biText('编辑图表')) +
+          btn('focus', 'expand', biText('放大查看')) +
+          btn('exportChart:' + id, 'file-output', biText('导出图表模板')) +
+          btn('chartCSV', 'download', biText('导出图表数据')),
       )
       break
     case 'focus': {
@@ -399,7 +409,7 @@ async function act(el) {
           Object.fromEntries([
             [c.x, g.name],
             ...d.series.map((s) => [
-              s.name === c.x ? s.name + ' · 指标' : s.name,
+              s.name === c.x ? s.name + ' ' + biText('· 指标') : s.name,
               s.values[j],
             ]),
             ...(c.extra || []).map((e) => [e.title, metric(g.items, e)]),
@@ -411,8 +421,8 @@ async function act(el) {
     }
     case 'help':
       modal(
-        '使用帮助',
-        `<div class="guide"><h3>准备数据集</h3><p>在「数据集」上传文件到数据库，选择表名和 Schema。已有表可直接注册，SQL Lab 查询可以保存为虚拟数据集。</p><h3>探索并保存图表</h3><p>在「图表」选择数据集和可视化类型，把列拖到维度、指标或系列上，更新后保存。图表可以在多个看板中复用。</p><h3>新建看板</h3><p>在「看板」新建空白看板，拖入图表，调整顺序与宽度，再保存。点击分类图形可跨图表筛选同名列。</p><p class="note">本地数据和工作区保存在本浏览器。发布状态仅用于标记，不会公开或分享数据。远程查询使用快照，点击刷新重新查询。令牌需要在新会话重新填写。<br>绘图引擎 · ${window.echarts ? 'Apache ECharts ' + echarts.version : '离线 SVG'}</p></div>`,
+        biText('使用帮助'),
+        `<div class="guide"><h3>${esc(biText('准备数据集'))}</h3><p>${esc(biText('在「数据集」上传文件到数据库，选择表名和 Schema。已有表可直接注册，SQL Lab 查询可以保存为虚拟数据集。'))}</p><h3>${esc(biText('探索并保存图表'))}</h3><p>${esc(biText('在「图表」选择数据集和可视化类型，把列拖到维度、指标或系列上，更新后保存。图表可以在多个看板中复用。'))}</p><h3>${esc(biText('新建看板'))}</h3><p>${esc(biText('在「看板」新建空白看板，拖入图表，调整顺序与宽度，再保存。点击分类图形可跨图表筛选同名列。'))}</p><p class="note">${esc(biText('本地数据和工作区保存在本浏览器。发布状态仅用于标记，不会公开或分享数据。远程查询使用快照，点击刷新重新查询。令牌需要在新会话重新填写。'))}<br>${esc(biText('绘图引擎 ·'))} ${window.echarts ? 'Apache ECharts ' + echarts.version : biText('离线 SVG')}</p></div>`,
       )
       break
   }
@@ -444,10 +454,10 @@ $('#json').onchange = async (e) => {
   e.target.value = ''
   if (!f) return
   try {
-    if (f.size > 2000000) throw Error('模板文件过大')
+    if (f.size > 2000000) throw Error(biText('模板文件过大'))
     mappingModal(validateTemplate(JSON.parse(await f.text())))
   } catch (err) {
-    toast('模板导入失败 · ' + err.message)
+    toast(biText('模板导入失败 ·') + ' ' + err.message)
   }
 }
 function refreshColumnTypes() {
@@ -470,7 +480,7 @@ async function init() {
   try {
     await loadCatalog()
   } catch {
-    toast('浏览器存储不可用，数据仅本次有效')
+    toast(biText('浏览器存储不可用，数据仅本次有效'))
   }
   go('boards')
 }

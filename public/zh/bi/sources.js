@@ -10,13 +10,14 @@ function connect(id) {
   if (id === 'local') return upload()
   selected = id
   modal(
-    id ? '编辑数据库连接' : '连接数据库',
-    `${input('dbName', '显示名称', db.name || '')}${sel('dialect', '数据库类型', opt({ PostgreSQL: 'PostgreSQL', MySQL: 'MySQL', SQLite: 'SQLite' }, db.dialect))}
- ${input('endpoint', '自有 SQL 网关 URL', db.url || '', 'url')}
- ${input('token', '网关访问令牌（仅本次会话）', tokens.get(id) || '', 'password')}
- <label class="inline"><input type="checkbox" id="allowUpload" ${db.upload ? 'checked' : ''}>允许上传文件到数据库</label>
- <p class="note">远程数据库需要你自行运行 SQL 网关。数据库密码在网关配置，上传需要单独启用写入权限。</p>`,
-    btn('testDB', 'plug', '测试连接', 'bare link') + foot('saveDB', '保存连接'),
+    id ? biText('编辑数据库连接') : biText('连接数据库'),
+    `${input('dbName', biText('显示名称'), db.name || '')}${sel('dialect', biText('数据库类型'), opt({ PostgreSQL: 'PostgreSQL', MySQL: 'MySQL', SQLite: 'SQLite' }, db.dialect))}
+ ${input('endpoint', biText('自有 SQL 网关 URL'), db.url || '', 'url')}
+ ${input('token', biText('网关访问令牌（仅本次会话）'), tokens.get(id) || '', 'password')}
+ <label class="inline"><input type="checkbox" id="allowUpload" ${db.upload ? 'checked' : ''}>${esc(biText('允许上传文件到数据库'))}</label>
+ <p class="note">${esc(biText('远程数据库需要你自行运行 SQL 网关。数据库密码在网关配置，上传需要单独启用写入权限。'))}</p>`,
+    btn('testDB', 'plug', biText('测试连接'), 'bare link') +
+      foot('saveDB', biText('保存连接')),
   )
   $('#token').autocomplete = 'off'
   $('#endpoint').placeholder = 'https://bi.example.com/api/query'
@@ -34,7 +35,7 @@ function readConnection() {
     url.search ||
     url.hash
   )
-    throw Error('请输入不含密码和查询参数的 HTTPS 网关地址')
+    throw Error(biText('请输入不含密码和查询参数的 HTTPS 网关地址'))
   return {
     id: selected || uid(),
     url: url.href,
@@ -56,7 +57,7 @@ async function gateway(db, payload, token = tokens.get(db.id)) {
     body: JSON.stringify(payload),
   })
   const out = await r.json()
-  if (!r.ok || out.error) throw Error(out.error || '查询失败')
+  if (!r.ok || out.error) throw Error(out.error || biText('查询失败'))
   return out
 }
 function dbType(k, cols) {
@@ -71,12 +72,12 @@ function loadScript(src) {
   if (!scriptLoads.has(src)) {
     const ready = new Promise((resolve, reject) => {
       const script = document.createElement('script')
-      script.src = src
+      script.src = new URL(src, biAssetRoot).href
       script.onload = resolve
       script.onerror = () => {
         scriptLoads.delete(src)
         script.remove()
-        reject(new Error('组件加载失败，请重试'))
+        reject(new Error(biText('组件加载失败，请重试')))
       }
       document.head.append(script)
     })
@@ -91,8 +92,7 @@ async function localQuery(sql) {
     sqlModule = loadScript('./vendor/sql-wasm.js')
       .then(() =>
         window.initSqlJs({
-          locateFile: (file) =>
-            new URL('./vendor/' + file, document.baseURI).href,
+          locateFile: (file) => new URL('./vendor/' + file, biAssetRoot).href,
         }),
       )
       .catch((error) => {
@@ -126,7 +126,7 @@ async function localQuery(sql) {
         sql.replace(/;$/, ' '),
       )
     )
-      throw Error('请执行单条只读 SQL 查询')
+      throw Error(biText('请执行单条只读 SQL 查询'))
     const result = db.exec(
       'SELECT * FROM (' +
         sql.replace(/;$/, '') +
@@ -154,7 +154,7 @@ async function execute(db, sql) {
     !Array.isArray(out.rows) ||
     out.rows.some((r) => !r || typeof r !== 'object' || Array.isArray(r))
   )
-    throw Error('查询网关应返回 rows 对象数组')
+    throw Error(biText('查询网关应返回 rows 对象数组'))
   normalizeIdentifiers(out.rows, infer(out.rows))
   if (out.rows.length > 10000) {
     out.rows = out.rows.slice(0, 10000)
@@ -182,10 +182,10 @@ function selectTable(db, t) {
 function upload(datasetId) {
   const ds = dsBy(datasetId)
   if (datasetId && !incrementalTable(ds))
-    return toast('请选择已导入的本地数据集')
+    return toast(biText('请选择已导入的本地数据集'))
   modal(
-    ds ? '增量上传' : '上传文件到数据库',
-    `<button id="drop" data-do="pick">${icon('file-up', 36)}<strong>选择文件或拖放到此处</strong><span>XLSX、CSV 或 TSV · 最大 30 MB</span></button><p class="note">${ds ? '更新数据集 ' + esc(ds.name) + '。选择文件后指定匹配键。' : '上传后可以将数据表注册为数据集。只有开启文件上传的数据库可供选择。'}</p>`,
+    ds ? biText('增量上传') : biText('上传文件到数据库'),
+    `<button id="drop" data-do="pick">${icon('file-up', 36)}<strong>${esc(biText('选择文件或拖放到此处'))}</strong><span>${esc(biText('XLSX、CSV 或 TSV · 最大 30 MB'))}</span></button><p class="note">${ds ? esc(biText('更新数据集 {0}。选择文件后指定匹配键。', ds.name)) : biText('上传后可以将数据表注册为数据集。只有开启文件上传的数据库可供选择。')}</p>`,
   )
   const drop = $('#drop')
   if (ds) drop.dataset.datasetId = ds.id
@@ -206,13 +206,14 @@ async function readFile(f) {
   const drop = $('#drop')
   const datasetId = drop?.dataset.datasetId || ''
   try {
-    if (f.size > 30 * 1024 * 1024) throw Error('文件超过 30 MB，请拆分后上传')
+    if (f.size > 30 * 1024 * 1024)
+      throw Error(biText('文件超过 30 MB，请拆分后上传'))
     await loadScript('./vendor/xlsx.full.min.js')
     const bytes = await f.arrayBuffer()
     if (attempt !== fileReadAttempt || (drop && !drop.isConnected)) return
     const ds = dsBy(datasetId)
     if (datasetId && !incrementalTable(ds))
-      return toast('目标本地数据集已不存在')
+      return toast(biText('目标本地数据集已不存在'))
     importing = {
       name: f.name,
       bytes,
@@ -221,16 +222,16 @@ async function readFile(f) {
       keys: ds?.incrementalKeys || [],
     }
     const destination = ds
-      ? `<p class="note">数据集 <strong>${esc(ds.name)}</strong></p>`
-      : `<div class="pair">${sel('upDB', '数据库', dbOptions('local', true))}<div id="schemaBox">${input('upSchema', 'Schema', 'main')}</div></div>
-  <div class="pair">${input('tableName', '表名', f.name.replace(/\.[^.]+$/, ''))}${sel('exists', '表已存在时', opt({ fail: '终止上传', append: '追加数据', replace: '替换表数据' }))}</div>`
+      ? `<p class="note">${esc(biText('数据集'))} <strong>${esc(ds.name)}</strong></p>`
+      : `<div class="pair">${sel('upDB', biText('数据库'), dbOptions('local', true))}<div id="schemaBox">${input('upSchema', 'Schema', 'main')}</div></div>
+  <div class="pair">${input('tableName', biText('表名'), f.name.replace(/\.[^.]+$/, ''))}${sel('exists', biText('表已存在时'), opt({ fail: biText('终止上传'), append: biText('追加数据'), replace: biText('替换表数据') }))}</div>`
     modal(
-      ds ? '增量上传' : '上传文件到数据库',
-      `${destination}<details open><summary>文件设置 · ${esc(f.name)}</summary><div class="pair">${
+      ds ? biText('增量上传') : biText('上传文件到数据库'),
+      `${destination}<details open><summary>${esc(biText('文件设置 ·'))} ${esc(f.name)}</summary><div class="pair">${
         /\.xlsx$/i.test(f.name)
           ? sel(
               'sheetName',
-              '工作表',
+              biText('工作表'),
               fields(
                 '',
                 null,
@@ -239,17 +240,19 @@ async function readFile(f) {
             )
           : sel(
               'encoding',
-              '字符编码',
+              biText('字符编码'),
               opt({
-                auto: '自动识别',
+                auto: biText('自动识别'),
                 'utf-8': 'UTF-8',
                 gb18030: 'GBK / GB18030',
                 'utf-16le': 'UTF-16 LE',
               }),
             )
-      }<div class="headerChoice">${input('headerRow', '表头所在行', 1, 'number')}<button type="button" id="detectHeader" class="tinted">自动识别</button></div></div></details>
-  ${ds ? '<div id="incrementalMatch"></div>' : '<label class="inline"><input id="register" type="checkbox" checked>同时注册为数据集</label>'}<div id="importPreview"></div>`,
-      ds ? foot('applyIncrement', '确认更新') : foot('import', '上传'),
+      }<div class="headerChoice">${input('headerRow', biText('表头所在行'), 1, 'number')}<button type="button" id="detectHeader" class="tinted">${esc(biText('自动识别'))}</button></div></div></details>
+  ${ds ? '<div id="incrementalMatch"></div>' : `<label class="inline"><input id="register" type="checkbox" checked>${esc(biText('同时注册为数据集'))}</label>`}<div id="importPreview"></div>`,
+      ds
+        ? foot('applyIncrement', biText('确认更新'))
+        : foot('import', biText('上传')),
       'wide',
     )
     if (!ds) {
@@ -279,7 +282,7 @@ async function readFile(f) {
     }
     previewImport(true)
   } catch (e) {
-    toast('解析失败 · ' + e.message)
+    toast(biText('解析失败 ·') + ' ' + e.message)
   }
 }
 function previewImport(auto = true) {
@@ -300,17 +303,25 @@ function previewImport(auto = true) {
     const cols = infer(rows),
       skipped = cols
         .filter((c) => c.ignored)
-        .map((c) => esc(c.name) + '（' + c.ignored + ' 项）')
+        .map((c) => esc(c.name) + ' (' + numFmt.format(c.ignored) + ')')
     const note = skipped.length
-      ? '<p class="note">以下列含非数值内容，计算时将跳过这些值。' +
-        skipped.join('、') +
+      ? `<p class="note">${esc(biText('以下列含非数值内容，计算时将跳过这些值。'))}` +
+        ' ' +
+        skipped.join(', ') +
         '</p>'
       : ''
-    const headerHint = `<div class="headerHint">${icon('table', 16)}<span>${header === detected ? '自动识别' : '手动指定'}第 <strong>${header}</strong> 行为表头${header > 1 ? '，已跳过前 ' + (header - 1) + ' 行' : ''}${header !== detected ? '。建议使用第 ' + detected + ' 行' : ''}</span></div>`
+    const headerHint = biText(
+      header === detected
+        ? '自动识别第 {0} 行为表头。'
+        : '手动指定第 {0} 行为表头。',
+      header,
+    )
+    const suggested =
+      header === detected ? '' : biText('建议使用第 {0} 行。', detected)
     target.innerHTML =
-      headerHint +
+      `<div class="headerHint">${icon('table', 16)}<span>${esc([headerHint, suggested].filter(Boolean).join(' '))}</span></div>` +
       note +
-      `<p class="note">${numFmt.format(rows.length)} 行 · ${Object.keys(rows[0]).length} 列 · 预览前 6 行</p>` +
+      `<p class="note">${esc(biText('{0} 行 · {1} 列', numFmt.format(rows.length), Object.keys(rows[0]).length))} · ${esc(biText('预览前 {0} 行', 6))}</p>` +
       sample(rows.slice(0, 6), cols)
     if (importing.datasetId) previewIncrement()
   } catch (e) {
@@ -324,7 +335,7 @@ function previewImport(auto = true) {
 function checkColumns(rows, old) {
   const keys = Object.keys(rows[0])
   if (old.some((k) => !keys.includes(k.name)))
-    throw Error('新数据缺少原表字段，请换用新表名，以免破坏已关联图表')
+    throw Error(biText('新数据缺少原表字段，请换用新表名，以免破坏已关联图表'))
 }
 async function importTable() {
   let rows = importing.rows,
@@ -334,11 +345,16 @@ async function importTable() {
     mode = $('#exists').value,
     reg = $('#register').checked
   if (!name || !schema || !rows?.length)
-    return toast('请确认表名、Schema 和工作表')
+    return toast(biText('请确认表名、Schema 和工作表'))
   if (db.id !== 'local') {
     confirmAction(
-      '上传到远程数据库',
-      `将 ${rows.length} 行数据写入 ${db.name} 的 ${schema}.${name}，只创建新表。`,
+      biText('上传到远程数据库'),
+      biText(
+        '将 {0} 行数据写入 {1} 的 {2}，只创建新表。',
+        rows.length,
+        db.name,
+        schema + '.' + name,
+      ),
       async () => {
         const cols = infer(rows)
         const values = rows.map((row) =>
@@ -363,23 +379,25 @@ async function importTable() {
             truncated: rows.length > 10000,
             sql: selectTable(db, { schema, name }),
           })
-        await persist('已上传到数据库')
+        await persist(biText('已上传到数据库'))
         go('data')
       },
-      '创建并上传',
+      biText('创建并上传'),
     )
     return
   }
-  if (!validLocalName(name)) return toast('表名不能包含空字符或以 sqlite_ 开头')
+  if (!validLocalName(name))
+    return toast(biText('表名不能包含空字符或以 sqlite_ 开头'))
   let t = model.tables.find((t) => tableKey(t.name) === tableKey(name))
   if (t) {
-    if (mode === 'fail') return toast('表已存在，请修改表名或选择处理方式')
+    if (mode === 'fail')
+      return toast(biText('表已存在，请修改表名或选择处理方式'))
     checkColumns(rows, infer(t.rows))
     if (
       mode === 'append' &&
       Object.keys(t.rows[0]).length !== Object.keys(rows[0]).length
     )
-      return toast('追加数据时列名必须一致')
+      return toast(biText('追加数据时列名必须一致'))
   }
   const finish = () => {
     if (!t) {
@@ -401,16 +419,22 @@ async function importTable() {
         table: t.id,
       })
     persist(
-      reg ? '上传完成，数据集已就绪' : '数据表已保存，可在新建数据集中选择',
+      reg
+        ? biText('上传完成，数据集已就绪')
+        : biText('数据表已保存，可在新建数据集中选择'),
     )
     go('data')
   }
   if (t && mode === 'replace')
     return confirmAction(
-      '替换表数据',
-      `替换 ${t.name} 的 ${t.rows.length} 行记录？引用该表的图表会同步变化。`,
+      biText('替换表数据'),
+      biText(
+        '替换 {0} 的 {1} 行记录？引用该表的图表会同步变化。',
+        t.name,
+        t.rows.length,
+      ),
       finish,
-      '确认替换',
+      biText('确认替换'),
     )
   finish()
 }
@@ -424,9 +448,9 @@ function addDataset(d) {
 }
 function newDS() {
   modal(
-    '新建数据集',
-    `${sel('regDB', '数据库', dbOptions(lastDb))}${sel('regSchema', 'Schema', '')}${sel('regTable', '数据表', '')}<p class="note" id="regInfo"></p><div class="flex">${btn('upload', 'upload', '上传文件', 'bare link')}${btn('go:sql', 'square-terminal', '打开 SQL Lab', 'bare link')}</div>`,
-    foot('registerDS', '创建数据集'),
+    biText('新建数据集'),
+    `${sel('regDB', biText('数据库'), dbOptions(lastDb))}${sel('regSchema', 'Schema', '')}${sel('regTable', biText('数据表'), '')}<p class="note" id="regInfo"></p><div class="flex">${btn('upload', 'upload', biText('上传文件'), 'bare link')}${btn('go:sql', 'square-terminal', biText('打开 SQL Lab'), 'bare link')}</div>`,
+    foot('registerDS', biText('创建数据集')),
   )
   $('#regDB').onchange = fetchTables
   $('#regSchema').onchange = fillTables
@@ -438,7 +462,7 @@ async function fetchTables() {
   remoteInfo = []
   $('#regSchema').innerHTML = ''
   $('#regTable').innerHTML = ''
-  $('#regInfo').textContent = '正在读取数据表…'
+  $('#regInfo').textContent = biText('正在读取数据表…')
   try {
     let arr = await tables(db)
     if (req !== liveRequest || !$('#regDB')) return
@@ -449,8 +473,8 @@ async function fetchTables() {
       [...new Set(arr.map((t) => t.schema))].map((name) => ({ name })),
     )
     $('#regInfo').textContent = arr.length
-      ? '选择一张已有的数据表作为物理数据集。'
-      : '当前数据库暂无可用表，请先上传文件。'
+      ? biText('选择一张已有的数据表作为物理数据集。')
+      : biText('当前数据库暂无可用表，请先上传文件。')
     fillTables()
   } catch (e) {
     if ($('#regInfo')) $('#regInfo').textContent = e.message
@@ -464,7 +488,7 @@ function fillTables() {
 async function register() {
   let db = dbBy($('#regDB').value),
     t = remoteInfo.find((t) => t.id === $('#regTable').value)
-  if (!t) return toast('请先选择数据表')
+  if (!t) return toast(biText('请先选择数据表'))
   if (
     model.data.some(
       (d) =>
@@ -473,18 +497,18 @@ async function register() {
         (d.table === t.id || d.sql === selectTable(db, t)),
     )
   )
-    return toast('此表已注册')
+    return toast(biText('此表已注册'))
   let ds = { db: db.id, schema: t.schema, name: t.name, type: 'physical' }
   if (db.id === 'local') ds.table = t.id
   else {
     ds.sql = selectTable(db, t)
     const r = await execute(db, ds.sql)
-    if (!r.rows.length) return toast('该数据表没有记录')
+    if (!r.rows.length) return toast(biText('该数据表没有记录'))
     ds.rows = r.rows
     ds.truncated = r.truncated
   }
   addDataset(ds)
-  persist('已创建数据集')
+  persist(biText('已创建数据集'))
   go('data')
 }
 function dataModal(id) {
@@ -492,17 +516,17 @@ function dataModal(id) {
   b = dataset(dsBy(id))
   modal(
     b.name,
-    `<p class="note">${esc(dbBy(b.db)?.name)} / ${esc(b.schema)} · ${b.rows.length} 行 · ${b.cols.length} 列${b.truncated ? ' · 仅前 10,000 行' : ''}</p>
- <div class="flex">${incrementalTable(b) ? btn('incremental:' + id, 'upload', '增量上传') : ''}${b.sql ? btn('openSQL', 'square-terminal', '在 SQL Lab 中打开') : ''}${btn('csvDS', 'download', '导出 CSV')}</div>
- <div class="previewTable">${sample(b.rows.slice(0, 100), b.cols)}</div><p class="note">预览前 100 行</p>`,
-    btn('close', '', '关闭') +
-      btn('fromDS:' + id, 'plus', '新建图表', 'primary'),
+    `<p class="note">${esc(dbBy(b.db)?.name)} / ${esc(b.schema)} · ${esc(biText('{0} 行 · {1} 列', b.rows.length, b.cols.length))}${b.truncated ? ' ' + biText('· 仅前 10,000 行') : ''}</p>
+ <div class="flex">${incrementalTable(b) ? btn('incremental:' + id, 'upload', biText('增量上传')) : ''}${b.sql ? btn('openSQL', 'square-terminal', biText('在 SQL Lab 中打开')) : ''}${btn('csvDS', 'download', biText('导出 CSV'))}</div>
+ <div class="previewTable">${sample(b.rows.slice(0, 100), b.cols)}</div><p class="note">${esc(biText('预览前 100 行'))}</p>`,
+    btn('close', '', biText('关闭')) +
+      btn('fromDS:' + id, 'plus', biText('新建图表'), 'primary'),
     'wide',
   )
 }
 async function refreshDataset(ds) {
   const r = await execute(dbBy(ds.db), ds.sql)
-  if (!r.rows.length) throw Error('查询无结果，原数据保持不变')
+  if (!r.rows.length) throw Error(biText('查询无结果，原数据保持不变'))
   checkColumns(r.rows, ds.cols)
   ds.cols = infer(r.rows)
   ds.rows = normalizeIdentifiers(r.rows, ds.cols)
@@ -510,11 +534,11 @@ async function refreshDataset(ds) {
   modified(ds)
 }
 function joinModal() {
-  if (model.data.length < 2) return toast('请先创建两个数据集')
+  if (model.data.length < 2) return toast(biText('请先创建两个数据集'))
   modal(
-    '关联表',
-    `<div class="pair">${sel('left', '左表', choose(model.data))}${sel('right', '右表', choose(model.data, model.data[1].id))}${sel('leftKey', '左表关联列', '')}${sel('rightKey', '右表唯一键', '')}</div>${input('joined', '新数据集名称', '关联结果')}<p class="note">按共同列执行左连接，保留所有左表记录。结果另存为独立快照。</p>`,
-    foot('merge', '创建数据集'),
+    biText('关联表'),
+    `<div class="pair">${sel('left', biText('左表'), choose(model.data))}${sel('right', biText('右表'), choose(model.data, model.data[1].id))}${sel('leftKey', biText('左表关联列'), '')}${sel('rightKey', biText('右表唯一键'), '')}</div>${input('joined', biText('新数据集名称'), biText('关联结果'))}<p class="note">${esc(biText('按共同列执行左连接，保留所有左表记录。结果另存为独立快照。'))}</p>`,
+    foot('merge', biText('创建数据集')),
   )
   for (const k of ['left', 'right']) {
     let el = $('#' + k)
@@ -526,7 +550,7 @@ function joinModal() {
 function lab() {
   labResult = null
   if (!dbBy(lastDb)) lastDb = 'local'
-  main.innerHTML = `<div class="lab"><aside><h3>数据库</h3>${sel('labDB', '', dbOptions(lastDb))}${btn('new:db', 'plug', '连接数据库', 'bare link')}<hr><h3>数据表</h3><div id="labTables"></div></aside><section class="panel"><div class="sheetHead"><h2>SQL Lab</h2>${btn('saveQuery', 'save', '保存查询')}</div><textarea id="statement" rows="9" spellcheck="false" placeholder="输入 SELECT 查询，或选择左侧数据表">${esc(sqlText)}</textarea><div class="sheetHead">${btn('run', 'play', '运行', 'primary')}<span class="note">最多 10,000 行</span></div><hr><div class="sheetHead"><h3>查询结果</h3><div id="labSave"></div></div><div id="labRows" class="empty">执行查询后，可将结果保存为虚拟数据集</div></section></div>`
+  main.innerHTML = `<div class="lab"><aside><h3>${esc(biText('数据库'))}</h3>${sel('labDB', '', dbOptions(lastDb))}${btn('new:db', 'plug', biText('连接数据库'), 'bare link')}<hr><h3>${esc(biText('数据表'))}</h3><div id="labTables"></div></aside><section class="panel"><div class="sheetHead"><h2>SQL Lab</h2>${btn('saveQuery', 'save', biText('保存查询'))}</div><textarea id="statement" rows="9" spellcheck="false" placeholder="${esc(biText('输入 SELECT 查询，或选择左侧数据表'))}">${esc(sqlText)}</textarea><div class="sheetHead">${btn('run', 'play', biText('运行'), 'primary')}<span class="note">${esc(biText('最多 10,000 行'))}</span></div><hr><div class="sheetHead"><h3>${esc(biText('查询结果'))}</h3><div id="labSave"></div></div><div id="labRows" class="empty">${esc(biText('执行查询后，可将结果保存为虚拟数据集'))}</div></section></div>`
   $('#labDB').onchange = () => {
     lastDb = $('#labDB').value
     sqlText = ''
@@ -541,7 +565,7 @@ function lab() {
 }
 async function refreshLab() {
   let el = $('#labTables')
-  el.textContent = '加载中…'
+  el.textContent = biText('加载中…')
   try {
     let arr = await tables(dbBy(lastDb))
     if (!el.isConnected) return
@@ -557,7 +581,7 @@ async function refreshLab() {
             t.schema + '.' + t.name,
           ),
         )
-        .join('') || '<p class="note">暂无数据表</p>'
+        .join('') || `<p class="note">${esc(biText('暂无数据表'))}</p>`
   } catch (e) {
     el.textContent = e.message
   }
@@ -566,23 +590,23 @@ async function runSQL() {
   const sql = $('#statement').value.trim(),
     db = dbBy(lastDb),
     el = $('#labRows')
-  if (!sql) return toast('请填写 SQL 语句')
+  if (!sql) return toast(biText('请填写 SQL 语句'))
   $('#labSave').innerHTML = ''
   el.className = 'empty'
-  el.textContent = '查询中…'
+  el.textContent = biText('查询中…')
   try {
     const r = await execute(db, sql)
     if (!el.isConnected) return
     labResult = { ...r, sql, db: db.id }
     el.className = ''
     el.innerHTML =
-      `<p class="note">${r.rows.length} 行${r.truncated ? '（已截取）' : ''} · 预览前 100 行</p>` +
+      `<p class="note">${esc(biText('{0} 行', r.rows.length))}${r.truncated ? ' ' + esc(biText('（已截取）')) : ''} · ${esc(biText('预览前 {0} 行', 100))}</p>` +
       sample(r.rows.slice(0, 100), infer(r.rows))
     if (r.rows.length && sql === $('#statement').value.trim())
       $('#labSave').innerHTML = btn(
         'sqlDS',
         'database',
-        '保存为数据集',
+        biText('保存为数据集'),
         'primary',
       )
   } catch (e) {

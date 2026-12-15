@@ -18,7 +18,7 @@ window.addEventListener('resize', () => {
 function chartData(c, s, empty = 0) {
   const time = hasTimeAxis(c) ? summarizeTime(s.rows, c, s.axisRange) : null
   const groups = time ? time.groups : summarize(s.rows, c, empty),
-    labels = groups.map((g) => g.name)
+    labels = groups.map((g) => biCategory(g.name))
   const rows = time ? time.rows : s.rows
   if (time) empty = null
   const colors = [
@@ -27,7 +27,7 @@ function chartData(c, s, empty = 0) {
   ]
   let series = [
     {
-      name: c.agg === 'count' ? '记录数' : c.y,
+      name: c.agg === 'count' ? biText('记录数') : c.y,
       values: groups.map((g) => g.value),
       color: c.color,
     },
@@ -37,7 +37,7 @@ function chartData(c, s, empty = 0) {
       ...new Set(rows.map((r) => String(r[c.series] ?? '') || '(空)')),
     ]
     series = keys.slice(0, 12).map((k, i) => ({
-      name: k,
+      name: biCategory(k),
       color: colors[i % colors.length],
       values: groups.map((g) =>
         metric(
@@ -49,7 +49,7 @@ function chartData(c, s, empty = 0) {
     }))
     if (keys.length > 12)
       series.push({
-        name: '其余分组',
+        name: biText('其余分组'),
         color: '#939AAF',
         values: groups.map((g) =>
           metric(
@@ -77,12 +77,12 @@ function chartData(c, s, empty = 0) {
         g.value,
       ]),
     )
-    series[0].name = '本期'
+    series[0].name = biText('本期')
     series.push({
-      name: '上期',
+      name: biText('上期'),
       color: '#A5B4D3',
       dashed: true,
-      values: labels.map((k) => older.get(k) ?? null),
+      values: groups.map((g) => older.get(g.name) ?? null),
     })
   }
   return { groups, labels, colors, series, error: time?.error }
@@ -105,22 +105,22 @@ function drawTable(el, c, rows) {
         : Object.keys(rows[0])
       : [
           c.x,
-          c.agg === 'count' ? '记录数' : c.y,
+          c.agg === 'count' ? biText('记录数') : c.y,
           ...(c.extra || []).map((e) => e.title),
         ]
   let data = raw
     ? rows.slice(0, 300).map((r) => cols.map((k) => r[k]))
     : summarize(rows, c).map((g) => [
-        g.name,
+        biCategory(g.name),
         fmt(g.value, c.format),
         ...(c.extra || []).map((e) => fmt(metric(g.items, e), e.format)),
       ])
-  el.innerHTML = `<div class="gridScroll"><table class="${raw ? '' : 'ranking'}"><thead><tr><th>${raw ? '序号' : '排名'}</th>${cols.map((k) => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${data.map((r, i) => `<tr><td><span class="rank">${i + 1}</span></td>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${raw && rows.length > 300 ? '<div class="note">预览前 300 行，导出 CSV 可查看所有行</div>' : ''}</div>`
+  el.innerHTML = `<div class="gridScroll"><table class="${raw ? '' : 'ranking'}"><thead><tr><th>${raw ? biText('序号') : biText('排名')}</th>${cols.map((k) => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${data.map((r, i) => `<tr><td><span class="rank">${i + 1}</span></td>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>${raw && rows.length > 300 ? `<div class="note">${esc(biText('预览前 300 行，导出 CSV 可查看所有行'))}</div>` : ''}</div>`
 }
 function draw(el, c, s, interactive = false) {
   const continuous = hasTimeAxis(c)
   if (!s.rows.length && !continuous) {
-    el.innerHTML = '<div class="empty">暂无符合条件的数据</div>'
+    el.innerHTML = `<div class="empty">${esc(biText('暂无符合条件的数据'))}</div>`
     return
   }
   if (c.type === 'raw' || c.type === 'table') {
@@ -132,7 +132,7 @@ function draw(el, c, s, interactive = false) {
     let v = metric(s.rows, c),
       p = metric(s.prev, c),
       diff = p ? ((v - p) / Math.abs(p)) * 100 : null
-    el.innerHTML = `<div class="kvalue" title="${esc(fmt(v, c.format))}">${esc(fmt(v, c.format))}</div><div class="change">${diff != null ? `<span class="delta ${diff < 0 ? 'down' : ''}">${icon(diff < 0 ? 'arrow-down-right' : 'arrow-up-right', 14)}${Math.abs(diff).toFixed(1)}%</span> 较上期` : `<span>${numFmt.format(s.rows.length)} 条记录</span>`}</div><div class="spark"></div>`
+    el.innerHTML = `<div class="kvalue" title="${esc(fmt(v, c.format))}">${esc(fmt(v, c.format))}</div><div class="change">${diff != null ? `<span class="delta ${diff < 0 ? 'down' : ''}">${icon(diff < 0 ? 'arrow-down-right' : 'arrow-up-right', 14)}${Math.abs(diff).toFixed(1)}%</span> ${esc(biText('较上期'))}` : `<span>${numFmt.format(s.rows.length)} ${esc(biText('条记录'))}</span>`}</div><div class="spark"></div>`
     if (!c.x) return
     el = el.querySelector('.spark')
     c = {
@@ -151,7 +151,7 @@ function draw(el, c, s, interactive = false) {
   const d = chartData(c, s, pie || funnel ? 0 : null),
     { groups, labels, colors, series } = d
   if (d.error || !groups.length) {
-    el.innerHTML = `<div class="empty">${esc(d.error || '没有可用于生成时间轴的日期')}</div>`
+    el.innerHTML = `<div class="empty">${esc(d.error || biText('没有可用于生成时间轴的日期'))}</div>`
     return
   }
   const line = ['line', 'area'].includes(c.type)
@@ -164,7 +164,7 @@ function draw(el, c, s, interactive = false) {
     (!series[0].values.some((v) => v > 0) ||
       series[0].values.some((v) => v < 0))
   ) {
-    el.innerHTML = '<div class="empty">请使用非负且合计大于零的指标</div>'
+    el.innerHTML = `<div class="empty">${esc(biText('请使用非负且合计大于零的指标'))}</div>`
     return
   }
   if (
@@ -172,12 +172,12 @@ function draw(el, c, s, interactive = false) {
     !scatter &&
     series.every((u) => u.values.every((v) => v == null))
   ) {
-    el.innerHTML = '<div class="empty">暂无符合条件的数值</div>'
+    el.innerHTML = `<div class="empty">${esc(biText('暂无符合条件的数值'))}</div>`
     return
   }
   if (pie) {
     let total = groups.reduce((a, b) => a + b.value, 0)
-    el.innerHTML = `<div class="ringWrap"><div class="ring"></div>${c.type === 'donut' ? `<div class="centerText"><span>${esc(c.agg === 'count' ? '记录数' : c.y)}</span><b>${(c.format === 'money' ? '¥' : '') + (c.format === 'percent' ? fmt(total, c.format) : compact(total))}</b></div>` : ''}</div><div class="pLegend">${groups.map((g, i) => `<button data-slice="${i}" title="${esc(g.name + ' · ' + fmt(g.value, c.format))}"><i style="background:${colors[i % colors.length]}"></i><span>${esc(g.name)}</span><b>${((g.value / total) * 100).toFixed(1)}%</b></button>`).join('')}</div>`
+    el.innerHTML = `<div class="ringWrap"><div class="ring"></div>${c.type === 'donut' ? `<div class="centerText"><span>${esc(c.agg === 'count' ? biText('记录数') : c.y)}</span><b>${(c.format === 'money' ? '¥' : '') + (c.format === 'percent' ? fmt(total, c.format) : compact(total))}</b></div>` : ''}</div><div class="pLegend">${groups.map((g, i) => `<button data-slice="${i}" title="${esc(biCategory(g.name) + ' · ' + fmt(g.value, c.format))}"><i style="background:${colors[i % colors.length]}"></i><span>${esc(biCategory(g.name))}</span><b>${((g.value / total) * 100).toFixed(1)}%</b></button>`).join('')}</div>`
     el.querySelectorAll('[data-slice]').forEach(
       (btn) => (btn.onclick = () => click(+btn.dataset.slice)),
     )
@@ -194,7 +194,7 @@ function draw(el, c, s, interactive = false) {
       )
       .map((r) => [numeric(r[c.x]), numeric(r[c.y])])
     if (!d.points.length) {
-      el.innerHTML = '<div class="empty">散点图需要两列数值</div>'
+      el.innerHTML = `<div class="empty">${esc(biText('散点图需要两列数值'))}</div>`
       return
     }
   }
@@ -271,7 +271,7 @@ function draw(el, c, s, interactive = false) {
         gap: 3,
         label: { show: funnel, position: 'inside', formatter: '{b}  {c}' },
         itemStyle: { borderWidth: 3, borderColor: '#fff', borderRadius: 5 },
-        data: groups.map((g) => ({ name: g.name, value: g.value })),
+        data: groups.map((g) => ({ name: biCategory(g.name), value: g.value })),
       },
     ]
   else {
@@ -385,7 +385,7 @@ function fallback(el, c, d, spark, click, short, tick) {
         bh = Math.min(t * 0.52, 14),
         sx = Math.min(W * 0.3, 80)
       if (v == null) {
-        svg.push(txt(sx - 14, y + 4, g.name.slice(0, 6), 'end', '#566077'))
+        svg.push(txt(sx - 14, y + 4, biCategory(g.name).slice(0, 6), 'end', '#566077'))
         return
       }
       const w =
@@ -393,7 +393,7 @@ function fallback(el, c, d, spark, click, short, tick) {
         (W - sx - 82)
       if (h)
         svg.push(
-          txt(sx - 14, y + 4, g.name.slice(0, 6), 'end', '#566077'),
+          txt(sx - 14, y + 4, biCategory(g.name).slice(0, 6), 'end', '#566077'),
           rounded(
             sx,
             y - bh / 2,
@@ -416,7 +416,7 @@ function fallback(el, c, d, spark, click, short, tick) {
             i,
             tip(i),
           ),
-          txt(W / 2, y + 4, g.name + ' ' + tick(v), 'middle', '#fff'),
+          txt(W / 2, y + 4, biCategory(g.name) + ' ' + tick(v), 'middle', '#fff'),
         )
     })
   } else {

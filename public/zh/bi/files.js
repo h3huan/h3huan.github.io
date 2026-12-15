@@ -54,7 +54,7 @@ function readBook(bytes, filename, encoding = 'auto') {
   if (/\.xlsx$/i.test(filename))
     return XLSX.read(bytes, { type: 'array', ...opts, bookFiles: true })
   if (!/\.(csv|tsv)$/i.test(filename))
-    throw Error('请选择 XLSX、CSV 或 TSV 文件')
+    throw Error(biText('请选择 XLSX、CSV 或 TSV 文件'))
   let text
   try {
     text = new TextDecoder(encoding === 'auto' ? 'utf-8' : encoding, {
@@ -132,14 +132,14 @@ function restoreExcelDigits(book, sheet, ws) {
   }
 }
 function sheetBounds(ws) {
-  if (!ws || !ws['!ref']) throw Error('该工作表为空')
+  if (!ws || !ws['!ref']) throw Error(biText('该工作表为空'))
   const size = XLSX.utils.decode_range(ws['!fullref'] || ws['!ref'])
   if (
     size.e.c - size.s.c >= 500 ||
     size.e.r >= 100001 ||
     (size.e.r + 1) * (size.e.c + 1) > 2500000
   )
-    throw Error('请缩小到 10 万行、500 列和 250 万个单元格以内')
+    throw Error(biText('请缩小到 10 万行、500 列和 250 万个单元格以内'))
   return XLSX.utils.decode_range(ws['!ref'])
 }
 function headerText(v) {
@@ -302,7 +302,7 @@ function sheetRows(book, sheet, header) {
     bounds = sheetBounds(ws)
   if (header == null) header = detectHeaderRow(book, sheet)
   if (!Number.isInteger(header) || header < 1 || header > bounds.e.r + 1)
-    throw Error('表头所在行超出工作表范围')
+    throw Error(biText('表头所在行超出工作表范围'))
   restoreExcelDigits(book, sheet, ws)
   const grid = XLSX.utils.sheet_to_json(ws, {
     header: 1,
@@ -311,7 +311,7 @@ function sheetRows(book, sheet, header) {
     raw: true,
     blankrows: false,
   })
-  if (grid.length < 2) throw Error('请检查表头行，表格至少应有一行数据')
+  if (grid.length < 2) throw Error(biText('请检查表头行，表格至少应有一行数据'))
   const used = new Set(),
     inherited = mergedColumnLabels(ws, header, bounds.s.c)
   const keys = Array.from(
@@ -352,7 +352,7 @@ function joinRows(left, right, a, z) {
     const v = String(row[z] ?? '').trim()
     if (!v) continue
     if (map.has(v))
-      throw Error('右表关联列存在重复值，请选择唯一键，避免重复统计')
+      throw Error(biText('右表关联列存在重复值，请选择唯一键，避免重复统计'))
     map.set(v, row)
   }
   const used = new Set(Object.keys(left[0]))
@@ -364,7 +364,7 @@ function joinRows(left, right, a, z) {
       used.add(name)
       return [k, name]
     })
-  if (!cols.length) throw Error('右表没有可追加的列')
+  if (!cols.length) throw Error(biText('右表没有可追加的列'))
   let matches = 0
   const rows = left.map((row) => {
     const other = map.get(String(row[a] ?? '').trim())
@@ -374,7 +374,7 @@ function joinRows(left, right, a, z) {
       ...Object.fromEntries(cols.map(([k, n]) => [n, other?.[k] ?? null])),
     }
   })
-  if (!matches) throw Error('两个字段没有匹配值，请检查关联列')
+  if (!matches) throw Error(biText('两个字段没有匹配值，请检查关联列'))
   return { matches, rows }
 }
 function download(data, name, mime = 'application/json') {
@@ -385,7 +385,7 @@ function download(data, name, mime = 'application/json') {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 function csv(rows, name) {
-  if (!rows.length) return toast('没有可导出的数据')
+  if (!rows.length) return toast(biText('没有可导出的数据'))
   const cols = Object.keys(rows[0])
   const cell = (v) =>
     '"' +
@@ -409,10 +409,10 @@ function csv(rows, name) {
 function validateTemplate(model) {
   const list = model.charts || [model]
   if (!Array.isArray(list) || !list.length || list.length > 100)
-    throw Error('模板需要包含 1 至 100 张图表')
+    throw Error(biText('模板需要包含 1 至 100 张图表'))
   return list.map((a) => {
     if (!a || !Object.hasOwn(types, a.type))
-      throw Error('未知图表类型，请使用本工具导出的 JSON 模板')
+      throw Error(biText('未知图表类型，请使用本工具导出的 JSON 模板'))
     const names = (v) => (typeof v === 'string' ? v : '')
     const agg = Object.hasOwn(aggs, a.agg) ? a.agg : a.y ? 'sum' : 'count'
     return config(

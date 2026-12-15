@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nuxi dev",
     "build": "nuxi build",
-    "generate": "nuxi generate",
+    "generate": "node scripts/build-bi-pages.mjs && nuxi generate",
     "preview": "nuxi preview",
     "cg:pages": "node scripts/build-cg-pages.mjs"
   },

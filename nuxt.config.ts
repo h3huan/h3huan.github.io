@@ -1,4 +1,4 @@
-import { alternates, defaultLanguage, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
+import { alternates, biAlternates, biPath, defaultLanguage, languages, pageIds, pagePath, pagePaths } from './src/i18n/routes'
 import englishMessages from './src/i18n/messages/en.json'
 import cgPages from './src/cg-pages.json'
 
@@ -86,7 +86,7 @@ export default defineNuxtConfig({
     },
     prerender: {
       // These workspaces publish their own static HTML from public/zh.
-      ignore: [/^\/zh\/(?:cg|bi)(?:\/|$)/],
+      ignore: [/^\/zh\/cg(?:\/|$)/, /^\/(?:[a-z]{2}\/)?bi(?:\/|$)/],
       routes: ['/sitemap.xml', '/robots.txt', ...calculatorRedirects.keys(), ...pageIds.flatMap(id => [pagePaths[id], ...languages.map(l => pagePath(id, l.code))])],
       crawlLinks: true,
     },
@@ -96,10 +96,14 @@ export default defineNuxtConfig({
     autoLastmod: true,
     xsl: false,
     excludeAppSources: true,
-    urls: ['/zh/bi/', ...cgPages, ...pageIds.flatMap(id => languages.map(language => ({
-      loc: pagePath(id, language.code),
-      alternatives: alternates(id),
-    })))],
+    urls: [
+      ...languages.map(language => ({ loc: biPath(language.code), alternatives: biAlternates })),
+      ...cgPages,
+      ...pageIds.flatMap(id => languages.map(language => ({
+        loc: pagePath(id, language.code),
+        alternatives: alternates(id),
+      }))),
+    ],
   },
 
   modules: [

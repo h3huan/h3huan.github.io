@@ -11,6 +11,11 @@ export const languages = [
 ] as const
 
 export type Language = typeof languages[number]['code']
+export const biPath = (language: Language) => `/${language}/bi/`
+export const biAlternates = [
+  ...languages.map(language => ({ hreflang: language.tag, href: biPath(language.code) })),
+  { hreflang: 'x-default', href: '/bi/' },
+]
 export const pagePaths = {
   home: '/', comma: '/comma-separator/', markdown: '/md-excel/', table: '/list-table/', csvclean: '/csv-cleaner/', jsontree: '/json-tree/',
   crypto: '/crypto-tools/', budget: '/calculator/', currency: '/currency/', units: '/unit-converter/', plot: '/function-plot/',

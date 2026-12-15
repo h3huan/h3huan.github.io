@@ -1129,6 +1129,38 @@ summary {
 .incrementKeys input {
   flex: none;
 }
+.navwrap #bi-language {
+  width: auto;
+  max-width: 112px;
+  margin: 0;
+  height: 34px;
+}
+@media (max-width: 760px) {
+  .navwrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding-top: 8px;
+    gap: 5px 8px;
+  }
+  .navwrap nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 36px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 4px 9px;
+  }
+  .navwrap nav button { min-height: 32px; }
+  .navwrap .right { grid-column: 2; grid-row: 1; gap: 6px; }
+  .navwrap #bi-language { max-width: 92px; height: 29px; }
+}
+@media (max-width: 420px) {
+  .navwrap .settings { padding-inline: 3px; width: 26px; overflow: hidden; }
+  .navwrap .settings > .ico:first-child { display: inline-flex; }
+  .navwrap .settings > .ico:last-child { display: none; }
+  .navwrap .settings { font-size: 0; }
+}
 @media (max-height: 700px) {
   .dateDialog {
     max-height: 96vh;

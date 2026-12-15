@@ -10,35 +10,35 @@ const palette = [
   '#7D91AD',
 ]
 const types = {
-  kpi: '指标卡',
-  line: '折线图',
-  area: '面积图',
-  bar: '柱状图',
-  hbar: '条形图',
-  donut: '环形图',
-  pie: '饼图',
-  stack: '堆叠柱图',
-  scatter: '散点图',
-  funnel: '漏斗图',
-  table: '汇总表',
-  raw: '明细表',
+  kpi: biText('指标卡'),
+  line: biText('折线图'),
+  area: biText('面积图'),
+  bar: biText('柱状图'),
+  hbar: biText('条形图'),
+  donut: biText('环形图'),
+  pie: biText('饼图'),
+  stack: biText('堆叠柱图'),
+  scatter: biText('散点图'),
+  funnel: biText('漏斗图'),
+  table: biText('汇总表'),
+  raw: biText('明细表'),
 }
 const aggs = {
-  sum: '求和',
-  avg: '平均值',
-  count: '行数',
-  unique: '去重计数',
-  min: '最小值',
-  max: '最大值',
+  sum: biText('求和'),
+  avg: biText('平均值'),
+  count: biText('行数'),
+  unique: biText('去重计数'),
+  min: biText('最小值'),
+  max: biText('最大值'),
 }
 const grains = {
-  minute: '分钟',
-  hour: '小时',
-  day: '日',
-  week: '周',
-  month: '月',
-  quarter: '季度',
-  year: '年',
+  minute: biText('分钟'),
+  hour: biText('小时'),
+  day: biText('日'),
+  week: biText('周'),
+  month: biText('月'),
+  quarter: biText('季度'),
+  year: biText('年'),
 }
 const timeAxisCharts = ['bar', 'stack', 'hbar', 'line', 'area']
 const timeUnitMs = { minute: 60000, hour: 3600000, day: 86400000 }
@@ -50,7 +50,15 @@ function hasTimeAxis(c) {
     Object.hasOwn(grains, c.grain)
   )
 }
-const numFmt = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+const numFmt = new Intl.NumberFormat(biLocale, { maximumFractionDigits: 2 })
+const percentFmt = new Intl.NumberFormat(biLocale, {
+  style: 'percent',
+  maximumFractionDigits: 2,
+})
+const compactFmt = new Intl.NumberFormat(biLocale, {
+  notation: 'compact',
+  maximumFractionDigits: 2,
+})
 function esc(v) {
   return String(v ?? '').replace(
     /[&<>"']/g,
@@ -279,15 +287,11 @@ function metric(rows, c, empty = 0) {
         : s
 }
 function fmt(v, style = 'number') {
-  if (style === 'percent') return numFmt.format(v * 100) + '%'
+  if (style === 'percent') return percentFmt.format(v)
   return (style === 'money' ? '¥' : '') + numFmt.format(v)
 }
 function compact(v) {
-  return Math.abs(v) >= 1e8
-    ? numFmt.format(v / 1e8) + '亿'
-    : Math.abs(v) >= 10000
-      ? numFmt.format(v / 10000) + '万'
-      : numFmt.format(v)
+  return Math.abs(v) >= 10000 ? compactFmt.format(v) : numFmt.format(v)
 }
 function timePeriodStart(value, grain) {
   const unit = timeUnitMs[grain]
@@ -345,7 +349,7 @@ function summarizeTime(rows, c, axisRange) {
     return {
       groups: [],
       rows: [],
-      error: '时间轴范围没有交集，请调整起止日期。',
+      error: biText('时间轴范围没有交集，请调整起止日期。'),
     }
   const buckets = new Map()
   const matched = []
@@ -371,7 +375,9 @@ function summarizeTime(rows, c, axisRange) {
       return {
         groups: [],
         rows: [],
-        error: '时间轴超过 2,000 个时段。请缩短日期范围或选择更大的时间单位。',
+        error: biText(
+          '时间轴超过 2,000 个时段。请缩短日期范围或选择更大的时间单位。',
+        ),
       }
     }
     const items = buckets.get(time) || []
@@ -398,7 +404,7 @@ function summarize(rows, c, empty = 0) {
   if (c.sort === 'desc') a.sort((a, b) => b.value - a.value)
   if (c.sort === 'asc') a.sort((a, b) => a.value - b.value)
   if (c.sort === 'x')
-    a.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true }))
+    a.sort((a, b) => a.name.localeCompare(b.name, biLocale, { numeric: true }))
   return a.slice(0, c.limit || 1000)
 }
 function scope(b) {

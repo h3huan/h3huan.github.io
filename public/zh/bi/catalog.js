@@ -73,10 +73,10 @@ function closeModal() {
 function modal(title, body, foot = '', cls = '') {
   closeModal()
   document.body.classList.add('locked')
-  layer.innerHTML = `<div class="veil"><section role="dialog" aria-modal="true" aria-label="${esc(title)}" class="modal ${cls}"><div class="modalhead"><h2>${esc(title)}</h2>${btn('close', 'x', '', 'bare', '关闭')}</div><div class="modalbody">${body}</div>${foot ? `<div class="modalfoot">${foot}</div>` : ''}</section></div>`
+  layer.innerHTML = `<div class="veil"><section role="dialog" aria-modal="true" aria-label="${esc(title)}" class="modal ${cls}"><div class="modalhead"><h2>${esc(title)}</h2>${btn('close', 'x', '', 'bare', biText('关闭'))}</div><div class="modalbody">${body}</div>${foot ? `<div class="modalfoot">${foot}</div>` : ''}</section></div>`
 }
-function foot(a, t = '确定') {
-  return btn('close', '', '取消') + btn(a, '', t, 'primary')
+function foot(a, t = biText('确定')) {
+  return btn('close', '', biText('取消')) + btn(a, '', t, 'primary')
 }
 function popup(el, content) {
   menu.innerHTML = content
@@ -97,8 +97,9 @@ function popup(el, content) {
     ) + 'px'
 }
 function sample(rows, cols = infer(rows)) {
-  if (!rows.length) return '<div class="empty">没有匹配的数据</div>'
-  return `<div class="gridScroll"><table><thead><tr>${cols.map((c) => `<th>${esc(c.name)}<small>${{ string: '文本', number: '数值', date: '日期' }[c.type]}</small></th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${cols.map((c) => `<td>${esc(row[c.name])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  if (!rows.length)
+    return `<div class="empty">${esc(biText('没有匹配的数据'))}</div>`
+  return `<div class="gridScroll"><table><thead><tr>${cols.map((c) => `<th>${esc(c.name)}<small>${{ string: biText('文本'), number: biText('数值'), date: biText('日期') }[c.type]}</small></th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${cols.map((c) => `<td>${esc(row[c.name])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
 }
 
 function plain(s) {
@@ -118,16 +119,16 @@ let model = {
   queries: [],
 }
 const pages = {
-  boards: '看板',
-  charts: '图表',
-  data: '数据集',
-  db: '数据库连接',
-  queries: '已保存的查询',
+  boards: biText('看板'),
+  charts: biText('图表'),
+  data: biText('数据集'),
+  db: biText('数据库连接'),
+  queries: biText('已保存的查询'),
   sql: 'SQL Lab',
 }
 const localDB = {
   id: 'local',
-  name: '本地数据库',
+  name: biText('本地数据库'),
   dialect: 'SQLite',
   schema: 'main',
   upload: true,
@@ -155,7 +156,7 @@ const choose = (arr, id, none = '') =>
     .join('')
 const textTime = (t) =>
   t
-    ? new Date(t).toLocaleString('zh-CN', {
+    ? new Date(t).toLocaleString(biLocale, {
         month: '2-digit',
         day: '2-digit',
         hour: '2-digit',
@@ -163,9 +164,14 @@ const textTime = (t) =>
       })
     : '—'
 const byTime = (a, b) => (b.updated || 0) - (a.updated || 0)
-const pencil = (id) => btn('rename:' + id, 'pencil', '', 'bare', '重命名')
-const trash = (id) => btn('delete:' + id, 'trash-2', '', 'bare', '删除')
-const fieldName = { string: '文本', date: '日期', number: '数值' }
+const pencil = (id) =>
+  btn('rename:' + id, 'pencil', '', 'bare', biText('重命名'))
+const trash = (id) => btn('delete:' + id, 'trash-2', '', 'bare', biText('删除'))
+const fieldName = {
+  string: biText('文本'),
+  date: biText('日期'),
+  number: biText('数值'),
+}
 let b,
   sc,
   draft,
@@ -198,11 +204,11 @@ async function persist(message) {
     if (message) toast(message)
   } catch {
     storageOK = false
-    toast('保存失败，当前更改仅在本页有效，请检查浏览器存储空间')
+    toast(biText('保存失败，当前更改仅在本页有效，请检查浏览器存储空间'))
   }
 }
 function header(active) {
-  topbar.innerHTML = `<div class="navwrap"><button class="brand bare" data-do="go:boards" aria-label="petitBI 看板"><span>petit<strong>BI</strong></span></button><nav>${['boards', 'charts', 'data'].map((k) => btn('go:' + k, '', pages[k], k === active ? 'current' : '')).join('')}${btn('sqlMenu', '', 'SQL ' + icon('chevron-down', 14), ['sql', 'queries'].includes(active) ? 'current' : '', 'SQL 菜单')}</nav><div class="right">${btn('newMenu', 'plus', icon('chevron-down', 14), 'quick', '新建')}${btn('help', 'circle-help', '', 'bare', '帮助')}<span class="vline"></span>${btn('settings', 'settings', '设置 ' + icon('chevron-down', 14), 'bare settings', '设置')}</div></div>`
+  topbar.innerHTML = `<div class="navwrap"><button class="brand bare" data-do="go:boards" aria-label="${esc(biText('petitBI 看板'))}"><span>petit<strong>BI</strong></span></button><nav>${['boards', 'charts', 'data'].map((k) => btn('go:' + k, '', pages[k], k === active ? 'current' : '')).join('')}${btn('sqlMenu', '', 'SQL ' + icon('chevron-down', 14), ['sql', 'queries'].includes(active) ? 'current' : '', biText('SQL 菜单'))}</nav><div class="right">${biLanguageSelector()}${btn('newMenu', 'plus', icon('chevron-down', 14), 'quick', biText('新建'))}${btn('help', 'circle-help', '', 'bare', biText('帮助'))}<span class="vline"></span>${btn('settings', 'settings', biText('设置') + ' ' + icon('chevron-down', 14), 'bare settings', biText('设置'))}</div></div>`
 }
 function resetPage(active) {
   disposePlots(main)
@@ -211,7 +217,7 @@ function resetPage(active) {
   header(active)
   main.className = ''
   window.scrollTo(0, 0)
-  document.title = (pages[active] || '工作区') + ' · petitBI'
+  document.title = (pages[active] || biText('工作区')) + ' · petitBI'
 }
 function go(key) {
   view = key
@@ -225,29 +231,34 @@ function go(key) {
   if (key === 'sql') return lab()
   const additional = {
     data:
-      btn('upload', 'upload', '上传文件') + btn('join', 'git-merge', '关联表'),
-    charts: btn('template', 'file-input', '导入图表'),
-    db: btn('upload', 'upload', '上传文件到数据库'),
+      btn('upload', 'upload', biText('上传文件')) +
+      btn('join', 'git-merge', biText('关联表')),
+    charts: btn('template', 'file-input', biText('导入图表')),
+    db: btn('upload', 'upload', biText('上传文件到数据库')),
     boards: '',
     queries: '',
   }
   const help = {
-    boards: '搜索看板名称',
-    charts: '搜索图表名称',
-    data: '搜索数据集名称',
-    db: '搜索数据库名称',
-    queries: '搜索查询名称',
+    boards: biText('搜索看板名称'),
+    charts: biText('搜索图表名称'),
+    data: biText('搜索数据集名称'),
+    db: biText('搜索数据库名称'),
+    queries: biText('搜索查询名称'),
   }
   let filters =
     key === 'charts'
       ? types
       : key === 'data'
-        ? { physical: '物理表', virtual: '虚拟数据集', joined: '关联表' }
+        ? {
+            physical: biText('物理表'),
+            virtual: biText('虚拟数据集'),
+            joined: biText('关联表'),
+          }
         : key === 'boards'
-          ? { draft: '草稿', published: '已发布' }
+          ? { draft: biText('草稿'), published: biText('已发布') }
           : null
-  main.innerHTML = `<div class="listTitle"><h1>${pages[key]}</h1><div class="flex">${additional[key]}${btn('new:' + key, 'plus', { boards: '新建看板', charts: '新建图表', data: '新建数据集', queries: '新建查询', db: '连接数据库' }[key], 'primary')}</div></div>
- <section class="listing"><div class="filters"><div class="searchbox">${icon('search', 17)}<input id="q" placeholder="${help[key]}" autocomplete="off"></div>${filters ? `<select id="kind">${opt({ '': key === 'boards' ? '全部状态' : '全部类型', ...filters })}</select>` : ''}${['charts', 'boards'].includes(key) ? btn('starred', 'star', '收藏', 'bare') : ''}<span class="totals" id="total"></span>${btn('refreshList', 'refresh-cw', '', 'bare', '刷新列表')}</div><div id="list"></div></section>`
+  main.innerHTML = `<div class="listTitle"><h1>${pages[key]}</h1><div class="flex">${additional[key]}${btn('new:' + key, 'plus', { boards: biText('新建看板'), charts: biText('新建图表'), data: biText('新建数据集'), queries: biText('新建查询'), db: biText('连接数据库') }[key], 'primary')}</div></div>
+ <section class="listing"><div class="filters"><div class="searchbox">${icon('search', 17)}<input id="q" placeholder="${help[key]}" autocomplete="off"></div>${filters ? `<select id="kind">${opt({ '': key === 'boards' ? biText('全部状态') : biText('全部类型'), ...filters })}</select>` : ''}${['charts', 'boards'].includes(key) ? btn('starred', 'star', biText('收藏'), 'bare') : ''}<span class="totals" id="total"></span>${btn('refreshList', 'refresh-cw', '', 'bare', biText('刷新列表'))}</div><div id="list"></div></section>`
   $('#q').oninput = (e) => {
     query = e.target.value
     list()
@@ -272,22 +283,33 @@ function list() {
       .sort(
         (a, b) =>
           (sortKey === 'name'
-            ? (b.name || b.title).localeCompare(a.name || a.title, 'zh-CN')
+            ? (b.name || b.title).localeCompare(a.name || a.title, biLocale)
             : byTime(a, b)) * (ascending ? -1 : 1),
       )
-  $('#total').textContent = `共 ${rows.length} 项`
+  $('#total').textContent = biText('共 {0} 项', rows.length)
   const defs = {
-    boards: ['看板名称', '状态', '图表数'],
-    charts: ['图表名称', '可视化类型', '数据集', '所在看板'],
-    data: ['数据集名称', '类型', '数据库', 'Schema', '行数'],
-    db: ['数据库名称', '类型', '允许上传'],
-    queries: ['查询名称', '数据库'],
+    boards: [biText('看板名称'), biText('状态'), biText('图表数')],
+    charts: [
+      biText('图表名称'),
+      biText('可视化类型'),
+      biText('数据集'),
+      biText('所在看板'),
+    ],
+    data: [
+      biText('数据集名称'),
+      biText('类型'),
+      biText('数据库'),
+      'Schema',
+      biText('行数'),
+    ],
+    db: [biText('数据库名称'), biText('类型'), biText('允许上传')],
+    queries: [biText('查询名称'), biText('数据库')],
   }
   const [name, ...cols] = defs[view]
   const star = ['boards', 'charts'].includes(view)
   const header = (t, k) =>
     `<th>${btn('sort:' + k, '', t + icon(sortKey === k ? (ascending ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down', 14), 'bare', t)}</th>`
-  const table = `<div class="gridScroll"><table class="objects"><thead><tr>${star ? '<th></th>' : ''}${header(name, 'name')}${cols.map((t) => `<th>${t}</th>`).join('')}<th>所有者</th>${header('最后修改', 'updated')}<th>操作</th></tr></thead><tbody>${rows
+  const table = `<div class="gridScroll"><table class="objects"><thead><tr>${star ? '<th></th>' : ''}${header(name, 'name')}${cols.map((t) => `<th>${t}</th>`).join('')}<th>${esc(biText('所有者'))}</th>${header(biText('最后修改'), 'updated')}<th>${esc(biText('操作'))}</th></tr></thead><tbody>${rows
     .map((x) => {
       let id = x.id,
         db = dbBy(x.db),
@@ -295,10 +317,16 @@ function list() {
         cells = []
       if (view === 'boards') {
         cells = [
-          `<span class="tag ${x.type === 'published' ? 'green' : ''}">${x.type === 'published' ? '已发布' : '草稿'}</span>`,
+          `<span class="tag ${x.type === 'published' ? 'green' : ''}">${x.type === 'published' ? biText('已发布') : biText('草稿')}</span>`,
           x.items.length,
         ]
-        actions = btn('editBoard:' + id, 'pencil', '', 'bare', '编辑看板')
+        actions = btn(
+          'editBoard:' + id,
+          'pencil',
+          '',
+          'bare',
+          biText('编辑看板'),
+        )
       }
       if (view === 'charts') {
         cells = [
@@ -312,62 +340,75 @@ function list() {
           ),
         ]
         actions =
-          btn('exportChart:' + id, 'download', '', 'bare', '导出图表模板') +
-          btn('editChart:' + id, 'pencil', '', 'bare', '编辑图表')
+          btn(
+            'exportChart:' + id,
+            'download',
+            '',
+            'bare',
+            biText('导出图表模板'),
+          ) + btn('editChart:' + id, 'pencil', '', 'bare', biText('编辑图表'))
       }
       if (view === 'data') {
         cells = [
-          { physical: '物理表', virtual: '虚拟数据集', joined: '关联表' }[
-            x.type
-          ],
+          {
+            physical: biText('物理表'),
+            virtual: biText('虚拟数据集'),
+            joined: biText('关联表'),
+          }[x.type],
           esc(db?.name),
           esc(x.schema),
           numFmt.format(dataset(x).rows.length),
         ]
         actions =
-          btn('fromDS:' + id, 'chart-column', '', 'bare', '新建图表') +
+          btn('fromDS:' + id, 'chart-column', '', 'bare', biText('新建图表')) +
           (incrementalTable(x)
-            ? btn('incremental:' + id, 'upload', '', 'bare', '增量上传')
+            ? btn('incremental:' + id, 'upload', '', 'bare', biText('增量上传'))
             : '') +
           (x.sql
-            ? btn('refreshData:' + id, 'refresh-cw', '', 'bare', '刷新数据')
+            ? btn(
+                'refreshData:' + id,
+                'refresh-cw',
+                '',
+                'bare',
+                biText('刷新数据'),
+              )
             : '') +
           pencil(id)
       }
       if (view === 'db') {
-        cells = [esc(x.dialect), x.upload ? '允许' : '关闭']
+        cells = [esc(x.dialect), x.upload ? biText('允许') : biText('关闭')]
         actions =
           id === 'local'
-            ? btn('upload', 'upload', '', 'bare', '上传文件')
-            : btn('connect:' + id, 'pencil', '', 'bare', '编辑连接')
+            ? btn('upload', 'upload', '', 'bare', biText('上传文件'))
+            : btn('connect:' + id, 'pencil', '', 'bare', biText('编辑连接'))
       }
       if (view === 'queries') {
         cells = [esc(db?.name)]
         actions = pencil(id)
       }
-      return `<tr>${star ? `<td>${btn('star:' + id, 'star', '', 'bare ' + (x.star ? 'gold' : ''), '切换收藏')}</td>` : ''}<td>${btn('open:' + id, '', esc(x.name || x.title), 'bare link')}</td>${cells.map((v) => `<td>${v}</td>`).join('')}<td><span class="who">我</span></td><td>${textTime(x.updated)}</td><td><div class="rowActions">${actions}${id === 'local' ? '' : trash(id)}</div></td></tr>`
+      return `<tr>${star ? `<td>${btn('star:' + id, 'star', '', 'bare ' + (x.star ? 'gold' : ''), biText('切换收藏'))}</td>` : ''}<td>${btn('open:' + id, '', esc(x.name || x.title), 'bare link')}</td>${cells.map((v) => `<td>${v}</td>`).join('')}<td><span class="who">${esc(biText('我'))}</span></td><td>${textTime(x.updated)}</td><td><div class="rowActions">${actions}${id === 'local' ? '' : trash(id)}</div></td></tr>`
     })
     .join('')}</tbody></table></div>`
   const blanks = {
     boards: [
-      '还没有看板',
-      '新建空白看板，从图表库拖入已保存的图表。',
-      '新建看板',
+      biText('还没有看板'),
+      biText('新建空白看板，从图表库拖入已保存的图表。'),
+      biText('新建看板'),
     ],
     charts: [
-      '还没有图表',
-      '选择数据集和图表类型，在探索页配置维度与指标。',
-      '新建图表',
+      biText('还没有图表'),
+      biText('选择数据集和图表类型，在探索页配置维度与指标。'),
+      biText('新建图表'),
     ],
     data: [
-      '还没有数据集',
-      '从数据库选择一张表，或先上传 Excel、CSV 文件。',
-      '上传文件',
+      biText('还没有数据集'),
+      biText('从数据库选择一张表，或先上传 Excel、CSV 文件。'),
+      biText('上传文件'),
     ],
     queries: [
-      '还没有保存的查询',
-      '在 SQL Lab 中编写并保存查询。',
-      '打开 SQL Lab',
+      biText('还没有保存的查询'),
+      biText('在 SQL Lab 中编写并保存查询。'),
+      biText('打开 SQL Lab'),
     ],
   }
   const [heading, hint, action] = blanks[view] || []
@@ -376,42 +417,44 @@ function list() {
     (rows.length
       ? ''
       : all.length
-        ? '<div class="empty">没有匹配的结果</div>'
+        ? `<div class="empty">${esc(biText('没有匹配的结果'))}</div>`
         : `<div class="first">${emptyGraphic()}<h2>${heading}</h2><p>${hint}</p>${btn(view === 'data' ? 'upload' : 'new:' + view, view === 'data' ? 'upload' : 'plus', action, 'primary')}</div>`)
 }
 function emptyGraphic() {
   return `<svg width="192" height="132" viewBox="0 0 192 132" fill="none" aria-hidden="true"><ellipse cx="97" cy="115" rx="79" ry="9" fill="#eaf4f8"/><path d="M22 38h-9m4-4v9m151 40h13m-7-6v13M157 14v8m-4-4h8" stroke="#68c9d9" stroke-width="2.4" stroke-linecap="round"/><circle cx="105" cy="63" r="59" fill="#e2f6fa"/><rect x="29" y="23" width="136" height="89" rx="7" fill="white" stroke="#90bcca" stroke-width="2"/><path d="M30 36h134" stroke="#b3cfda" stroke-width="2"/><path d="M38 30h1m5 0h1m5 0h1" stroke="#7dafc2" stroke-width="3" stroke-linecap="round"/><rect x="39" y="44" width="66" height="58" rx="4" fill="#edf6fa"/><path d="M46 89 59 73l11 5 14-18 14 5v30H46Z" fill="#b1e8ee"/><path d="M46 89 59 73l11 5 14-18 14 5" stroke="#09a5ba" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="134" cy="60" r="13" stroke="#ace7ee" stroke-width="8"/><path d="M134 47a13 13 0 0 1 11 20" stroke="#1998b5" stroke-width="8"/><path d="M117 86h35m-35 10h23" stroke="#c5dae3" stroke-width="5" stroke-linecap="round"/></svg>`
 }
-function confirmAction(title, description, act, label = '确认删除') {
+function confirmAction(title, description, act, label = biText('确认删除')) {
   pendingAction = act
   modal(title, `<p>${esc(description)}</p>`, foot('confirmed', label))
 }
 function destroy(id) {
   const obj = model[view].find((v) => v.id === id)
   if (view === 'data' && model.charts.some((c) => c.ds === id))
-    return toast('该数据集正在被图表使用，请先更换数据源或移除关联图表')
+    return toast(biText('该数据集正在被图表使用，请先更换数据源或移除关联图表'))
   if (
     view === 'db' &&
     model.data.concat(model.queries).some((x) => x.db === id)
   )
-    return toast('该连接仍有关联的数据集或查询')
+    return toast(biText('该连接仍有关联的数据集或查询'))
   const detail = {
-    boards: '已保存的图表将保留。',
-    charts: '将从所有看板中移除此图表。',
-    data: '原始物理表将保留。',
+    boards: biText('已保存的图表将保留。'),
+    charts: biText('将从所有看板中移除此图表。'),
+    data: biText('原始物理表将保留。'),
     queries: '',
-    db: '远程数据不会被删除。',
+    db: biText('远程数据不会被删除。'),
   }
   confirmAction(
-    '删除' + pages[view],
-    `确定删除「${obj.name || obj.title}」？${detail[view]}`,
+    biText('删除'),
+    [biText('确定删除「{0}」？', obj.name || obj.title), detail[view]]
+      .filter(Boolean)
+      .join(' '),
     () => {
       if (view === 'charts')
         model.boards.forEach(
           (a) => (a.items = a.items.filter((i) => i.id !== id)),
         )
       model[view] = model[view].filter((v) => v.id !== id)
-      persist('已删除')
+      persist(biText('已删除'))
       go(view)
     },
   )
@@ -595,19 +638,19 @@ function applyLocalNames(plan) {
 function renameObject(kind, id, value) {
   const obj = model[kind].find((o) => o.id === id),
     name = value.trim()
-  if (!obj) throw Error('记录不存在，请刷新列表')
-  if (!name) throw Error('请填写名称')
+  if (!obj) throw Error(biText('记录不存在，请刷新列表'))
+  if (!name) throw Error(biText('请填写名称'))
   if (kind === 'data' && localPhysical(obj)) {
     const t = tableBy(obj.table)
-    if (!t) throw Error('找不到该数据集关联的本地表')
+    if (!t) throw Error(biText('找不到该数据集关联的本地表'))
     if (!validLocalName(name))
-      throw Error('表名不能包含空字符或以 sqlite_ 开头')
+      throw Error(biText('表名不能包含空字符或以 sqlite_ 开头'))
     if (
       model.tables.some(
         (x) => x.id !== t.id && tableKey(x.name) === tableKey(name),
       )
     )
-      throw Error('本地数据库已有同名表，请更换名称')
+      throw Error(biText('本地数据库已有同名表，请更换名称'))
     applyLocalNames(new Map([[t, name]]))
   }
   obj.name = name
@@ -651,8 +694,10 @@ async function loadCatalog() {
   if (!saved) return
   model = saved
   const result = reconcileLocalNames()
-  if (result.count) await persist('本地表名已同步')
+  if (result.count) await persist(biText('本地表名已同步'))
   if (result.conflicts)
-    toast('有重名或无效的本地表名，已保留原表。请在数据集中设置唯一名称。')
+    toast(
+      biText('有重名或无效的本地表名，已保留原表。请在数据集中设置唯一名称。'),
+    )
   refreshColumnTypes()
 }

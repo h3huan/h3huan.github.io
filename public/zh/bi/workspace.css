@@ -1111,6 +1111,24 @@ summary {
 .dateDialog .dateField strong {
   overflow-wrap: anywhere;
 }
+.incrementKeys {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  margin: 9px 0;
+  padding: 8px 12px;
+}
+.incrementKeys .checks {
+  max-height: 126px;
+  overflow: auto;
+}
+.incrementKeys .checks label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.incrementKeys input {
+  flex: none;
+}
 @media (max-height: 700px) {
   .dateDialog {
     max-height: 96vh;

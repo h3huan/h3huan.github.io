@@ -109,11 +109,17 @@ async function act(el) {
     case 'upload':
       upload()
       break
+    case 'incremental':
+      upload(id)
+      break
     case 'pick':
       $('#file').click()
       break
     case 'import':
       await importTable()
+      break
+    case 'applyIncrement':
+      await applyIncrement()
       break
     case 'connect':
       connect(id)

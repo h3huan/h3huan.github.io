@@ -16,14 +16,31 @@ async function storage(action, value) {
         action === 'getAll' ? 'readonly' : 'readwrite',
       ),
       obj = tx.objectStore('boards')
-    const r = action === 'getAll' ? obj.getAll() : obj[action](value)
+    const update = action === 'updateCatalog'
+    const r = update
+      ? obj.get('catalog')
+      : action === 'getAll'
+        ? obj.getAll()
+        : obj[action](value)
+    let result, error
+    if (update) {
+      r.onsuccess = () => {
+        try {
+          result = value(r.result)
+          obj.put(r.result)
+        } catch (err) {
+          error = err
+          tx.abort()
+        }
+      }
+    }
     tx.oncomplete = () => {
       db.close()
-      resolve(r.result)
+      resolve(update ? result : r.result)
     }
-    tx.onabort = tx.onerror = () => {
+    tx.onabort = () => {
       db.close()
-      reject(tx.error)
+      reject(error || tx.error)
     }
   })
 }

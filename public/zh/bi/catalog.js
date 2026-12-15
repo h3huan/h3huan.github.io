@@ -326,6 +326,9 @@ function list() {
         ]
         actions =
           btn('fromDS:' + id, 'chart-column', '', 'bare', '新建图表') +
+          (incrementalTable(x)
+            ? btn('incremental:' + id, 'upload', '', 'bare', '增量上传')
+            : '') +
           (x.sql
             ? btn('refreshData:' + id, 'refresh-cw', '', 'bare', '刷新数据')
             : '') +

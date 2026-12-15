@@ -179,12 +179,16 @@ async function tables(db) {
 function selectTable(db, t) {
   return `SELECT * FROM ${quote(t.schema, db)}.${quote(t.name, db)}`
 }
-function upload() {
+function upload(datasetId) {
+  const ds = dsBy(datasetId)
+  if (datasetId && !incrementalTable(ds))
+    return toast('请选择已导入的本地数据集')
   modal(
-    '上传文件到数据库',
-    `<button id="drop" data-do="pick">${icon('file-up', 36)}<strong>选择文件或拖放到此处</strong><span>XLSX、CSV 或 TSV · 最大 30 MB</span></button><p class="note">上传后可以将数据表注册为数据集。只有开启文件上传的数据库可供选择。</p>`,
+    ds ? '增量上传' : '上传文件到数据库',
+    `<button id="drop" data-do="pick">${icon('file-up', 36)}<strong>选择文件或拖放到此处</strong><span>XLSX、CSV 或 TSV · 最大 30 MB</span></button><p class="note">${ds ? '更新数据集 ' + esc(ds.name) + '。选择文件后指定匹配键。' : '上传后可以将数据表注册为数据集。只有开启文件上传的数据库可供选择。'}</p>`,
   )
   const drop = $('#drop')
+  if (ds) drop.dataset.datasetId = ds.id
   drop.ondragover = (e) => {
     e.preventDefault()
     drop.classList.add('chosen')
@@ -195,51 +199,73 @@ function upload() {
     readFile(e.dataTransfer.files[0])
   }
 }
+let fileReadAttempt = 0
 async function readFile(f) {
   if (!f) return
+  const attempt = ++fileReadAttempt
+  const drop = $('#drop')
+  const datasetId = drop?.dataset.datasetId || ''
   try {
     if (f.size > 30 * 1024 * 1024) throw Error('文件超过 30 MB，请拆分后上传')
     await loadScript('./vendor/xlsx.full.min.js')
     const bytes = await f.arrayBuffer()
-    importing = { name: f.name, bytes, book: readBook(bytes, f.name) }
+    if (attempt !== fileReadAttempt || (drop && !drop.isConnected)) return
+    const ds = dsBy(datasetId)
+    if (datasetId && !incrementalTable(ds))
+      return toast('目标本地数据集已不存在')
+    importing = {
+      name: f.name,
+      bytes,
+      book: readBook(bytes, f.name),
+      datasetId,
+      keys: ds?.incrementalKeys || [],
+    }
+    const destination = ds
+      ? `<p class="note">数据集 <strong>${esc(ds.name)}</strong></p>`
+      : `<div class="pair">${sel('upDB', '数据库', dbOptions('local', true))}<div id="schemaBox">${input('upSchema', 'Schema', 'main')}</div></div>
+  <div class="pair">${input('tableName', '表名', f.name.replace(/\.[^.]+$/, ''))}${sel('exists', '表已存在时', opt({ fail: '终止上传', append: '追加数据', replace: '替换表数据' }))}</div>`
     modal(
-      '上传文件到数据库',
-      `<div class="pair">${sel('upDB', '数据库', dbOptions('local', true))}<div id="schemaBox">${input('upSchema', 'Schema', 'main')}</div></div>
-  <div class="pair">${input('tableName', '表名', f.name.replace(/\.[^.]+$/, ''))}${sel('exists', '表已存在时', opt({ fail: '终止上传', append: '追加数据', replace: '替换表数据' }))}</div>
-  <details open><summary>文件设置 · ${esc(f.name)}</summary><div class="pair">${
-    /\.xlsx$/i.test(f.name)
-      ? sel(
-          'sheetName',
-          '工作表',
-          fields(
-            '',
-            null,
-            importing.book.SheetNames.map((name) => ({ name })),
-          ),
-        )
-      : sel(
-          'encoding',
-          '字符编码',
-          opt({
-            auto: '自动识别',
-            'utf-8': 'UTF-8',
-            gb18030: 'GBK / GB18030',
-            'utf-16le': 'UTF-16 LE',
-          }),
-        )
-  }<div class="headerChoice">${input('headerRow', '表头所在行', 1, 'number')}<button type="button" id="detectHeader" class="tinted">自动识别</button></div></div></details>
-  <label class="inline"><input id="register" type="checkbox" checked>同时注册为数据集</label><div id="importPreview"></div>`,
-      foot('import', '上传'),
+      ds ? '增量上传' : '上传文件到数据库',
+      `${destination}<details open><summary>文件设置 · ${esc(f.name)}</summary><div class="pair">${
+        /\.xlsx$/i.test(f.name)
+          ? sel(
+              'sheetName',
+              '工作表',
+              fields(
+                '',
+                null,
+                importing.book.SheetNames.map((name) => ({ name })),
+              ),
+            )
+          : sel(
+              'encoding',
+              '字符编码',
+              opt({
+                auto: '自动识别',
+                'utf-8': 'UTF-8',
+                gb18030: 'GBK / GB18030',
+                'utf-16le': 'UTF-16 LE',
+              }),
+            )
+      }<div class="headerChoice">${input('headerRow', '表头所在行', 1, 'number')}<button type="button" id="detectHeader" class="tinted">自动识别</button></div></div></details>
+  ${ds ? '<div id="incrementalMatch"></div>' : '<label class="inline"><input id="register" type="checkbox" checked>同时注册为数据集</label>'}<div id="importPreview"></div>`,
+      ds ? foot('applyIncrement', '确认更新') : foot('import', '上传'),
       'wide',
     )
-    $('#upSchema').readOnly = true
-    $('#upDB').onchange = () => {
-      let db = dbBy($('#upDB').value)
-      $('#upSchema').value =
-        db.id === 'local' ? 'main' : db.dialect === 'PostgreSQL' ? 'public' : ''
-      $('#upSchema').readOnly = db.id === 'local'
-      $('#exists').disabled = db.id !== 'local'
-      $('#exists').value = 'fail'
+    if (!ds) {
+      $('#upSchema').readOnly = true
+      $('#upDB').onchange = () => {
+        let db = dbBy($('#upDB').value)
+        $('#upSchema').value =
+          db.id === 'local'
+            ? 'main'
+            : db.dialect === 'PostgreSQL'
+              ? 'public'
+              : ''
+        $('#upSchema').readOnly = db.id === 'local'
+        $('#exists').disabled = db.id !== 'local'
+        $('#exists').value = 'fail'
+      }
     }
     $('#detectHeader').onclick = () => previewImport(true)
     $('#headerRow').min = '1'
@@ -286,8 +312,13 @@ function previewImport(auto = true) {
       note +
       `<p class="note">${numFmt.format(rows.length)} 行 · ${Object.keys(rows[0]).length} 列 · 预览前 6 行</p>` +
       sample(rows.slice(0, 6), cols)
+    if (importing.datasetId) previewIncrement()
   } catch (e) {
     target.textContent = e.message
+    if (importing.datasetId) {
+      $('#incrementalMatch').replaceChildren()
+      $('[data-do="applyIncrement"]').disabled = true
+    }
   }
 }
 function checkColumns(rows, old) {
@@ -462,7 +493,7 @@ function dataModal(id) {
   modal(
     b.name,
     `<p class="note">${esc(dbBy(b.db)?.name)} / ${esc(b.schema)} · ${b.rows.length} 行 · ${b.cols.length} 列${b.truncated ? ' · 仅前 10,000 行' : ''}</p>
- <div class="flex">${b.sql ? btn('openSQL', 'square-terminal', '在 SQL Lab 中打开') : ''}${btn('csvDS', 'download', '导出 CSV')}</div>
+ <div class="flex">${incrementalTable(b) ? btn('incremental:' + id, 'upload', '增量上传') : ''}${b.sql ? btn('openSQL', 'square-terminal', '在 SQL Lab 中打开') : ''}${btn('csvDS', 'download', '导出 CSV')}</div>
  <div class="previewTable">${sample(b.rows.slice(0, 100), b.cols)}</div><p class="note">预览前 100 行</p>`,
     btn('close', '', '关闭') +
       btn('fromDS:' + id, 'plus', '新建图表', 'primary'),
